@@ -1485,6 +1485,67 @@ export const vi = {
       nameLabel: "Tên loại phòng *",
     },
   },
+  /** Chấm điểm NCC (Q290) — đặc tả docs/modules/M03b-supplier-scorecard.md. */
+  supplierScore: {
+    nav: "Chấm điểm NCC",
+    title: "Chấm điểm nhà cung cấp",
+    description:
+      "Điểm nội bộ tính từ phiếu nhận hàng, trả hàng và giá trần của chính khách sạn này. Nhà cung cấp không xem được. Chỉ để tham khảo khi chọn nhà cung cấp.",
+    periodLabel: "Kỳ tính",
+    periodOption: "{n} ngày gần nhất",
+    columns: {
+      supplier: "Nhà cung cấp",
+      deliveries: "Số lần giao",
+      onTime: "Đúng hạn",
+      fullQty: "Đủ số lượng",
+      quality: "Chất lượng",
+      price: "Giá",
+      score: "Điểm",
+      grade: "Hạng",
+    },
+    grade: {
+      A: "A — Tốt",
+      B: "B — Khá",
+      C: "C — Cần theo dõi",
+      D: "D — Kém",
+    },
+    notEnoughData: "Chưa đủ dữ liệu",
+    notEnoughDataHint:
+      "Cần ít nhất {n} lần giao đã ghi sổ trong kỳ mới có điểm tổng.",
+    noValue: "—",
+    loading: "Đang tải điểm nhà cung cấp…",
+    empty: "Chưa có lần giao nào trong kỳ này để chấm điểm.",
+    error: "Không tải được điểm nhà cung cấp. Vui lòng thử lại.",
+    retry: "Thử lại",
+    /** Tên NCC giả lập cho hàm đọc tạm (Q290-DB), bỏ khi có RPC thật. */
+    sample: {
+      veg: "NCC mẫu — Rau củ Hội An (dữ liệu giả lập)",
+      seafood: "NCC mẫu — Hải sản Cửa Đại (dữ liệu giả lập)",
+      drinks: "NCC mẫu — Đồ uống (dữ liệu giả lập)",
+      stationery: "NCC mẫu — Văn phòng phẩm (dữ liệu giả lập)",
+      notFound: "Không tìm thấy nhà cung cấp.",
+    },
+    methodTitle: "Cách tính",
+    methodBody:
+      "Đúng hạn 30%, đủ số lượng 25%, chất lượng 30%, giá 15%. Tiêu chí chưa có dữ liệu thì trọng số được chia lại cho các tiêu chí còn lại.",
+    detail: {
+      title: "Chi tiết nhà cung cấp",
+      back: "Về bảng điểm",
+      ordersTitle: "Đơn mua gần nhất",
+      ordersEmpty: "Nhà cung cấp chưa có đơn mua nào trong kỳ này.",
+      poNo: "Số đơn mua",
+      orderDate: "Ngày đặt",
+      expectedDate: "Ngày hẹn giao",
+      receivedDate: "Ngày nhận",
+      onTime: "Đúng hạn",
+      onTimeYes: "Đúng hạn",
+      onTimeNo: "Trễ",
+      fullQty: "Đủ số lượng",
+      loss: "Hàng lỗi (giá trị)",
+      overCeiling: "Dòng vượt giá trần",
+      notReceived: "Chưa nhận",
+    },
+  },
   procurement: {
     title: "Thu mua",
     pr: {
