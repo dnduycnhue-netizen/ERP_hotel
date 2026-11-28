@@ -55,7 +55,9 @@ Ghi chú phụ (Z2):
 - Màn Kho ở cả 3 vai trò đều thoáng trắng vùng nội dung tại /inventory rồi mới tự chuyển sang màn con mặc định — không phải trắng trang hoàn toàn (xem R7-N1).
 - Với thủ kho, lúc mới đăng nhập sidebar hiện đủ 12 mục; ngay sau khi mở Nhà hàng gặp "Không tìm thấy trang", sidebar thu hẹp còn 7 mục (Tổng quan, Hướng dẫn, Thu mua, Nhận hàng, Kho, Tài chính, Danh mục) và vẫn 7 mục sau khi tải lại trang. Mục "Nhận hàng" xuất hiện thêm nhưng không nằm trong 12 mục của nhiệm vụ nên không quét. Xem R7-N2.
 
-## Z3 — R5-N2/Y1 (chưa chạy)
+## Z3 — R5-N2/Y1 (TEST03) — Đạt (đã kiểm 16/11, không lặp lại)
+
+Giao nhiệm vụ ghi "CHƯA LÀM — chỉ làm khi Duy xác nhận bằng chữ ngay trong chat này". Xác nhận đó ĐÃ CÓ trong chính chat này: ngày 16/11 Duy nhắn "cho TEST03 ghi thử", và bài kiểm đã chạy xong cùng ngày — TEST03 ghi 1 dòng NVL0561 (2 cái, gross 2, tare 0, QC Đạt, ảnh waived "Thiết bị không có camera") trên phiếu mới GRN-…-0018 (app tạo phiếu mới khi bấm "Mở phiếu nhận", không mở lại nháp 0017) rồi ghi sổ bằng PIN, báo "Đã ghi sổ phiếu nhận hàng thành công."; tồn NVL0561 Kho chính T047 206 → 208; PO-…-0005 nhận đủ 200/200 (0 phiếu chờ nhận). Toàn bộ quá trình không gặp lỗi quyền nào — **R4-N2 đóng** (nghi ngờ ở rerun4 là do phiên đăng nhập, không phải thiếu quyền). Vì vậy vòng này KHÔNG ghi thử lại: PO-…-0005 đã nhận đủ, ghi thêm sẽ là nhận thừa.
 
 ## Lỗi mới
 
@@ -64,16 +66,35 @@ Ghi chú phụ (Z2):
 
 ## Chuyển Claude Code
 
-(chưa có)
+- R7-N1: /inventory thoáng trắng/chớp lỗi quyền trước khi redirect theo quyền — xem redirect có nên chạy trước khi render không.
+- R7-N2: sidebar thủ kho hiện 12 mục lúc mới đăng nhập rồi thu còn 7 mục sau khi mở mục 404 — kiểm tra menu có render trước khi lọc quyền không, và trạng thái menu có kẹt sau điều hướng lỗi không.
+- (Đã biết, không phải mới) uat.receiver chưa được gán quyền truy cập TEST47 trên domain mới — xem "Cần Duy quyết".
 
 ## Cần Duy quyết
 
-(chưa có)
+- Gán quyền truy cập khách sạn TEST47 cho uat.receiver (đã báo từ 28/11 — tài khoản xác thực được nhưng app chặn "Bạn chưa được phân quyền khách sạn"; không gán thì không test được vai Nhận hàng trên domain mới).
+- PO-…-0002 (gửi duyệt từ 16/11, bước 1 Quản lý chờ duyệt) — duyệt hay để đó? Trạng thái của nó trên domain mới chưa kiểm (danh sách Đơn mua hiện 6 đơn số PO-2607-0001..0006, đều "Chờ duyệt").
+- R4-N3 (từ rerun4, vẫn mở): có cấp `stock.view_qty` cho kế toán không (kế toán hiện không xem được `/inventory/stock`)?
 
 ## Lệnh đã chạy + kết quả thật
 
-(chưa có)
+- `git fetch origin main` → main 1d20508..fc08ffa (Q287 đã về).
+- `git checkout -b feat/muse-rerun7 origin/main` → nhánh từ fc08ffa.
+- `git show --stat fc08ffa` → Q287 đổi 3 file: CHANGELOG.md (+1), src/components/shell/app-sidebar.tsx, src/components/shell/nav-items.ts.
+- Browser task Z1 (cloud, Environment 1): hoàn thành 16:15–16:18.
+- Browser task Z2 (cloud, Environment 1): hoàn thành 16:19–16:23.
+- Không sửa code → không chạy `pnpm lint/typecheck/test`.
+- Commits: T-Z1 ccc6664, T-Z2 02ce65c, T-Z3 (commit này).
 
 ## Việc bỏ dở và vì sao
 
-(chưa có)
+- Z3 không ghi thử lại — đã kiểm xong 16/11 theo đúng xác nhận của Duy trong chat này; PO-…-0005 đã nhận đủ nên ghi thêm sẽ là nhận thừa.
+- Sidebar của uat.receiver chưa xác nhận được (bước 4 Z1) — tài khoản bị chặn quyền truy cập TEST47 trên domain mới; cần quản trị gán quyền.
+- Mục "Nhận hàng" trong sidebar thủ kho (xuất hiện sau khi sidebar thu hẹp) không quét trong Z2 — không nằm trong 12 mục của nhiệm vụ.
+- Nhà hàng, Minibar — Lễ tân, Số liệu PMS ngày không hiện trong sidebar của cả 3 vai trò — chưa xác minh nguyên nhân (module tắt hay quyền), không kết luận là lỗi.
+- Số chứng từ trên domain mới dùng định dạng khác (phiếu lĩnh PL-2511-XXXX, đơn mua PO-2607-XXXX) so với vòng cũ (PO-TEST47-LE-2611-XXXX) — chỉ ghi nhận, chưa đối chiếu nguyên nhân.
+
+## Ghi chú cuối
+
+- Không đổi tồn/số liệu nào trong vòng này (chỉ mở màn hình).
+- R6-N1 đã sửa xong (Z1 Đạt). Vòng rerun7: Z1 Đạt, Z2 Đạt (có ghi chú), Z3 Đạt (đã kiểm 16/11).
