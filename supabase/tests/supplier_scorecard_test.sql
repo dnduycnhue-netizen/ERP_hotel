@@ -99,6 +99,9 @@ insert into public.purchase_order_lines (id, po_id, org_id, item_id, description
 
 select set_config('app.pr_po_guard_bypass', 'off', true);
 
+-- Phieu nhan/tra chi ghi qua RPC: fixture chen truc tiep nen bat co bypass (nhu cac test khac).
+select set_config('app.receiving_guard_bypass', 'on', true);
+
 -- Phieu nhan: gio VN 10:00 cua ngay (hom nay - n). Dong cuoi (S2 phieu 3) la phieu NHAP.
 insert into public.goods_receipts (id, org_id, legal_entity_id, property_id, po_id, supplier_id, warehouse_id, doc_no, receiver_id, received_at, status)
 select v.id::uuid, 'e0290000-0000-4000-8000-000000000001', 'e0290000-0000-4000-8000-000000000101', 'e0290000-0000-4000-8000-000000000201',
@@ -129,6 +132,8 @@ insert into public.supplier_returns (id, org_id, legal_entity_id, property_id, g
 
 insert into public.supplier_return_lines (id, return_id, org_id, gr_line_id, item_id, qty_stock, unit_cost) values
   ('e0290000-0000-4000-8000-000000000d11', 'e0290000-0000-4000-8000-000000000d01', 'e0290000-0000-4000-8000-000000000001', 'e0290000-0000-4000-8000-000000000f04', 'e0290000-0000-4000-8000-000000000501', 1, 10000);
+
+select set_config('app.receiving_guard_bypass', 'off', true);
 
 create temp table t290_resp (key text primary key, resp jsonb);
 grant all on t290_resp to authenticated;
