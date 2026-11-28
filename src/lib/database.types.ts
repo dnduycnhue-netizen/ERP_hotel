@@ -6707,6 +6707,111 @@ export type Database = {
           },
         ]
       }
+      supplier_quotes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          item_id: string
+          legal_entity_id: string
+          note: string | null
+          org_id: string
+          property_id: string
+          quote_date: string
+          select_reason: string | null
+          selected_at: string | null
+          selected_by: string | null
+          status: string
+          supplier_id: string
+          unit_price: number
+          uom: string
+          updated_at: string
+          withdraw_reason: string | null
+          withdrawn_at: string | null
+          withdrawn_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          item_id: string
+          legal_entity_id: string
+          note?: string | null
+          org_id: string
+          property_id: string
+          quote_date: string
+          select_reason?: string | null
+          selected_at?: string | null
+          selected_by?: string | null
+          status?: string
+          supplier_id: string
+          unit_price: number
+          uom: string
+          updated_at?: string
+          withdraw_reason?: string | null
+          withdrawn_at?: string | null
+          withdrawn_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          item_id?: string
+          legal_entity_id?: string
+          note?: string | null
+          org_id?: string
+          property_id?: string
+          quote_date?: string
+          select_reason?: string | null
+          selected_at?: string | null
+          selected_by?: string | null
+          status?: string
+          supplier_id?: string
+          unit_price?: number
+          uom?: string
+          updated_at?: string
+          withdraw_reason?: string | null
+          withdrawn_at?: string | null
+          withdrawn_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_quotes_item_id_org_id_fkey"
+            columns: ["item_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "supplier_quotes_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_quotes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_quotes_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_quotes_supplier_id_org_id_fkey"
+            columns: ["supplier_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
       supplier_return_lines: {
         Row: {
           created_at: string
@@ -9264,6 +9369,29 @@ export type Database = {
         Returns: Json
       }
       push_unsubscribe: { Args: { p_endpoint: string }; Returns: Json }
+      quote_compare: {
+        Args: { p_date?: string; p_item?: string; p_property: string }
+        Returns: Json
+      }
+      quote_form_options: { Args: { p_property: string }; Returns: Json }
+      quote_save: {
+        Args: {
+          p_item: string
+          p_note?: string
+          p_property: string
+          p_supplier: string
+          p_unit_price: number
+        }
+        Returns: Json
+      }
+      quote_select: {
+        Args: { p_quote_id: string; p_reason?: string }
+        Returns: Json
+      }
+      quote_withdraw: {
+        Args: { p_quote_id: string; p_reason: string }
+        Returns: Json
+      }
       receiving_get_photo_review: { Args: { p_gr_id: string }; Returns: Json }
       receiving_get_receipt: { Args: { p_gr_id: string }; Returns: Json }
       receiving_get_task: { Args: { p_po_id: string }; Returns: Json }
