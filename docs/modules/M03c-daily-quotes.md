@@ -53,7 +53,7 @@ Thu mua nhập báo giá của nhiều nhà cung cấp cho cùng một mặt hà
 | `quote_compare` | `p_property uuid, p_date date default null (= hôm nay), p_item uuid default null` | `jsonb` `{ ok, date, is_today, items: [QuoteItemCompare] }` (mỗi báo giá kèm `is_mine` = do người gọi nhập). Cần `quote.view`. |
 | `quote_form_options` | `p_property uuid` | `{ ok, suppliers: [{id, code, name}], items: [{id, code, name, uom}] }` (NCC/mặt hàng `active` cho ô chọn). Cần `quote.enter`. |
 
-Mã lỗi: `ERR_FORBIDDEN:<quyền>`, `ERR_INVALID_VALUE`, `ERR_SUPPLIER_NOT_FOUND`, `ERR_ITEM_NOT_FOUND`, `ERR_QUOTE_NOT_FOUND`, `ERR_QUOTE_LOCKED`, `ERR_QUOTE_MIN_SUPPLIERS`, `ERR_QUOTE_ALREADY_SELECTED`, `ERR_SOD_QUOTE_SELECT`. Kiểu TypeScript tương ứng: `src/features/daily-quote/types.ts` (hợp đồng DB ↔ giao diện).
+Mã lỗi: `ERR_FORBIDDEN:<quyền>`, `ERR_INVALID_VALUE`, `ERR_SUPPLIER_NOT_FOUND`, `ERR_ITEM_NOT_FOUND`, `ERR_QUOTE_NOT_FOUND`, `ERR_QUOTE_LOCKED`, `ERR_QUOTE_NOT_OWNER` (cập nhật giá báo giá do người khác nhập), `ERR_QUOTE_MIN_SUPPLIERS`, `ERR_QUOTE_ALREADY_SELECTED`, `ERR_SOD_QUOTE_SELECT`. Kiểu TypeScript tương ứng: `src/features/daily-quote/types.ts` (hợp đồng DB ↔ giao diện).
 
 ## 6. Màn hình
 

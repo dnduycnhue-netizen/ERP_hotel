@@ -48,6 +48,11 @@ Các RPC danh mục dưới đây thuộc các task sau, chưa được triển 
 | `supplier_return_list(p_property_id, p_status, p_search, p_limit, p_offset)` | Danh sách phiếu trả: `doc_no, status, supplier_name, gr_doc_no, po_doc_no, line_count, total_qty_stock, total_amount` (giá chỉ khi có `po.view_price`); quyền `receiving.view` |
 | `supplier_scorecard_list(p_property, p_days default 90)` | Q290, chỉ đọc. Bảng điểm NCC của khách sạn (4 tiêu chí, cửa sổ `p_days` ngày): `{ ok, days, rows: [supplier_id, supplier_code, supplier_name, deliveries, on_time_pct, full_qty_pct, quality_pct, price_pct, score, grade] }`. Cần `supplier.score.view`. Xem `docs/modules/M03b-supplier-scorecard.md` |
 | `supplier_scorecard_detail(p_property, p_supplier, p_days default 90)` | Q290, chỉ đọc. Chi tiết một NCC: `{ ok, days, summary, orders: [≤ 50 PO gần nhất] }`. Cần `supplier.score.view`; `ERR_SUPPLIER_NOT_FOUND` nếu NCC không tồn tại |
+| `quote_save(p_property, p_supplier, p_item, p_unit_price, p_note)` | Q293. Nhập/cập nhật báo giá của NCC cho mặt hàng (hôm nay, giá theo đơn vị tồn kho). `{ ok, id, updated }`. Cần `quote.enter`; chỉ người nhập sửa giá báo giá của mình (`ERR_QUOTE_NOT_OWNER`); đã chọn/rút → `ERR_QUOTE_LOCKED`. Xem `docs/modules/M03c-daily-quotes.md` |
+| `quote_withdraw(p_quote_id, p_reason)` | Q293. Rút báo giá `open` hôm nay (lý do ≥ 5 ký tự). Người nhập (`quote.enter`) hoặc `quote.select`. `{ ok, id }` |
+| `quote_select(p_quote_id, p_reason)` | Q293. Chọn báo giá: SoD `SOD_QUOTE_SELECT` (người chọn ≠ người nhập, `ERR_SOD_QUOTE_SELECT`), ≥ 3 NCC khác nhau hoặc có lý do ≥ 10 ký tự (`ERR_QUOTE_MIN_SUPPLIERS`), mỗi mặt hàng/ngày 1 báo giá chọn (`ERR_QUOTE_ALREADY_SELECTED`). Cần `quote.select`. `{ ok, id, exception }` |
+| `quote_compare(p_property, p_date, p_item)` | Q293, chỉ đọc. Bảng so sánh báo giá theo mặt hàng của một ngày: `{ ok, date, is_today, items }`. Cần `quote.view`/`quote.enter`/`quote.select` |
+| `quote_form_options(p_property)` | Q293, chỉ đọc. NCC và mặt hàng đang hoạt động cho form nhập báo giá: `{ ok, suppliers, items }`. Cần `quote.enter` |
 | `supplier_return_get(p_return_id)` | Chi tiết phiếu trả + dòng (`unit_cost`/`line_amount` chỉ khi có `po.view_price`); quyền `receiving.view` |
 | `supplier_return_eligible_lines(p_gr_id)` | Dòng của phiếu nhận đã post còn trả được: `accepted_qty_stock, returned_qty_stock, returnable_qty_stock`; quyền `supplier_return.post` |
 | `supplier_return_confirm(p_return_id, p_supplier_signature_path, p_photo_ids)` | `recorded` → `posted`; cần chữ ký người giao HOẶC ≥1 ảnh (`ERR_PHOTO_REQUIRED`); không phát sinh move (hàng QC fail chưa vào kho); quyền `supplier_return.post` |
@@ -227,3 +232,9 @@ Khởi tạo production trước khi có quản trị viên là ngoại lệ v�
 | `ERR_UOM_UNKNOWN` | Đơn vị chưa khai báo quy đổi |
 
 | `ERR_SUPPLIER_NOT_FOUND` | Không tìm thấy nhà cung cấp (scorecard NCC) |
+| `ERR_QUOTE_NOT_FOUND` | Không tìm thấy báo giá |
+| `ERR_QUOTE_LOCKED` | Báo giá đã chọn/đã rút hoặc không phải hôm nay |
+| `ERR_QUOTE_NOT_OWNER` | Sửa giá báo giá do người khác nhập |
+| `ERR_QUOTE_MIN_SUPPLIERS` | Chọn báo giá khi chưa đủ 3 NCC mà thiếu lý do |
+| `ERR_QUOTE_ALREADY_SELECTED` | Mặt hàng hôm nay đã có báo giá được chọn |
+| `ERR_SOD_QUOTE_SELECT` | Người nhập báo giá không được tự chọn báo giá đó |

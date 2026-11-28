@@ -70,6 +70,8 @@ export const rpcErrorMessages: Record<string, string> = {
   ERR_SUPPLIER_NOT_FOUND: "Không tìm thấy nhà cung cấp.",
   ERR_QUOTE_NOT_FOUND: "Không tìm thấy báo giá.",
   ERR_QUOTE_LOCKED: "Báo giá đã được chọn hoặc đã rút nên không sửa được.",
+  ERR_QUOTE_NOT_OWNER:
+    "Báo giá này do người khác nhập nên bạn không sửa được giá.",
   ERR_QUOTE_MIN_SUPPLIERS:
     "Mặt hàng này chưa đủ 3 nhà cung cấp có báo giá. Muốn chọn vẫn phải ghi lý do (ít nhất 10 ký tự).",
   ERR_QUOTE_ALREADY_SELECTED:

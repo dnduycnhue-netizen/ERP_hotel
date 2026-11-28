@@ -173,6 +173,7 @@ Kiểm tra trong RPC bằng `assert_sod(rule_code, doc_id)`, dựa trên **ngư�
 | `SOD_MINIBAR_WAIVE` | Người đề nghị miễn minibar ≠ người duyệt miễn |
 | `SOD_YIELD` (P2) | Người lập biên bản pha lóc ≠ người duyệt |
 | `SOD_COUNT_INDEPENDENT` | Đợt kiểm kê tháng có ≥ 1 người đếm không có quyền `receiving.post`/`requisition.issue` tại kho đó |
+| `SOD_QUOTE_SELECT` | Người nhập báo giá ≠ người chọn báo giá đó — thực thi ở `quote_select` (Q293) |
 | `SOD_GRANT` | ~~Người cấp quyền ≠ người nhận quyền~~ — **KHÔNG áp dụng** (Duy chốt 12/11/2026: quản trị được tự cấp quyền cho mình có chủ ý, xem ADR-007 admin-relax; vẫn có `audit_log` và alert `PERMISSION_CRITICAL_CHANGED`, vẫn chặn `ERR_LAST_ADMIN`) |
 
 `sod_exceptions` chỉ tạo được bởi người có `admin.permissions.override` **và** được người có `po.approve` mức GM xác nhận.
