@@ -49,6 +49,10 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // sw.js và manifest.webmanifest là file tĩnh trong public/: trình duyệt
+    // tải lại mỗi lần kiểm tra cập nhật service worker, không cần chạy
+    // proxy (mỗi lần chạy = một lần gọi Function tính CPU Fluid) và không
+    // được phép bị chuyển hướng /login (service worker không theo redirect).
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js$|manifest\\.webmanifest$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

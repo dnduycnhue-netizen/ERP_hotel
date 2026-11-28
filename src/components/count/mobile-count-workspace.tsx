@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DocStatusBadge } from "@/components/common/doc-status-badge";
 import { EmptyState } from "@/components/common/empty-state";
@@ -60,8 +60,28 @@ export function MobileCountWorkspace({
   propertyId: string;
 }) {
   const router = useRouter();
+  // Gộp các lần refresh: hàng đợi offline đồng bộ N dòng đếm sẽ gọi
+  // onCountRecordSynced N lần liên tiếp; mỗi router.refresh() là một lần
+  // render lại cả trang trên server (CPU Fluid). Gộp thành một lần.
+  const refreshTimerRef = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (refreshTimerRef.current !== null) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
+    },
+    [],
+  );
   const { online } = useOfflineSync({
-    onCountRecordSynced: () => router.refresh(),
+    onCountRecordSynced: () => {
+      if (refreshTimerRef.current !== null) {
+        return;
+      }
+      refreshTimerRef.current = window.setTimeout(() => {
+        refreshTimerRef.current = null;
+        router.refresh();
+      }, 1500);
+    },
   });
   const [selectedLineId, setSelectedLineId] = useState<string | null>(null);
   const [query, setQuery] = useState("");

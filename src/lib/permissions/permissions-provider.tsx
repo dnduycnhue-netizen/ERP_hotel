@@ -44,8 +44,15 @@ export function PermissionsProvider({
   }, [propertyId]);
 
   useEffect(() => {
+    // Tab ẩn/nền không làm mới: mỗi lần làm mới là một Server Action
+    // (qua proxy + RPC) tính CPU Fluid; tab bỏ quên cả buổi sáng không nên
+    // gọi server. Quyền vẫn được nạp lại khi người dùng thao tác trên tab
+    // mở lại ở lần chu kỳ kế tiếp và sau mỗi lần gán/thu hồi quyền.
     const timer = window.setInterval(
       () => {
+        if (document.visibilityState === "hidden") {
+          return;
+        }
         void refresh();
       },
       5 * 60 * 1000,
