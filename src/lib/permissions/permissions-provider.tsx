@@ -6,10 +6,15 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { getMyPermissionsAction } from "@/features/admin/actions";
+import {
+  isPermissionsRefreshDue,
+  PERMISSIONS_REFRESH_INTERVAL_MS,
+} from "./refresh-policy";
 
 /**
  * Quyền của người dùng hiện tại tại khách sạn đang chọn
@@ -37,27 +42,48 @@ export function PermissionsProvider({
   const [permissions, setPermissions] = useState<ReadonlySet<string>>(
     () => new Set(initialPermissions),
   );
+  const lastRefreshRef = useRef(0);
+
+  // R7-N2: server render lại layout (router.refresh, đổi quyền/module, đổi
+  // phiên) gửi xuống bộ quyền mới — phải áp dụng ngay thay vì giữ bộ quyền
+  // của lần render đầu tới lần hẹn giờ 5 phút kế tiếp. Dùng mẫu "đồng bộ
+  // state từ props" của React (so sánh trong lúc render, không qua effect).
+  const [seenInitial, setSeenInitial] = useState(initialPermissions);
+  if (seenInitial !== initialPermissions) {
+    setSeenInitial(initialPermissions);
+    setPermissions(new Set(initialPermissions));
+  }
 
   const refresh = useCallback(async () => {
     const next = await getMyPermissionsAction(propertyId);
+    lastRefreshRef.current = Date.now();
     setPermissions(new Set(next));
   }, [propertyId]);
 
   useEffect(() => {
+    lastRefreshRef.current = Date.now();
     // Tab ẩn/nền không làm mới: mỗi lần làm mới là một Server Action
     // (qua proxy + RPC) tính CPU Fluid; tab bỏ quên cả buổi sáng không nên
-    // gọi server. Quyền vẫn được nạp lại khi người dùng thao tác trên tab
-    // mở lại ở lần chu kỳ kế tiếp và sau mỗi lần gán/thu hồi quyền.
-    const timer = window.setInterval(
-      () => {
-        if (document.visibilityState === "hidden") {
-          return;
-        }
+    // gọi server. Khi tab hiện lại mà đã quá chu kỳ thì làm mới ngay.
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "hidden") {
+        return;
+      }
+      void refresh();
+    }, PERMISSIONS_REFRESH_INTERVAL_MS);
+    const onVisible = () => {
+      if (
+        document.visibilityState === "visible" &&
+        isPermissionsRefreshDue(lastRefreshRef.current, Date.now())
+      ) {
         void refresh();
-      },
-      5 * 60 * 1000,
-    );
-    return () => window.clearInterval(timer);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [refresh]);
 
   const value = useMemo(() => permissions, [permissions]);
