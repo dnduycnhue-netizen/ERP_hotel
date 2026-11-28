@@ -1,86 +1,84 @@
 import "server-only";
 
+import { z } from "zod";
+import { getRpcErrorMessage } from "@/i18n/errors.vi";
 import { vi } from "@/i18n/vi";
+import { createClient } from "@/lib/supabase/server";
 import type {
   QuoteCompare,
-  QuoteEntry,
   QuoteFormOptions,
-  QuoteItemCompare,
   QuoteResult,
 } from "./types";
 
 /**
- * Q293-DB — HÀM TẠM: trả dữ liệu mẫu để giao diện (Muse) dựng song song với phần DB
- * (Claude Code). Chữ ký là hợp đồng và KHÔNG đổi; khi migration `quote_*` xong,
- * Claude Code thay thân hàm bằng lời gọi RPC. Giao diện chỉ import từ file này,
- * `actions.ts`, `schema.ts` và `types.ts`, không tự gọi Supabase.
+ * Đọc báo giá hằng ngày (Q293) qua RPC `quote_compare` / `quote_form_options`
+ * (đặc tả docs/modules/M03c-daily-quotes.md). Mọi con số đã tính trong Postgres; file này
+ * chỉ gọi RPC, kiểm tra hình dạng dữ liệu bằng Zod và đổi snake_case sang camelCase theo
+ * hợp đồng `types.ts`. Quyền do RPC tự kiểm (`quote.view` / `quote.enter`).
  */
 
-function entry(
-  n: number,
-  supplier: string,
-  price: number,
-  extra: Partial<QuoteEntry> = {},
-): QuoteEntry {
-  return {
-    quoteId: `00000000-0000-4000-8000-0000000001${n.toString().padStart(2, "0")}`,
-    supplierId: `00000000-0000-4000-8000-0000000002${n.toString().padStart(2, "0")}`,
-    supplierCode: `NCC-MAU-${n}`,
-    supplierName: supplier,
-    unitPrice: price,
-    status: "open",
-    note: null,
-    enteredByName: vi.dailyQuote.sample.person,
-    isMine: false,
-    isLowest: false,
-    selectedByName: null,
-    selectReason: null,
-    ...extra,
-  };
+const price = z.number().nullable();
+const text = z.string().nullable();
+
+const entrySchema = z.object({
+  quote_id: z.string(),
+  supplier_id: z.string(),
+  supplier_code: z.string(),
+  supplier_name: z.string(),
+  unit_price: z.number(),
+  status: z.enum(["open", "selected", "withdrawn"]),
+  note: text,
+  entered_by_name: text,
+  is_mine: z.boolean(),
+  is_lowest: z.boolean(),
+  selected_by_name: text,
+  select_reason: text,
+});
+
+const itemSchema = z.object({
+  item_id: z.string(),
+  item_code: z.string(),
+  item_name: z.string(),
+  uom: z.string(),
+  distinct_suppliers: z.number(),
+  min_price: price,
+  max_price: price,
+  avg_price: price,
+  spread_pct: price,
+  can_select_without_reason: z.boolean(),
+  has_selected: z.boolean(),
+  quotes: z.array(entrySchema),
+});
+
+const compareSchema = z.object({
+  ok: z.literal(true),
+  date: z.string(),
+  is_today: z.boolean(),
+  items: z.array(itemSchema),
+});
+
+const optionsSchema = z.object({
+  ok: z.literal(true),
+  suppliers: z.array(
+    z.object({ id: z.string(), code: z.string(), name: z.string() }),
+  ),
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string(),
+      name: z.string(),
+      uom: z.string(),
+    }),
+  ),
+});
+
+function extractRpcCode(message: string): string | null {
+  const match = message.match(/ERR_[A-Z_]+(?::[A-Za-z0-9._-]+)?/);
+  return match ? match[0] : null;
 }
 
-function sampleItems(): QuoteItemCompare[] {
-  const rice: QuoteItemCompare = {
-    itemId: "00000000-0000-4000-8000-000000000301",
-    itemCode: "GAO-ST25",
-    itemName: vi.dailyQuote.sample.itemRice,
-    uom: "kg",
-    distinctSuppliers: 3,
-    minPrice: 19500,
-    maxPrice: 21000,
-    avgPrice: 20166.6667,
-    spreadPct: 7.7,
-    canSelectWithoutReason: true,
-    hasSelected: false,
-    quotes: [
-      entry(1, vi.dailyQuote.sample.supplierA, 19500, { isLowest: true }),
-      entry(2, vi.dailyQuote.sample.supplierB, 20000, { isMine: true }),
-      entry(3, vi.dailyQuote.sample.supplierC, 21000),
-    ],
-  };
-  const salt: QuoteItemCompare = {
-    itemId: "00000000-0000-4000-8000-000000000302",
-    itemCode: "MUOI-HAT",
-    itemName: vi.dailyQuote.sample.itemSalt,
-    uom: "kg",
-    distinctSuppliers: 2,
-    minPrice: 5000,
-    maxPrice: 5500,
-    avgPrice: 5250,
-    spreadPct: 10,
-    canSelectWithoutReason: false,
-    hasSelected: false,
-    quotes: [
-      entry(4, vi.dailyQuote.sample.supplierA, 5000, { isLowest: true }),
-      entry(5, vi.dailyQuote.sample.supplierB, 5500, {
-        status: "selected",
-        selectedByName: vi.dailyQuote.sample.person,
-        selectReason: vi.dailyQuote.sample.selectReason,
-      }),
-      entry(6, vi.dailyQuote.sample.supplierC, 6000, { status: "withdrawn" }),
-    ],
-  };
-  return [rice, salt];
+function failure(message: string): { ok: false; error: string } {
+  return { ok: false, error: message };
 }
 
 /** Bảng so sánh báo giá theo mặt hàng của một ngày (`date` = `yyyy-mm-dd`; bỏ trống = hôm nay). */
@@ -88,13 +86,51 @@ export async function getQuoteCompare(
   propertyId: string,
   date?: string,
 ): Promise<QuoteResult<QuoteCompare>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("quote_compare", {
+    p_property: propertyId,
+    ...(date === undefined ? {} : { p_date: date }),
+  });
+  if (error) {
+    return failure(getRpcErrorMessage(extractRpcCode(error.message)));
+  }
+  const parsed = compareSchema.safeParse(data);
+  if (!parsed.success) {
+    return failure(vi.dailyQuote.error);
+  }
   return {
     ok: true,
     data: {
       propertyId,
-      date: date ?? "2026-11-28",
-      isToday: date === undefined,
-      items: sampleItems(),
+      date: parsed.data.date,
+      isToday: parsed.data.is_today,
+      items: parsed.data.items.map((item) => ({
+        itemId: item.item_id,
+        itemCode: item.item_code,
+        itemName: item.item_name,
+        uom: item.uom,
+        distinctSuppliers: item.distinct_suppliers,
+        minPrice: item.min_price,
+        maxPrice: item.max_price,
+        avgPrice: item.avg_price,
+        spreadPct: item.spread_pct,
+        canSelectWithoutReason: item.can_select_without_reason,
+        hasSelected: item.has_selected,
+        quotes: item.quotes.map((quote) => ({
+          quoteId: quote.quote_id,
+          supplierId: quote.supplier_id,
+          supplierCode: quote.supplier_code,
+          supplierName: quote.supplier_name,
+          unitPrice: quote.unit_price,
+          status: quote.status,
+          note: quote.note,
+          enteredByName: quote.entered_by_name,
+          isMine: quote.is_mine,
+          isLowest: quote.is_lowest,
+          selectedByName: quote.selected_by_name,
+          selectReason: quote.select_reason,
+        })),
+      })),
     },
   };
 }
@@ -103,30 +139,19 @@ export async function getQuoteCompare(
 export async function getQuoteFormOptions(
   propertyId: string,
 ): Promise<QuoteResult<QuoteFormOptions>> {
-  void propertyId;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("quote_form_options", {
+    p_property: propertyId,
+  });
+  if (error) {
+    return failure(getRpcErrorMessage(extractRpcCode(error.message)));
+  }
+  const parsed = optionsSchema.safeParse(data);
+  if (!parsed.success) {
+    return failure(vi.dailyQuote.error);
+  }
   return {
     ok: true,
-    data: {
-      suppliers: [
-        {
-          id: "00000000-0000-4000-8000-000000000201",
-          code: "NCC-MAU-1",
-          name: vi.dailyQuote.sample.supplierA,
-        },
-        {
-          id: "00000000-0000-4000-8000-000000000202",
-          code: "NCC-MAU-2",
-          name: vi.dailyQuote.sample.supplierB,
-        },
-      ],
-      items: [
-        {
-          id: "00000000-0000-4000-8000-000000000301",
-          code: "GAO-ST25",
-          name: vi.dailyQuote.sample.itemRice,
-          uom: "kg",
-        },
-      ],
-    },
+    data: { suppliers: parsed.data.suppliers, items: parsed.data.items },
   };
 }

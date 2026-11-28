@@ -1,6 +1,8 @@
 "use server";
 
+import { getRpcErrorMessage } from "@/i18n/errors.vi";
 import { vi } from "@/i18n/vi";
+import { createClient } from "@/lib/supabase/server";
 import {
   saveQuoteSchema,
   selectQuoteSchema,
@@ -12,13 +14,16 @@ import {
 import type { QuoteActionResult } from "./types";
 
 /**
- * Q293-DB — HÀM TẠM: kiểm tra dữ liệu bằng Zod rồi trả thành công giả để giao diện
- * (Muse) dựng song song. Chữ ký là hợp đồng và KHÔNG đổi; Claude Code thay thân hàm
- * bằng lời gọi RPC `quote_save` / `quote_select` / `quote_withdraw`. Giao diện gọi các
- * action này, không tự gọi Supabase; sau mỗi lần thành công tự `router.refresh()`.
+ * Ghi báo giá (Q293) qua RPC `quote_save` / `quote_select` / `quote_withdraw`; mọi quy tắc
+ * (quyền, SoD, đủ 3 NCC, khóa báo giá) nằm trong Postgres — Server Action chỉ kiểm hình dạng
+ * dữ liệu bằng Zod và đổi mã lỗi `ERR_*` sang câu tiếng Việt. Giao diện tự `router.refresh()`
+ * sau khi thành công.
  */
 
-const STUB_ID = "00000000-0000-4000-8000-000000000999";
+function extractRpcCode(message: string): string | null {
+  const match = message.match(/ERR_[A-Z_]+(?::[A-Za-z0-9._-]+)?/);
+  return match ? match[0] : null;
+}
 
 function firstValidationMessage(
   issues: ReadonlyArray<{ message: string }>,
@@ -28,6 +33,23 @@ function firstValidationMessage(
   return (key && vi.dailyQuote.validation[key]) || vi.dailyQuote.error;
 }
 
+function readId(data: unknown): string | null {
+  if (typeof data === "object" && data !== null && "id" in data) {
+    const id = (data as { id: unknown }).id;
+    return typeof id === "string" ? id : null;
+  }
+  return null;
+}
+
+function readFlag(data: unknown, key: "updated" | "exception"): boolean {
+  return (
+    typeof data === "object" &&
+    data !== null &&
+    key in data &&
+    (data as Record<string, unknown>)[key] === true
+  );
+}
+
 export async function saveQuoteAction(
   input: SaveQuoteInput,
 ): Promise<QuoteActionResult> {
@@ -35,7 +57,32 @@ export async function saveQuoteAction(
   if (!parsed.success) {
     return { ok: false, error: firstValidationMessage(parsed.error.issues) };
   }
-  return { ok: true, id: STUB_ID, message: vi.dailyQuote.messages.saved };
+  const { propertyId, supplierId, itemId, unitPrice, note } = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("quote_save", {
+    p_property: propertyId,
+    p_supplier: supplierId,
+    p_item: itemId,
+    p_unit_price: unitPrice,
+    ...(note ? { p_note: note } : {}),
+  });
+  if (error) {
+    return {
+      ok: false,
+      error: getRpcErrorMessage(extractRpcCode(error.message)),
+    };
+  }
+  const id = readId(data);
+  if (!id) {
+    return { ok: false, error: vi.dailyQuote.error };
+  }
+  return {
+    ok: true,
+    id,
+    message: readFlag(data, "updated")
+      ? vi.dailyQuote.messages.updated
+      : vi.dailyQuote.messages.saved,
+  };
 }
 
 export async function selectQuoteAction(
@@ -45,7 +92,29 @@ export async function selectQuoteAction(
   if (!parsed.success) {
     return { ok: false, error: firstValidationMessage(parsed.error.issues) };
   }
-  return { ok: true, id: STUB_ID, message: vi.dailyQuote.messages.selected };
+  const { quoteId, reason } = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("quote_select", {
+    p_quote_id: quoteId,
+    ...(reason ? { p_reason: reason } : {}),
+  });
+  if (error) {
+    return {
+      ok: false,
+      error: getRpcErrorMessage(extractRpcCode(error.message)),
+    };
+  }
+  const id = readId(data);
+  if (!id) {
+    return { ok: false, error: vi.dailyQuote.error };
+  }
+  return {
+    ok: true,
+    id,
+    message: readFlag(data, "exception")
+      ? vi.dailyQuote.messages.selectedException
+      : vi.dailyQuote.messages.selected,
+  };
 }
 
 export async function withdrawQuoteAction(
@@ -55,5 +124,21 @@ export async function withdrawQuoteAction(
   if (!parsed.success) {
     return { ok: false, error: firstValidationMessage(parsed.error.issues) };
   }
-  return { ok: true, id: STUB_ID, message: vi.dailyQuote.messages.withdrawn };
+  const { quoteId, reason } = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("quote_withdraw", {
+    p_quote_id: quoteId,
+    p_reason: reason,
+  });
+  if (error) {
+    return {
+      ok: false,
+      error: getRpcErrorMessage(extractRpcCode(error.message)),
+    };
+  }
+  const id = readId(data);
+  if (!id) {
+    return { ok: false, error: vi.dailyQuote.error };
+  }
+  return { ok: true, id, message: vi.dailyQuote.messages.withdrawn };
 }
