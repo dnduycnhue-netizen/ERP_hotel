@@ -91,7 +91,7 @@ export function SupplierScoreList({
       cell: (row) => (
         <span>
           <Link
-            href={`/${propertyId}/procurement/supplier-scores/${row.supplierId}`}
+            href={`/${propertyId}/procurement/supplier-scores/${row.supplierId}?days=${days}`}
             className="font-medium text-primary hover:underline"
           >
             {row.supplierName}
