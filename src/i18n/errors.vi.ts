@@ -68,6 +68,14 @@ export const rpcErrorMessages: Record<string, string> = {
   ERR_CHANNEL_NOT_ALLOWED: "Mặt hàng này không được mua theo kênh đã chọn.",
   ERR_ITEM_NOT_FOUND: "Không tìm thấy mặt hàng.",
   ERR_SUPPLIER_NOT_FOUND: "Không tìm thấy nhà cung cấp.",
+  ERR_QUOTE_NOT_FOUND: "Không tìm thấy báo giá.",
+  ERR_QUOTE_LOCKED: "Báo giá đã được chọn hoặc đã rút nên không sửa được.",
+  ERR_QUOTE_MIN_SUPPLIERS:
+    "Mặt hàng này chưa đủ 3 nhà cung cấp có báo giá. Muốn chọn vẫn phải ghi lý do (ít nhất 10 ký tự).",
+  ERR_QUOTE_ALREADY_SELECTED:
+    "Mặt hàng này hôm nay đã có một báo giá được chọn.",
+  ERR_SOD_QUOTE_SELECT:
+    "Bạn đã nhập báo giá này nên không được tự chọn (tách biệt nhiệm vụ).",
   ERR_PHOTO_REQUIRED: "Thiếu ảnh bắt buộc. Hãy chụp ảnh rồi gửi lại.",
   ERR_LOT_REQUIRED: "Mặt hàng theo lô bắt buộc phải có số lô và hạn sử dụng.",
   ERR_ATTACHMENT_IMMUTABLE:
