@@ -17,7 +17,8 @@ export default function SupplierScoresError({
 
   return (
     <ErrorState
-      description={error.message || vi.supplierScore.error}
+      // Bản production che nội dung lỗi phía server bằng câu tiếng Anh chung; luôn hiện câu tiếng Việt.
+      description={vi.supplierScore.error}
       onRetry={reset}
     />
   );

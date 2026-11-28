@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   DataTable,
@@ -16,8 +18,10 @@ import {
   SupplierScoreGradeBadge,
 } from "./supplier-score-list";
 
+/** Ngày nghiệp vụ `yyyy-mm-dd` → `dd/mm/yyyy` bằng cắt chuỗi (không qua Date: tránh lệch múi giờ). */
 function formatScoreDate(value: string): string {
-  return new Date(value).toLocaleDateString("vi-VN");
+  const [year, month, day] = value.split("-");
+  return year && month && day ? `${day}/${month}/${year}` : value;
 }
 
 type SupplierScoreOrderTableRow = SupplierScoreOrder & { id: string };
