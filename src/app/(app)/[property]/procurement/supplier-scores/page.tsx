@@ -14,7 +14,7 @@ function parsePeriod(value: string | undefined): SupplierScorePeriod {
     : SUPPLIER_SCORE_DEFAULT_PERIOD;
 }
 
-/** Bảng điểm NCC (Q290, S1): Server Component gọi hàm đọc tạm (sau này là RPC thật). */
+/** Bảng điểm NCC (Q290, S1): Server Component gọi RPC `supplier_scorecard_list` qua `listSupplierScores` (RPC tự kiểm `supplier.score.view`). */
 export default async function SupplierScoresPage({
   params,
   searchParams,

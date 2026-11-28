@@ -32,7 +32,7 @@ export function ProcurementNav({ propertyId }: { propertyId: string }) {
       label: vi.procurement.nav.serviceContracts,
     },
     // Q290: tab "Chấm điểm NCC" chỉ hiện khi có quyền xem (quy tắc 10).
-    // Quyền chưa có trong DB cho tới khi migration xong nên tab đang ẩn.
+    // Quyền do migration 20261109591000 thêm và gán cho thu mua/quản lý/chủ/kế toán.
     ...(canViewSupplierScores
       ? [
           {
