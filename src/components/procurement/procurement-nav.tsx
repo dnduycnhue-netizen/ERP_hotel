@@ -5,9 +5,12 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { vi } from "@/i18n/vi";
 
+import { useCan } from "@/lib/permissions/permissions-provider";
+
 /** Tab điều hướng khu thu mua: yêu cầu mua, đơn mua, chờ tôi duyệt. */
 export function ProcurementNav({ propertyId }: { propertyId: string }) {
   const pathname = usePathname();
+  const canViewSupplierScores = useCan("supplier.score.view");
 
   const links = [
     { href: `/${propertyId}/procurement/pr`, label: vi.procurement.nav.pr },
@@ -28,6 +31,16 @@ export function ProcurementNav({ propertyId }: { propertyId: string }) {
       href: `/${propertyId}/procurement/service-contracts`,
       label: vi.procurement.nav.serviceContracts,
     },
+    // Q290: tab "Chấm điểm NCC" chỉ hiện khi có quyền xem (quy tắc 10).
+    // Quyền do migration 20261109591000 thêm và gán cho thu mua/quản lý/chủ/kế toán.
+    ...(canViewSupplierScores
+      ? [
+          {
+            href: `/${propertyId}/procurement/supplier-scores`,
+            label: vi.supplierScore.nav,
+          },
+        ]
+      : []),
   ];
 
   return (

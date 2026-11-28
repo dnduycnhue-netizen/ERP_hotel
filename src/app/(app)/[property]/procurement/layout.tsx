@@ -30,7 +30,9 @@ export default async function ProcurementLayout({
     perms.has("advance.disburse") ||
     perms.has("advance.settle") ||
     perms.has("service.contract.manage") ||
-    perms.has("service.accept");
+    perms.has("service.accept") ||
+    // Q290: người chỉ được xem điểm NCC vẫn phải vào được khu Thu mua.
+    perms.has("supplier.score.view");
 
   if (!canAccess) {
     notFound();
