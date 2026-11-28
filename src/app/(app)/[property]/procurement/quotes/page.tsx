@@ -11,9 +11,18 @@ function parseDate(value: string | string[] | undefined): string | undefined {
   if (typeof value !== "string") return undefined;
   const m = DATE_RE.exec(value);
   if (!m) return undefined;
+  const year = Number(m[1]);
   const month = Number(m[2]);
   const day = Number(m[3]);
-  if (month < 1 || month > 12 || day < 1 || day > 31) return undefined;
+  // Ngày phải có thật (31/02 bị loại): dựng lại theo UTC rồi so từng phần.
+  const probe = new Date(Date.UTC(year, month - 1, day));
+  if (
+    probe.getUTCFullYear() !== year ||
+    probe.getUTCMonth() !== month - 1 ||
+    probe.getUTCDate() !== day
+  ) {
+    return undefined;
+  }
   return value;
 }
 

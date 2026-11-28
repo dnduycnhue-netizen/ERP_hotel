@@ -32,7 +32,11 @@ export default async function ProcurementLayout({
     perms.has("service.contract.manage") ||
     perms.has("service.accept") ||
     // Q290: người chỉ được xem điểm NCC vẫn phải vào được khu Thu mua.
-    perms.has("supplier.score.view");
+    perms.has("supplier.score.view") ||
+    // Q293: người chỉ được xem/nhập/chọn báo giá vẫn phải vào được khu Thu mua.
+    perms.has("quote.view") ||
+    perms.has("quote.enter") ||
+    perms.has("quote.select");
 
   if (!canAccess) {
     notFound();
