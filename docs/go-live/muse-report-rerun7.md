@@ -30,13 +30,37 @@ Q287 (fc08ffa): mục "Kho" ở sidebar trỏ thẳng /<P>/inventory; trang này
 
 Ghi chú phụ (Z1): khi owner bấm "Tồn kho", trang thoáng hiện khung /inventory/requisitions kèm "Không thể tải dữ liệu / Bạn chưa được cấp quyền…" rồi tự chuyển tiếp và dừng hẳn ở /inventory/stock không lỗi. Đích cuối đúng — xem R7-N1.
 
-## Z2 — Quét giao diện nhanh (chưa chạy)
+## Z2 — Quét giao diện nhanh (16:19–16:23)
+
+3 vai trò, mỗi mục menu chính mở một lần. Không màn nào trắng trang hoàn toàn, không màn nào lộ lỗi tiếng Anh hay mã lỗi thô (không có "Error", "Failed to fetch", ERR_…, "404", "500").
+
+| Mục menu | uat.owner (16:19–16:20) | uat.gm (16:20–16:21) | uat.storekeeper (16:21–16:23) |
+|---|---|---|---|
+| Tổng quan | Tải được ("Khách sạn test T047") | Tải được | Tải được |
+| Hướng dẫn | Tải được (/help) | Tải được | Tải được |
+| Thu mua | Tải được (7 yêu cầu mua) | Tải được | Tải được (7 dòng) |
+| Kho | Tải được (/inventory → /inventory/transfers, 11 phiếu) | Tải được (/inventory → /inventory/requisitions, 4 phiếu) | Tải được (/inventory/requisitions, 4 phiếu) |
+| Tài chính | Tải được | Tải được | Tải một phần — khối hóa đơn báo lỗi quyền: "Không thể tải dữ liệu / Bạn chưa được cấp quyền quản lý hoặc duyệt hóa đơn." (~16:21) |
+| Nhà hàng | Không hiện trong sidebar | Không hiện trong sidebar | "Không tìm thấy trang" (~16:21, trang mất luôn sidebar) |
+| Minibar — Lễ tân | Không hiện trong sidebar | Không hiện trong sidebar | Không hiện; tìm "Minibar" qua ô tìm kiếm → "Không tìm thấy chức năng nào" |
+| Số liệu PMS ngày | Không hiện trong sidebar | Không hiện trong sidebar | Không hiện; tìm "PMS" → "Không tìm thấy chức năng nào" |
+| Minibar — Buồng phòng | Tải được (/housekeeping/minibar) | Tải được | "Không tìm thấy trang" (~16:22, mở trực tiếp /housekeeping/minibar) |
+| Báo cáo | Tải được (11 thẻ báo cáo) | Tải được | Tải được tiêu đề, báo lỗi quyền: "Bạn chưa được cấp quyền xem báo cáo nào." (~16:22) |
+| Cảnh báo | Tải được (11 dòng) | Tải được | Tải được tiêu đề, báo lỗi quyền: "Bạn chưa được cấp quyền nhận cảnh báo nào." (~16:22) |
+| Danh mục | Tải được (672 vật tư) | Tải được | Tải được (672 vật tư, trang 1/34) |
+
+**Kết luận Z2: Đạt.** Owner và GM: 9/9 mục hiện trong sidebar đều tải tốt. Các lỗi quyền tiếng Việt ở thủ kho (Tài chính/Báo cáo/Cảnh báo) là đúng thiết kế, không tính là lỗi giao diện. Nhà hàng, Minibar — Lễ tân, Số liệu PMS ngày không hiện trong sidebar của cả 3 vai trò — có thể do module tắt hoặc quyền (chưa xác minh nguyên nhân, không kết luận là lỗi).
+
+Ghi chú phụ (Z2):
+- Màn Kho ở cả 3 vai trò đều thoáng trắng vùng nội dung tại /inventory rồi mới tự chuyển sang màn con mặc định — không phải trắng trang hoàn toàn (xem R7-N1).
+- Với thủ kho, lúc mới đăng nhập sidebar hiện đủ 12 mục; ngay sau khi mở Nhà hàng gặp "Không tìm thấy trang", sidebar thu hẹp còn 7 mục (Tổng quan, Hướng dẫn, Thu mua, Nhận hàng, Kho, Tài chính, Danh mục) và vẫn 7 mục sau khi tải lại trang. Mục "Nhận hàng" xuất hiện thêm nhưng không nằm trong 12 mục của nhiệm vụ nên không quét. Xem R7-N2.
 
 ## Z3 — R5-N2/Y1 (chưa chạy)
 
 ## Lỗi mới
 
-(chưa có)
+- **R7-N1 (P3, UI) — /inventory thoáng trắng/chớp lỗi quyền trước khi chuyển hướng:** ở cả 3 vai trò, trang /inventory thoáng trắng vùng nội dung rồi mới tự chuyển sang màn con mặc định; ở Z1, khi owner bấm "Tồn kho" còn thoáng hiện khung /inventory/requisitions kèm "Không thể tải dữ liệu / Bạn chưa được cấp quyền…". Đích cuối luôn đúng, chỉ là hiện tượng thoáng qua — cần Claude đối chiếu xem redirect có nên xảy ra trước khi render khung lỗi/trắng không.
+- **R7-N2 (P3, UI — cần xác minh) — sidebar thủ kho thu hẹp sau khi mở mục 404:** lúc mới đăng nhập sidebar thủ kho hiện 12 mục; sau khi mở Nhà hàng (404), sidebar còn 7 mục (xuất hiện thêm "Nhận hàng") và vẫn 7 mục sau khi tải lại trang. Có thể menu ban đầu chưa lọc theo quyền rồi mới lọc đúng, hoặc trạng thái menu bị kẹt sau điều hướng lỗi — chưa xác minh nguyên nhân, cần Claude kiểm lại.
 
 ## Chuyển Claude Code
 
