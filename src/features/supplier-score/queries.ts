@@ -1,6 +1,9 @@
 import "server-only";
 
+import { z } from "zod";
+import { getRpcErrorMessage } from "@/i18n/errors.vi";
 import { vi } from "@/i18n/vi";
+import { createClient } from "@/lib/supabase/server";
 import {
   SUPPLIER_SCORE_DEFAULT_PERIOD,
   type SupplierScoreDetail,
@@ -10,68 +13,103 @@ import {
 } from "./types";
 
 /**
- * Q290-DB — HÀM TẠM: trả dữ liệu mẫu để giao diện (Muse) dựng song song với
- * phần DB (Claude Code). Chữ ký hàm là hợp đồng và KHÔNG đổi; khi migration
- * `supplier_scorecard_*` xong, Claude Code thay thân hàm bằng lời gọi RPC.
- * Giao diện chỉ import từ file này và `types.ts`, không tự gọi Supabase.
+ * Đọc điểm NCC (Q290) qua RPC `supplier_scorecard_list` / `supplier_scorecard_detail`
+ * (đặc tả docs/modules/M03b-supplier-scorecard.md). Mọi con số đã tính trong Postgres;
+ * file này chỉ gọi RPC, kiểm tra hình dạng dữ liệu trả về bằng Zod và đổi snake_case
+ * sang camelCase theo hợp đồng `types.ts`. Quyền do RPC tự kiểm (`supplier.score.view`).
  */
 
-const SAMPLE_ROWS: SupplierScoreRow[] = [
-  {
-    supplierId: "00000000-0000-4000-8000-0000000000a1",
-    supplierCode: "NCC-MAU-01",
-    supplierName: vi.supplierScore.sample.veg,
-    deliveries: 14,
-    onTimePct: 92.9,
-    fullQtyPct: 97.5,
-    qualityPct: 99.1,
-    pricePct: 100,
-    score: 96.8,
-    grade: "A",
-  },
-  {
-    supplierId: "00000000-0000-4000-8000-0000000000a2",
-    supplierCode: "NCC-MAU-02",
-    supplierName: vi.supplierScore.sample.seafood,
-    deliveries: 9,
-    onTimePct: 66.7,
-    fullQtyPct: 88.0,
-    qualityPct: 81.4,
-    pricePct: 75,
-    score: 78.3,
-    grade: "B",
-  },
-  {
-    supplierId: "00000000-0000-4000-8000-0000000000a3",
-    supplierCode: "NCC-MAU-03",
-    supplierName: vi.supplierScore.sample.drinks,
-    deliveries: 5,
-    onTimePct: 40,
-    fullQtyPct: 70.2,
-    qualityPct: 90.5,
-    pricePct: null,
-    score: 62.6,
-    grade: "C",
-  },
-  {
-    supplierId: "00000000-0000-4000-8000-0000000000a4",
-    supplierCode: "NCC-MAU-04",
-    supplierName: vi.supplierScore.sample.stationery,
-    deliveries: 2,
-    onTimePct: 100,
-    fullQtyPct: 100,
-    qualityPct: null,
-    pricePct: null,
-    score: null,
-    grade: null,
-  },
-];
+const pct = z.number().nullable();
+
+const rowSchema = z.object({
+  supplier_id: z.string(),
+  supplier_code: z.string(),
+  supplier_name: z.string(),
+  deliveries: z.number(),
+  on_time_pct: pct,
+  full_qty_pct: pct,
+  quality_pct: pct,
+  price_pct: pct,
+  score: pct,
+  grade: z.enum(["A", "B", "C", "D"]).nullable(),
+});
+
+const orderSchema = z.object({
+  po_id: z.string(),
+  po_doc_no: z.string(),
+  order_date: z.string(),
+  expected_date: z.string().nullable(),
+  last_received_date: z.string().nullable(),
+  on_time: z.boolean().nullable(),
+  full_qty_pct: pct,
+  loss_pct: pct,
+  over_ceiling_lines: z.number(),
+  ceiling_lines: z.number(),
+});
+
+const listSchema = z.object({
+  ok: z.literal(true),
+  days: z.number(),
+  rows: z.array(rowSchema),
+});
+
+const detailSchema = z.object({
+  ok: z.literal(true),
+  days: z.number(),
+  summary: rowSchema,
+  orders: z.array(orderSchema),
+});
+
+type RawRow = z.infer<typeof rowSchema>;
+
+function toRow(raw: RawRow): SupplierScoreRow {
+  return {
+    supplierId: raw.supplier_id,
+    supplierCode: raw.supplier_code,
+    supplierName: raw.supplier_name,
+    deliveries: raw.deliveries,
+    onTimePct: raw.on_time_pct,
+    fullQtyPct: raw.full_qty_pct,
+    qualityPct: raw.quality_pct,
+    pricePct: raw.price_pct,
+    score: raw.score,
+    grade: raw.grade,
+  };
+}
+
+function extractRpcCode(message: string): string | null {
+  const match = message.match(/ERR_[A-Z_]+(?::[A-Za-z0-9._-]+)?/);
+  return match ? match[0] : null;
+}
+
+function failure(message: string): { ok: false; error: string } {
+  return { ok: false, error: message };
+}
 
 export async function listSupplierScores(
   propertyId: string,
   days: number = SUPPLIER_SCORE_DEFAULT_PERIOD,
 ): Promise<SupplierScoreResult<SupplierScoreList>> {
-  return { ok: true, data: { propertyId, days, rows: SAMPLE_ROWS } };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("supplier_scorecard_list", {
+    p_property: propertyId,
+    p_days: days,
+  });
+  if (error) {
+    return failure(getRpcErrorMessage(extractRpcCode(error.message)));
+  }
+  const parsed = listSchema.safeParse(data);
+  if (!parsed.success) {
+    return failure(vi.supplierScore.error);
+  }
+  return {
+    ok: true,
+    data: {
+      propertyId,
+      days: parsed.data.days,
+      rows: parsed.data.rows.map(toRow),
+    },
+  };
 }
 
 export async function getSupplierScoreDetail(
@@ -79,54 +117,37 @@ export async function getSupplierScoreDetail(
   supplierId: string,
   days: number = SUPPLIER_SCORE_DEFAULT_PERIOD,
 ): Promise<SupplierScoreResult<SupplierScoreDetail>> {
-  const summary = SAMPLE_ROWS.find((row) => row.supplierId === supplierId);
-  if (!summary) {
-    return { ok: false, error: vi.supplierScore.sample.notFound };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("supplier_scorecard_detail", {
+    p_property: propertyId,
+    p_supplier: supplierId,
+    p_days: days,
+  });
+  if (error) {
+    return failure(getRpcErrorMessage(extractRpcCode(error.message)));
+  }
+  const parsed = detailSchema.safeParse(data);
+  if (!parsed.success) {
+    return failure(vi.supplierScore.error);
   }
   return {
     ok: true,
     data: {
       propertyId,
-      days,
-      summary,
-      orders: [
-        {
-          poId: "00000000-0000-4000-8000-0000000000b1",
-          poDocNo: "PO-MAU-0001",
-          orderDate: "2026-11-02",
-          expectedDate: "2026-11-04",
-          lastReceivedDate: "2026-11-04",
-          onTime: true,
-          fullQtyPct: 100,
-          lossPct: 0,
-          overCeilingLines: 0,
-          ceilingLines: 3,
-        },
-        {
-          poId: "00000000-0000-4000-8000-0000000000b2",
-          poDocNo: "PO-MAU-0002",
-          orderDate: "2026-11-09",
-          expectedDate: "2026-11-10",
-          lastReceivedDate: "2026-11-12",
-          onTime: false,
-          fullQtyPct: 85.5,
-          lossPct: 6.2,
-          overCeilingLines: 1,
-          ceilingLines: 2,
-        },
-        {
-          poId: "00000000-0000-4000-8000-0000000000b3",
-          poDocNo: "PO-MAU-0003",
-          orderDate: "2026-11-20",
-          expectedDate: null,
-          lastReceivedDate: null,
-          onTime: null,
-          fullQtyPct: null,
-          lossPct: null,
-          overCeilingLines: 0,
-          ceilingLines: 0,
-        },
-      ],
+      days: parsed.data.days,
+      summary: toRow(parsed.data.summary),
+      orders: parsed.data.orders.map((order) => ({
+        poId: order.po_id,
+        poDocNo: order.po_doc_no,
+        orderDate: order.order_date,
+        expectedDate: order.expected_date,
+        lastReceivedDate: order.last_received_date,
+        onTime: order.on_time,
+        fullQtyPct: order.full_qty_pct,
+        lossPct: order.loss_pct,
+        overCeilingLines: order.over_ceiling_lines,
+        ceilingLines: order.ceiling_lines,
+      })),
     },
   };
 }
