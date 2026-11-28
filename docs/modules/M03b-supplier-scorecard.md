@@ -42,7 +42,7 @@ Mỗi tiêu chí là phần trăm 0–100, làm tròn 1 chữ số thập phân.
 | `supplier_scorecard_list` | `p_property uuid`, `p_days int default 90` | `jsonb` `{ ok: true, days, rows: [ SupplierScoreRow ] }`, sắp xếp: có điểm trước (điểm giảm dần), chưa đủ dữ liệu sau (theo tên) |
 | `supplier_scorecard_detail` | `p_property uuid`, `p_supplier uuid`, `p_days int default 90` | `jsonb` `{ ok: true, supplier: {...}, summary: SupplierScoreRow, orders: [ SupplierScoreOrder ] }`, tối đa 50 PO gần nhất |
 
-Mã lỗi: `ERR_PERMISSION_DENIED` (không có `supplier.score.view`), `ERR_INVALID_VALUE` (`p_days` ngoài 1–366). Kiểu TypeScript tương ứng: `src/features/supplier-score/types.ts` (hợp đồng giữa DB và giao diện; **không đổi tên trường nếu chưa báo bên kia**).
+Mã lỗi: `ERR_FORBIDDEN:supplier.score.view` (thiếu quyền), `ERR_INVALID_VALUE` (`p_days` ngoài 1–366), `ERR_SUPPLIER_NOT_FOUND` (chỉ ở `supplier_scorecard_detail`, NCC không tồn tại). Kiểu TypeScript tương ứng: `src/features/supplier-score/types.ts` (hợp đồng giữa DB và giao diện; **không đổi tên trường nếu chưa báo bên kia**).
 
 ## 7. Màn hình
 

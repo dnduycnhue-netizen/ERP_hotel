@@ -46,6 +46,8 @@ Các RPC danh mục dưới đây thuộc các task sau, chưa được triển 
 | `receiving_post(p_gr_id, p_pin)` | Kiểm PIN, SoD `SOD_PO_RECEIVER` / `SOD_MARKET_BUYER_RECEIVER`; gọi `_post_move` `receipt` (+ `issue_*` nếu nhận thẳng bếp); cập nhật `received_qty_stock`, trạng thái PO |
 | `supplier_return_post(p_gr_id, p_lines jsonb)` | `return_out` theo giá dòng nhận gốc; `ap_ledger` (−) nếu đã có hóa đơn |
 | `supplier_return_list(p_property_id, p_status, p_search, p_limit, p_offset)` | Danh sách phiếu trả: `doc_no, status, supplier_name, gr_doc_no, po_doc_no, line_count, total_qty_stock, total_amount` (giá chỉ khi có `po.view_price`); quyền `receiving.view` |
+| `supplier_scorecard_list(p_property, p_days default 90)` | Q290, chỉ đọc. Bảng điểm NCC của khách sạn (4 tiêu chí, cửa sổ `p_days` ngày): `{ ok, days, rows: [supplier_id, supplier_code, supplier_name, deliveries, on_time_pct, full_qty_pct, quality_pct, price_pct, score, grade] }`. Cần `supplier.score.view`. Xem `docs/modules/M03b-supplier-scorecard.md` |
+| `supplier_scorecard_detail(p_property, p_supplier, p_days default 90)` | Q290, chỉ đọc. Chi tiết một NCC: `{ ok, days, summary, orders: [≤ 50 PO gần nhất] }`. Cần `supplier.score.view`; `ERR_SUPPLIER_NOT_FOUND` nếu NCC không tồn tại |
 | `supplier_return_get(p_return_id)` | Chi tiết phiếu trả + dòng (`unit_cost`/`line_amount` chỉ khi có `po.view_price`); quyền `receiving.view` |
 | `supplier_return_eligible_lines(p_gr_id)` | Dòng của phiếu nhận đã post còn trả được: `accepted_qty_stock, returned_qty_stock, returnable_qty_stock`; quyền `supplier_return.post` |
 | `supplier_return_confirm(p_return_id, p_supplier_signature_path, p_photo_ids)` | `recorded` → `posted`; cần chữ ký người giao HOẶC ≥1 ảnh (`ERR_PHOTO_REQUIRED`); không phát sinh move (hàng QC fail chưa vào kho); quyền `supplier_return.post` |
@@ -223,3 +225,5 @@ Khởi tạo production trước khi có quản trị viên là ngoại lệ v�
 | `ERR_POS_IMPORT_REQUIRED` | Chưa tải file POS của ca |
 | `ERR_SERVICE_NOT_ACCEPTED` | Kỳ dịch vụ chưa nghiệm thu |
 | `ERR_UOM_UNKNOWN` | Đơn vị chưa khai báo quy đổi |
+
+| `ERR_SUPPLIER_NOT_FOUND` | Không tìm thấy nhà cung cấp (scorecard NCC) |
