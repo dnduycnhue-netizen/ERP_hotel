@@ -8456,6 +8456,21 @@ export type Database = {
         Args: { p_property_id: string; p_rule_code: string; p_user_id: string }
         Returns: undefined
       }
+      _supplier_scorecard_calc: {
+        Args: { p_days: number; p_property: string; p_supplier?: string }
+        Returns: {
+          deliveries: number
+          full_qty_pct: number
+          grade: string
+          on_time_pct: number
+          price_pct: number
+          quality_pct: number
+          score: number
+          supplier_code: string
+          supplier_id: string
+          supplier_name: string
+        }[]
+      }
       _table_privs: { Args: never; Returns: unknown[] }
       _temptypes: { Args: { "": string }; Returns: string }
       _todo: { Args: never; Returns: string }
@@ -9523,6 +9538,14 @@ export type Database = {
       }
       supplier_return_post: {
         Args: { p_gr_id: string; p_lines: Json }
+        Returns: Json
+      }
+      supplier_scorecard_detail: {
+        Args: { p_days?: number; p_property: string; p_supplier: string }
+        Returns: Json
+      }
+      supplier_scorecard_list: {
+        Args: { p_days?: number; p_property: string }
         Returns: Json
       }
       supplier_set_status: {

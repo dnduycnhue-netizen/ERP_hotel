@@ -67,6 +67,7 @@ export const rpcErrorMessages: Record<string, string> = {
     "Sảnh này đã có tiệc khác trong khung giờ đã chọn. Hãy đổi sảnh hoặc đổi giờ.",
   ERR_CHANNEL_NOT_ALLOWED: "Mặt hàng này không được mua theo kênh đã chọn.",
   ERR_ITEM_NOT_FOUND: "Không tìm thấy mặt hàng.",
+  ERR_SUPPLIER_NOT_FOUND: "Không tìm thấy nhà cung cấp.",
   ERR_PHOTO_REQUIRED: "Thiếu ảnh bắt buộc. Hãy chụp ảnh rồi gửi lại.",
   ERR_LOT_REQUIRED: "Mặt hàng theo lô bắt buộc phải có số lô và hạn sử dụng.",
   ERR_ATTACHMENT_IMMUTABLE:
