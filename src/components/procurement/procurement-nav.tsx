@@ -11,6 +11,9 @@ import { useCan } from "@/lib/permissions/permissions-provider";
 export function ProcurementNav({ propertyId }: { propertyId: string }) {
   const pathname = usePathname();
   const canViewSupplierScores = useCan("supplier.score.view");
+  // Q293: cả hai hook gọi vô điều kiện rồi mới OR (rules-of-hooks).
+  const canViewQuotes = useCan("quote.view");
+  const canEnterQuotes = useCan("quote.enter");
 
   const links = [
     { href: `/${propertyId}/procurement/pr`, label: vi.procurement.nav.pr },
@@ -38,6 +41,17 @@ export function ProcurementNav({ propertyId }: { propertyId: string }) {
           {
             href: `/${propertyId}/procurement/supplier-scores`,
             label: vi.supplierScore.nav,
+          },
+        ]
+      : []),
+    // Q293: tab "Báo giá" hiện khi có quyền xem hoặc nhập (quy tắc 10).
+    // Quyền do migration Q293 thêm và gán theo M03c; chưa có trong DB tới
+    // khi Claude Code xong migration nên tab ẩn trên môi trường thật.
+    ...(canViewQuotes || canEnterQuotes
+      ? [
+          {
+            href: `/${propertyId}/procurement/quotes`,
+            label: vi.dailyQuote.nav,
           },
         ]
       : []),
