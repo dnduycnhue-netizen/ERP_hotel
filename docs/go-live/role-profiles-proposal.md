@@ -187,3 +187,10 @@ Migration tạo 7 vai trò `sm_*` (is_system) cho mọi tổ chức + gán quy�
 4. Bậc duyệt đơn mua: Duy chọn **2 bậc, Quản lý tự điền hạn mức** trong `/admin/approval-rules`. Migration **không sửa** `approval_rules` vì bước duyệt chỉ cho người đang giữ đúng vai trò của bước đó (`_approval_can_decide`): đổi sang vai trò mới khi chưa gán người sẽ làm đơn mua kẹt. Khi gán người dùng sang vai trò mới, Quản lý đặt 2 bậc: bậc 1 → `sm_manager`, bậc 2 → `sm_owner` và điền hạn mức (4 bậc hiện tại: outlet_head / cost_controller / gm / owner với mốc 0 / 10tr / 20tr / 100tr; lưu ý mốc bậc 1 đang tối đa 5tr nhưng bậc 2 bắt đầu từ 10tr).
 
 Số quyền đã áp: sm_owner 57, sm_manager 68, sm_accountant 40, sm_purchasing_store 28, sm_kitchen 18, sm_housekeeping 15, sm_frontdesk 11. Tổ chức mới: gọi `seed_compact_roles(org_id)` sau khi tạo tổ chức.
+
+## Cập nhật 29/11/2026 (Q297, quyết định Duy sau báo cáo đêm của Muse)
+
+- **Tách vai trò gộp "Thu mua & Thủ kho":** thêm vai trò mẫu `sm_storekeeper` **"Thủ kho"** — xuất/chuyển/kiểm kê kho, trả hàng NCC, đề xuất hủy hàng; **không** xem giá, đơn mua, báo giá hay chấm điểm NCC, **không** nhận hàng (dùng vai trò Nhận hàng). `sm_purchasing_store` đổi tên hiển thị thành **"Thu mua"** (giữ nguyên quyền, không phá các gán vai trò hiện có; có thể bỏ dần các quyền kho khỏi vai trò này sau).
+- **GM và Chủ** (`sm_manager`, `sm_owner`, và vai trò cũ `gm`, `owner`) được **xem phiếu nhận đã ghi sổ** (`receiving.view`); **GM** (`sm_manager`, `gm`) được **xuất Excel kế toán** (`export.accounting`; chủ đã có).
+- Bộ vai trò mẫu nay có **8** vai trò. Quyền báo giá (`quote.*`) và chấm điểm NCC (`supplier.score.view`) cũng nằm trong bộ mẫu cho tổ chức tạo mới (trước đó chỉ gán cho tổ chức hiện có).
+
