@@ -171,7 +171,12 @@ export default async function InventoryReceiptsPage({
                   <td className="px-3 py-3 align-middle">
                     {receipt.id ? (
                       <Link
-                        href={`/m/${propertyId}/receive/${receipt.id}`}
+                        href={
+                          receipt.status === "draft" ||
+                          receipt.status === "needs_recount"
+                            ? `/m/${propertyId}/receive/${receipt.id}`
+                            : `/${propertyId}/inventory/receipts/${receipt.id}`
+                        }
                         className="font-mono text-xs font-bold text-primary hover:underline"
                       >
                         {receipt.doc_no}
