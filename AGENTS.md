@@ -18,7 +18,7 @@ Mục tiêu: chặn thất thoát ở các khâu mua – nhận – lưu kho –
 |---|---|
 | Frontend | Next.js (App Router, bản ổn định mới nhất), TypeScript `strict`, React Server Components + Server Actions |
 | UI | Tailwind CSS + shadcn/ui, icon `lucide-react` |
-| Form & validate | React Hook Form + Zod (schema Zod dùng chung client/server) |
+| Form & validate | Zod (schema dùng chung client/server) + `useState`/Server Action; **không dùng** React Hook Form (chưa cài, Q294 — thêm thì viết ADR trước) |
 | Dữ liệu client | `@supabase/ssr` (cookie session), TanStack Query cho màn hình cần cache/offline |
 | Offline | PWA (service worker) + IndexedDB qua Dexie — **chỉ** màn hình nhận hàng, kiểm kê, xe đẩy buồng phòng, kiểm minibar |
 | Backend | Supabase: Postgres, Auth, Storage, RLS, RPC (hàm Postgres), Edge Functions, `pg_cron`, `pg_net` |
