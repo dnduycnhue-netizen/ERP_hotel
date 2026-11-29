@@ -8,7 +8,7 @@
 > kết quả mong đợi và chỗ điền kết quả.
 >
 > **Phạm vi:** chỉ khách sạn thử nghiệm **TEST47**. Tuyệt đối không thử trên khách sạn thật
-> (Son Hoi An). Các tài khoản UAT tự hết hạn ngày **26/11/2026**.
+> (Son Hoi An). Các tài khoản UAT tự hết hạn ngày **13/12/2026** (gia hạn 14 ngày từ 26/11 theo quyết định của Duy ngày 29/11/2026).
 >
 > **Nguồn sự thật:** danh sách vai trò và quyền lấy từ `supabase/seed.sql` (bảng mẫu vai trò)
 > + migration 565000 (`admin.health.view`: sys_admin, owner) + migration 567000
@@ -374,7 +374,7 @@ Mỗi vai trò điền một dòng khi hoàn thành phần của mình:
 (3) thông báo lỗi hiện ra nguyên văn, (4) chụp màn hình đính kèm. Lỗi chặn không làm tiếp được thì
 dừng kịch bản đó, ghi rõ, làm kịch bản khác.
 
-**Lưu ý cuối:** tài khoản UAT hết hạn **26/11/2026** và phải vô hiệu hóa trước khi vận hành thật.
+**Lưu ý cuối:** tài khoản UAT hết hạn **13/12/2026** (đã gia hạn một lần từ 26/11/2026) và phải vô hiệu hóa trước khi vận hành thật.
 Không dùng tài khoản UAT để nhập dữ liệu thật.
 
 ---
