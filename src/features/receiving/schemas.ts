@@ -146,6 +146,8 @@ export const supplierReturnConfirmSchema = z.object({
   returnId: uuidSchema,
   supplierSignaturePath: z.string().trim().max(500).optional().nullable(),
   photoIds: z.array(uuidSchema).optional().nullable(),
+  /** Q299: thiet bi khong co camera -> ly do (>= 5 ky tu) thay cho anh/chu ky; RPC kiem lai va ghi vet. */
+  photoWaivedReason: z.string().trim().max(500).optional().nullable(),
 });
 
 /** Huy phieu tra QC fail (RPC `supplier_return_cancel`, T-026). */

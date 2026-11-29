@@ -82,6 +82,9 @@ export function StockDocActions({
   const [qtyMode, setQtyMode] = useState<QtyMode | null>(null);
   const [qtys, setQtys] = useState<Record<string, string>>({});
   const [discrepancy, setDiscrepancy] = useState("");
+  // Q299: hủy hàng gửi duyệt không ảnh khi thiết bị không có camera (kèm lý do, được ghi vết).
+  const [noCamera, setNoCamera] = useState(false);
+  const [noCameraReason, setNoCameraReason] = useState("");
 
   const s = doc.status;
   const flags = {
@@ -152,9 +155,20 @@ export function StockDocActions({
     router.refresh();
   }
 
-  const op = (o: "submit" | "approve" | "reject" | "cancel" | "post" | "reverse", r?: string) =>
+  const op = (
+    o: "submit" | "approve" | "reject" | "cancel" | "post" | "reverse",
+    r?: string,
+    photoWaivedReason?: string | null,
+  ) =>
     run(() =>
-      docOpAction({ kind, op: o, propertyId, id: doc.id, reason: r ?? null }),
+      docOpAction({
+        kind,
+        op: o,
+        propertyId,
+        id: doc.id,
+        reason: r ?? null,
+        photoWaivedReason: photoWaivedReason ?? null,
+      }),
     );
 
   async function handlePhoto(photo: CapturedPhoto) {
@@ -235,12 +249,53 @@ export function StockDocActions({
             {photoCount === 0 ? ` — ${A.photoNeeded}` : ""}
           </p>
           <CameraCapture onCaptured={handlePhoto} disabled={busy} />
+          {photoCount === 0 ? (
+            <div className="flex flex-col gap-2 rounded-md border border-dashed p-3">
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  checked={noCamera}
+                  onChange={(e) => setNoCamera(e.target.checked)}
+                  disabled={busy}
+                  className="size-5 accent-primary"
+                />
+                {A.noCameraConfirm}
+              </label>
+              {noCamera ? (
+                <input
+                  value={noCameraReason}
+                  onChange={(e) => setNoCameraReason(e.target.value)}
+                  disabled={busy}
+                  maxLength={300}
+                  placeholder={A.noCameraReasonPlaceholder}
+                  aria-label={A.noCameraReasonPlaceholder}
+                  className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                />
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
       <div className="flex flex-wrap gap-2">
         {flags.submit ? (
-          <Button disabled={busy} onClick={() => void op("submit")}>
+          <Button
+            disabled={
+              busy ||
+              (kind === "waste" &&
+                photoCount === 0 &&
+                !(noCamera && noCameraReason.trim().length >= 5))
+            }
+            onClick={() =>
+              void op(
+                "submit",
+                undefined,
+                kind === "waste" && photoCount === 0 && noCamera
+                  ? noCameraReason.trim()
+                  : null,
+              )
+            }
+          >
             {A.submit}
           </Button>
         ) : null}

@@ -1575,6 +1575,54 @@ export type Database = {
           },
         ]
       }
+      doc_photo_waivers: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          doc_id: string
+          doc_type: string
+          id: string
+          org_id: string
+          property_id: string
+          reason: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          doc_id: string
+          doc_type: string
+          id?: string
+          org_id: string
+          property_id: string
+          reason: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          doc_id?: string
+          doc_type?: string
+          id?: string
+          org_id?: string
+          property_id?: string
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doc_photo_waivers_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "doc_photo_waivers_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       doc_sequences: {
         Row: {
           doc_type: string
@@ -8143,6 +8191,7 @@ export type Database = {
         Returns: undefined
       }
       _cleanup: { Args: never; Returns: boolean }
+      _compact_roles_overlay: { Args: { p_org_id: string }; Returns: undefined }
       _contract_on: { Args: { "": string }; Returns: unknown }
       _count_bottle_qty: {
         Args: { p_bottle_weight_g: number; p_item_id: string }
@@ -9644,6 +9693,7 @@ export type Database = {
       supplier_return_confirm: {
         Args: {
           p_photo_ids?: string[]
+          p_photo_waived_reason?: string
           p_return_id: string
           p_supplier_signature_path?: string
         }
@@ -9788,7 +9838,11 @@ export type Database = {
       }
       waste_save_draft: { Args: { p_waste: Json }; Returns: Json }
       waste_submit: {
-        Args: { p_property_id: string; p_waste_id: string }
+        Args: {
+          p_photo_waived_reason?: string
+          p_property_id: string
+          p_waste_id: string
+        }
         Returns: Json
       }
     }

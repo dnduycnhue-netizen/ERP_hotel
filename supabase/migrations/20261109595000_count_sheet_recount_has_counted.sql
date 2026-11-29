@@ -32,8 +32,9 @@ select
     when auth.uid() = l.count_detail_by then l.count_detail
     else null
   end as my_count_detail,
-  (
-    auth.uid() = l.counted_by_1 or auth.uid() = l.counted_by_2
+  coalesce(
+    auth.uid() = l.counted_by_1 or auth.uid() = l.counted_by_2,
+    false
   ) as has_counted,
   l.final_qty,
   l.flag,

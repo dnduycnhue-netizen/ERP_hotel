@@ -197,6 +197,7 @@ export async function confirmSupplierReturnAction(
       p_return_id: parsed.data.returnId,
       p_supplier_signature_path: parsed.data.supplierSignaturePath ?? null,
       p_photo_ids: parsed.data.photoIds ?? null,
+      p_photo_waived_reason: parsed.data.photoWaivedReason ?? null,
     },
   );
 }

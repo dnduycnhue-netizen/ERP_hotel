@@ -297,6 +297,17 @@ export function InvoiceDetailView({
                               {vi.finance.matchAvailableQty}:{" "}
                               {formatNumber(m.available_qty)}
                             </p>
+                            {m.qty_ok &&
+                            m.available_qty !== null &&
+                            m.available_qty !== undefined &&
+                            l.qty < m.available_qty ? (
+                              <p className="text-amber-800">
+                                {vi.finance.matchPartialNote.replace(
+                                  "{n}",
+                                  formatNumber(m.available_qty - l.qty),
+                                )}
+                              </p>
+                            ) : null}
                             <p
                               className={
                                 m.price_ok ? "text-green-800" : "text-red-800"
