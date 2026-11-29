@@ -6116,6 +6116,7 @@ export type Database = {
       stock_count_lines: {
         Row: {
           book_qty: number | null
+          book_qty_open: number | null
           bottle_weight_g: number | null
           client_uuid: string | null
           count_detail: Json
@@ -6141,6 +6142,7 @@ export type Database = {
         }
         Insert: {
           book_qty?: number | null
+          book_qty_open?: number | null
           bottle_weight_g?: number | null
           client_uuid?: string | null
           count_detail?: Json
@@ -6166,6 +6168,7 @@ export type Database = {
         }
         Update: {
           book_qty?: number | null
+          book_qty_open?: number | null
           bottle_weight_g?: number | null
           client_uuid?: string | null
           count_detail?: Json
@@ -8193,6 +8196,17 @@ export type Database = {
       _cleanup: { Args: never; Returns: boolean }
       _compact_roles_overlay: { Args: { p_org_id: string }; Returns: undefined }
       _contract_on: { Args: { "": string }; Returns: unknown }
+      _count_book_for_submit: {
+        Args: {
+          p_book_open: number
+          p_count_id: string
+          p_item_id: string
+          p_kind: string
+          p_opened_at: string
+          p_warehouse_id: string
+        }
+        Returns: number
+      }
       _count_bottle_qty: {
         Args: { p_bottle_weight_g: number; p_item_id: string }
         Returns: number
