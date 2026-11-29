@@ -37,9 +37,8 @@ export default async function FinanceOverviewPage({
   if (!requestsRes.ok) {
     return <ErrorState description={requestsRes.error} />;
   }
-  if (!advancesRes.ok) {
-    return <ErrorState description={advancesRes.error} />;
-  }
+  // M-02 (Q298): người có quyền tài chính nhưng không có quyền tạm ứng (vd kế toán trưởng)
+  // vẫn xem được tổng quan; chỉ ẩn thẻ "Tạm ứng chưa quyết toán" thay vì sập cả trang.
 
   const balance = agingRes.data.reduce((s, r) => s + r.balance, 0);
   const overdue = agingRes.data.reduce(
@@ -50,11 +49,13 @@ export default async function FinanceOverviewPage({
   const waitingInvoices = invoicesRes.data.filter(
     (i) => i.status === "draft" || i.status === "on_hold",
   ).length;
-  const unsettledAdvances = advancesRes.data.rows.filter((a) =>
-    ["requested", "approved", "disbursed", "settling", "overdue"].includes(
-      a.status,
-    ),
-  ).length;
+  const unsettledAdvances = advancesRes.ok
+    ? advancesRes.data.rows.filter((a) =>
+        ["requested", "approved", "disbursed", "settling", "overdue"].includes(
+          a.status,
+        ),
+      ).length
+    : null;
 
   return (
     <div className="space-y-4">
@@ -96,15 +97,17 @@ export default async function FinanceOverviewPage({
             {requestsRes.data.length}
           </p>
         </Link>
-        <Link
-          href={`/${propertyId}/finance/advances`}
-          className="rounded-lg border bg-card p-4 hover:bg-muted/50"
-        >
-          <p className="text-sm text-muted-foreground">
-            {vi.finance.unsettledAdvances}
-          </p>
-          <p className="mt-1 text-xl font-semibold">{unsettledAdvances}</p>
-        </Link>
+        {unsettledAdvances === null ? null : (
+          <Link
+            href={`/${propertyId}/finance/advances`}
+            className="rounded-lg border bg-card p-4 hover:bg-muted/50"
+          >
+            <p className="text-sm text-muted-foreground">
+              {vi.finance.unsettledAdvances}
+            </p>
+            <p className="mt-1 text-xl font-semibold">{unsettledAdvances}</p>
+          </Link>
+        )}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Link
