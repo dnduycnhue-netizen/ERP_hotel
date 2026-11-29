@@ -30,11 +30,14 @@ export function formatDisplayDate(iso: string): string {
  */
 export function DailyQuoteList({
   propertyId,
+  today,
   compare,
   options,
   optionsError,
 }: {
   propertyId: string;
+  /** Hôm nay (yyyy-mm-dd, giờ VN): ô chọn ngày không cho chọn ngày tương lai (N-02). */
+  today: string;
   compare: QuoteCompare;
   options: QuoteFormOptions | null;
   optionsError: string | null;
@@ -78,6 +81,7 @@ export function DailyQuoteList({
           id="quote-date"
           type="date"
           value={compare.date}
+          max={today}
           onChange={(e) => goToDate(e.target.value)}
           className="rounded-md border px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
         />

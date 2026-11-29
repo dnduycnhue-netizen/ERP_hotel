@@ -3667,6 +3667,9 @@ export const vi = {
     allSuppliers: "Tất cả nhà cung cấp",
     applyFilter: "Áp dụng",
     totalsTitle: "Tổng cộng",
+    /** N-19: báo cáo F&B còn món thiếu giá vốn — tổng giá vốn/lãi gộp chưa đầy đủ. */
+    unknownCostNote: "Chưa tính món thiếu giá vốn",
+    noValue: "—",
     notesTitle: "Ghi chú về nguồn số liệu",
     exportExcel: "Xuất Excel",
     exportHint: "Xuất bằng API kế toán T-043 (chỉ kỳ/ngày đã khóa sổ).",
@@ -3874,7 +3877,8 @@ export const vi = {
     sentAt: "Đã gửi",
     notSent: "Chưa gửi",
     ackAt: "Đã xử lý",
-    ackButton: "Đã xử lý",
+    // N-20: nút hành động phải khác nhãn trạng thái, kẻo "Đã xử lý" (nút) lẫn với "Đã xử lý" (trạng thái).
+    ackButton: "Đánh dấu đã xử lý",
     acked: "Đã xử lý",
     channel: "Kênh",
     recipient: "Người nhận",

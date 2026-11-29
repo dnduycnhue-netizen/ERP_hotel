@@ -40,7 +40,12 @@ export default async function DailyQuotesPage({
 }) {
   const { property: propertyId } = await params;
   const sp = await searchParams;
-  const date = parseDate(sp.date);
+  // Hôm nay theo giờ Việt Nam (yyyy-mm-dd); ngày tương lai không hợp lệ → về hôm nay (N-02).
+  const today = new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+  });
+  const parsed = parseDate(sp.date);
+  const date = parsed !== undefined && parsed > today ? undefined : parsed;
 
   const [compareRes, optionsRes] = await Promise.all([
     getQuoteCompare(propertyId, date),
@@ -53,6 +58,7 @@ export default async function DailyQuotesPage({
   return (
     <DailyQuoteList
       propertyId={propertyId}
+      today={today}
       compare={compareRes.data}
       options={optionsRes.ok ? optionsRes.data : null}
       optionsError={optionsRes.ok ? null : optionsRes.error}
