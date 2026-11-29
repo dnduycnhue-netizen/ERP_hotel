@@ -68,6 +68,10 @@ export const vi = {
     vndSuffix: "(đ)",
   },
   components: {
+    photoWaiver: {
+      title: "Miễn ảnh minh chứng",
+      reasonLabel: "Lý do",
+    },
     docStatus: {
       draft: "Nháp",
       submitted: "Chờ duyệt",

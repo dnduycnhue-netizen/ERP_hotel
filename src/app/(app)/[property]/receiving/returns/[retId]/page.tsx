@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ErrorState } from "@/components/common/error-state";
 import { getSupplierReturnAction } from "@/features/receiving/actions";
+import { PhotoWaiverNote } from "@/components/common/photo-waiver-note";
+import { listPhotoWaivers } from "@/features/common/photo-waivers";
 import { vi } from "@/i18n/vi";
 import { PageHeader } from "@/components/shell/page-header";
 
@@ -29,6 +31,7 @@ export default async function DesktopReturnDetailPage({
   }
 
   const detail = res.data;
+  const waivers = await listPhotoWaivers("supplier_return", retId);
 
   function statusLabel(value: string): string {
     if (value === "posted") {
@@ -53,6 +56,8 @@ export default async function DesktopReturnDetailPage({
       <PageHeader
         title={`${vi.receiving.returnDetailTitle}: ${detail.doc_no}`}
       />
+
+      <PhotoWaiverNote waivers={waivers} />
 
       <section className="rounded-lg border bg-card p-4">
         <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">

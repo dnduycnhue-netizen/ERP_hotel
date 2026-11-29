@@ -8,6 +8,8 @@ import { MoneyText, formatNumber } from "@/components/common/money-text";
 import { getWasteAction } from "@/features/inventory/actions";
 import { vi } from "@/i18n/vi";
 import { PageHeader } from "@/components/shell/page-header";
+import { PhotoWaiverNote } from "@/components/common/photo-waiver-note";
+import { listPhotoWaivers } from "@/features/common/photo-waivers";
 import { StockDocActions } from "@/components/inventory/stock-doc-actions";
 
 /** Chi tiết hủy hàng (T-031) — chỉ xem. Giá trị chỉ hiện khi RPC trả (có stock.view_value). */
@@ -25,6 +27,7 @@ export default async function WasteDetailPage({
   }
 
   const doc = res.data;
+  const waivers = await listPhotoWaivers("waste", doc.id);
   const showValue = doc.lines.some((line) => line.unit_cost !== null);
 
   function reasonLabel(code: string): string {
@@ -72,6 +75,8 @@ export default async function WasteDetailPage({
           note: l.note,
         }))}
       />
+
+      <PhotoWaiverNote waivers={waivers} />
 
       <dl className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-lg border bg-card p-4 text-sm sm:grid-cols-3">
         <div>
