@@ -100,14 +100,27 @@ export function ReportView({
             {vi.reports.totalsTitle}
           </h2>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {meta.totals.map((t) => (
-              <div key={t.key} className="rounded-lg border p-3">
-                <dt className="text-xs text-muted-foreground">{t.label}</dt>
-                <dd className="mt-1 text-lg font-semibold">
-                  {formatCell(totals[t.key], t.kind)}
-                </dd>
-              </div>
-            ))}
+            {meta.totals.map((t) => {
+              // N-19: còn món thiếu giá vốn thì giá vốn/lãi gộp chưa đầy đủ; chưa có
+              // giá vốn nào (tổng 0) thì hiện "—" thay vì 0đ gây hiểu nhầm lãi tuyệt đối.
+              const incompleteCost =
+                totals.has_unknown_cost === true &&
+                (t.key === "foodcost" || t.key === "gross_profit");
+              const noCostYet = incompleteCost && Number(totals[t.key]) === 0;
+              return (
+                <div key={t.key} className="rounded-lg border p-3">
+                  <dt className="text-xs text-muted-foreground">{t.label}</dt>
+                  <dd className="mt-1 text-lg font-semibold">
+                    {noCostYet ? vi.reports.noValue : formatCell(totals[t.key], t.kind)}
+                  </dd>
+                  {incompleteCost ? (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {vi.reports.unknownCostNote}
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })}
           </dl>
         </section>
       )}
