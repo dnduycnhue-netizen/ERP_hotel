@@ -63,9 +63,9 @@ insert into public.items (id, org_id, code, name, group_id, stock_uom, is_key_it
   ('e0298000-0000-4000-8000-000000000503', 'e0298000-0000-4000-8000-000000000001', 'ITM_X3', 'Hàng C', 'e0298000-0000-4000-8000-000000000401', 'kg', false, false, null, array['contract', 'market']);
 
 select set_config('app.count_guard_bypass', 'on', true);
-insert into public.stock_counts (id, org_id, legal_entity_id, property_id, warehouse_id, kind, business_date, status, counter_ids, doc_no, opened_by) values
+insert into public.stock_counts (id, org_id, legal_entity_id, property_id, warehouse_id, kind, business_date, status, counter_ids, doc_no, opened_by, created_by) values
   ('e0298000-0000-4000-8000-000000000d01', 'e0298000-0000-4000-8000-000000000001', 'e0298000-0000-4000-8000-000000000101', 'e0298000-0000-4000-8000-000000000201', 'e0298000-0000-4000-8000-000000000301', 'cycle', current_date, 'recount',
-   array['e0298000-0000-4000-8000-000000000a01'::uuid, 'e0298000-0000-4000-8000-000000000a02'::uuid], 'CNT-298-1', 'e0298000-0000-4000-8000-000000000a01');
+   array['e0298000-0000-4000-8000-000000000a01'::uuid, 'e0298000-0000-4000-8000-000000000a02'::uuid], 'CNT-298-1', 'e0298000-0000-4000-8000-000000000a01', 'e0298000-0000-4000-8000-000000000a01');
 insert into public.stock_count_lines (id, count_id, org_id, item_id, flag, counted_qty_1, counted_by_1, count_detail, count_detail_by, book_qty) values
   ('e0298000-0000-4000-8000-000000000e01', 'e0298000-0000-4000-8000-000000000d01', 'e0298000-0000-4000-8000-000000000001', 'e0298000-0000-4000-8000-000000000501', 'recount', 25, 'e0298000-0000-4000-8000-000000000a01', '{"kg": 25}'::jsonb, 'e0298000-0000-4000-8000-000000000a01', 25),
   ('e0298000-0000-4000-8000-000000000e02', 'e0298000-0000-4000-8000-000000000d01', 'e0298000-0000-4000-8000-000000000001', 'e0298000-0000-4000-8000-000000000502', 'recount', null, null, '{}'::jsonb, null, 203),

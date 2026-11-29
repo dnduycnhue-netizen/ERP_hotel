@@ -2029,6 +2029,9 @@ export const vi = {
     noCameraConfirm:
       "Thiết bị không có camera / không chụp được ảnh — xác nhận nhận hàng không kèm ảnh",
     noCameraReasonPlaceholder: "Lý do không chụp được (bắt buộc)",
+    /** Q299: xác nhận trả NCC không kèm ảnh khi thiết bị không có camera. */
+    noCameraConfirmReturn:
+      "Thiết bị không có camera / không chụp được ảnh — xác nhận NCC đã lấy hàng không kèm ảnh",
     photoMissing: "Chưa chụp ảnh",
     photoUploading: "Đang tải ảnh lên…",
     qcChecklistTitle: "Mục kiểm tra QC",
@@ -2170,6 +2173,10 @@ export const vi = {
         addPhoto: "Chụp ảnh minh chứng",
         photosCount: "Đã có {count} ảnh minh chứng",
         photoNeeded: "Cần ít nhất một ảnh minh chứng trước khi gửi duyệt.",
+        /** Q299: đường miễn ảnh cho hủy hàng (thiết bị không có camera). */
+        noCameraConfirm:
+          "Thiết bị không có camera / không chụp được ảnh — gửi duyệt không kèm ảnh",
+        noCameraReasonPlaceholder: "Lý do không chụp được (ít nhất 5 ký tự)",
         uploading: "Đang tải ảnh…",
         done: "Đã thực hiện.",
       },
@@ -2973,6 +2980,8 @@ export const vi = {
     matchPriceOver: "Giá lệch quá dung sai",
     matchPoQty: "SL đơn mua",
     matchReceivedQty: "SL đã nhận",
+    /** M-01 (Q299): hóa đơn ít hơn số còn được hóa đơn → hóa đơn từng phần, nhắc phần chưa hóa đơn. */
+    matchPartialNote: "Hóa đơn từng phần — còn {n} chưa hóa đơn",
     matchAvailableQty: "SL còn được hóa đơn",
     matchAlreadyInvoiced: "SL đã hóa đơn trước",
     matchPoPrice: "Đơn giá đơn mua",

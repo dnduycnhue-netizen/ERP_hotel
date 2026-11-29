@@ -62,6 +62,9 @@ export function MobileReturnDetail({
   const [confirming, setConfirming] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  // Q299: đường miễn ảnh (thiết bị không có camera) giống luồng nhận hàng (Q274).
+  const [noCamera, setNoCamera] = useState(false);
+  const [noCameraReason, setNoCameraReason] = useState("");
   const [showCancel, setShowCancel] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -89,17 +92,27 @@ export function MobileReturnDetail({
     });
   }
 
+  const waivedReason =
+    !signature && noCamera && noCameraReason.trim().length >= 5
+      ? noCameraReason.trim()
+      : null;
+  const canConfirm = signature !== null || waivedReason !== null;
+
   async function handleConfirm() {
-    if (!signature || confirming) {
+    if (!canConfirm || confirming) {
       return;
     }
     setConfirming(true);
     setError(null);
-    const res = await confirmSupplierReturnAction({
-      returnId: detail.id,
-      supplierSignaturePath: signature.path,
-      photoIds: [signature.id],
-    });
+    const res = await confirmSupplierReturnAction(
+      signature
+        ? {
+            returnId: detail.id,
+            supplierSignaturePath: signature.path,
+            photoIds: [signature.id],
+          }
+        : { returnId: detail.id, photoWaivedReason: waivedReason },
+    );
     setConfirming(false);
     if (!res.ok) {
       setError(res.error);
@@ -264,6 +277,29 @@ export function MobileReturnDetail({
                 onCaptured={(photo) => void handleCaptured(photo)}
                 disabled={uploading || confirming}
               />
+              <div className="flex flex-col gap-2 rounded-md border border-dashed p-3">
+                <label className="flex min-h-11 items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={noCamera}
+                    onChange={(e) => setNoCamera(e.target.checked)}
+                    disabled={confirming}
+                    className="size-5 accent-primary"
+                  />
+                  {vi.receiving.noCameraConfirmReturn}
+                </label>
+                {noCamera ? (
+                  <input
+                    value={noCameraReason}
+                    onChange={(e) => setNoCameraReason(e.target.value)}
+                    disabled={confirming}
+                    maxLength={300}
+                    placeholder={vi.receiving.noCameraReasonPlaceholder}
+                    aria-label={vi.receiving.noCameraReasonPlaceholder}
+                    className="h-11 w-full rounded-md border bg-background px-3 text-base"
+                  />
+                ) : null}
+              </div>
             </>
           )}
           {uploading ? (
@@ -279,7 +315,7 @@ export function MobileReturnDetail({
           ) : null}
 
           <Button
-            disabled={!signature || confirming || uploading}
+            disabled={!canConfirm || confirming || uploading}
             onClick={() => void handleConfirm()}
             className="h-12 text-base"
           >

@@ -110,7 +110,7 @@ export async function docOpAction(
   if (!parsed.success) {
     return invalid(parsed.error.issues);
   }
-  const { kind, op, propertyId, id, reason } = parsed.data;
+  const { kind, op, propertyId, id, reason, photoWaivedReason } = parsed.data;
   const supabase = await createClient();
   const needsReason = op === "cancel" || op === "reverse" || op === "reject";
   if (needsReason && !reason) {
@@ -123,6 +123,9 @@ export async function docOpAction(
       return callInventoryRpc(supabase, `${kind}_submit`, {
         p_property_id: propertyId,
         [idKey]: id,
+        ...(kind === "waste" && photoWaivedReason
+          ? { p_photo_waived_reason: photoWaivedReason }
+          : {}),
       });
     }
     if (op === "approve" || op === "reject") {

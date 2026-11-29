@@ -109,6 +109,8 @@ export const docOpSchema = z.object({
   id: uuid,
   /** Lý do (bắt buộc với cancel/reverse/reject) hoặc ghi chú duyệt. */
   reason: z.string().trim().max(500).nullable().optional(),
+  /** Q299: hủy hàng gửi duyệt không có ảnh (thiết bị không có camera) — lý do ≥ 5 ký tự; RPC kiểm lại và ghi vết. */
+  photoWaivedReason: z.string().trim().max(500).nullable().optional(),
 });
 export type DocOpInput = z.infer<typeof docOpSchema>;
 
