@@ -70,12 +70,18 @@ export function CreateUserForm({
   function applyPreset(next: PresetKey) {
     setPreset(next);
     if (next !== "custom") {
-      // Q165: preset chỉ BỔ SUNG vai trò của mẫu, không reset các vai trò
-      // đã tick tay trước đó (hợp nhất thay vì thay thế toàn bộ).
+      // Q165: nếu người dùng đã tick tay (preset = custom) thì mẫu chỉ BỔ SUNG,
+      // không xóa vai trò đã tick. R-02: nếu các vai trò hiện có chỉ do mẫu
+      // trước sinh ra thì THAY bằng mẫu mới (chọn "Thủ kho" không còn kéo
+      // theo "Thu mua" của mẫu mặc định).
       const presetRoleIds = roles
         .filter((role) => PRESET_ROLES[next].includes(role.code))
         .map((role) => role.id);
-      setRoleIds((prev) => [...new Set([...prev, ...presetRoleIds])]);
+      setRoleIds((prev) =>
+        preset === "custom"
+          ? [...new Set([...prev, ...presetRoleIds])]
+          : presetRoleIds,
+      );
     }
   }
 

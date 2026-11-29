@@ -147,7 +147,7 @@ export const NAV_ITEMS: NavItem[] = [
     key: "procurement",
     group: "operations",
     label: vi.procurement.title,
-    href: (propertyId) => `/${propertyId}/procurement/pr`,
+    href: (propertyId) => `/${propertyId}/procurement`,
     matchPrefix: (propertyId) => `/${propertyId}/procurement`,
     icon: ClipboardList,
     visible: hasAny(
@@ -157,6 +157,11 @@ export const NAV_ITEMS: NavItem[] = [
       "po.view",
       "service.contract.manage",
       "service.accept",
+      // R-04: người chỉ xem điểm NCC / báo giá vẫn thấy mục Thu mua.
+      "supplier.score.view",
+      "quote.view",
+      "quote.enter",
+      "quote.select",
     ),
   },
   {
