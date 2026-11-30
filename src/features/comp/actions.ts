@@ -72,7 +72,10 @@ export async function decideCompAction(
     p_note: parsed.data.note?.length ? parsed.data.note : null,
   });
   if (error) return { ok: false, error: getRpcErrorMessage(extractRpcCode(error.message)) };
-  return { ok: true, data: { message: vi.comps.decided } };
+  return {
+    ok: true,
+    data: { message: parsed.data.approve ? vi.comps.approvedMsg : vi.comps.rejectedMsg },
+  };
 }
 
 export async function cancelCompAction(compId: string): Promise<CompResult<{ message: string }>> {
@@ -80,5 +83,5 @@ export async function cancelCompAction(compId: string): Promise<CompResult<{ mes
   const supabase = await rpcClient();
   const { error } = await supabase.rpc("comp_cancel", { p_comp: compId });
   if (error) return { ok: false, error: getRpcErrorMessage(extractRpcCode(error.message)) };
-  return { ok: true, data: { message: vi.comps.decided } };
+  return { ok: true, data: { message: vi.comps.cancelledMsg } };
 }
