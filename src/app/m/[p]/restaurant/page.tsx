@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRestaurantPerms } from "@/features/restaurant/queries";
+import { createClient } from "@/lib/supabase/server";
 import { vi } from "@/i18n/vi";
 
 /**
@@ -18,6 +19,12 @@ export default async function MobileRestaurantHubPage({
   if (!perms.canView) {
     notFound();
   }
+
+  const supabase = await createClient();
+  const { data: myPerms } = await supabase.rpc("my_permissions", {
+    p_property: propertyId,
+  });
+  const canWeighSpirit = (myPerms ?? []).includes("spirit.weigh.perform");
 
   const links = [
     {
@@ -43,6 +50,12 @@ export default async function MobileRestaurantHubPage({
       title: vi.restaurant.navBanquets,
       hint: vi.restaurant.banquetsHint,
       show: true,
+    },
+    {
+      href: `/m/${propertyId}/restaurant/bar-weigh`,
+      title: vi.spiritWeigh.title,
+      hint: vi.spiritWeigh.mobileHint,
+      show: canWeighSpirit,
     },
   ].filter((l) => l.show);
 

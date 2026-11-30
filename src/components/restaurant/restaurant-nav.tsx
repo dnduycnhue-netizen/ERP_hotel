@@ -17,6 +17,7 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
   const canRecordSale = useCan("restaurant.sale.record");
   const canManageBuffet = useCan("restaurant.buffet.manage");
   const canManageBanquet = useCan("restaurant.banquet.manage");
+  const canReviewSpirit = useCan("spirit.weigh.review");
 
   const links: { href: string; label: string }[] = [];
   if (
@@ -57,6 +58,14 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
     links.push({
       href: `/${propertyId}/restaurant/halls`,
       label: vi.restaurant.navHalls,
+    });
+  }
+
+  // Q310: tab "Cân rượu" chỉ cho người xem kết quả (quy tắc 10).
+  if (canReviewSpirit) {
+    links.push({
+      href: `/${propertyId}/restaurant/spirit-weigh`,
+      label: vi.spiritWeigh.navReview,
     });
   }
 

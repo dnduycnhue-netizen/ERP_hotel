@@ -249,3 +249,18 @@ Khởi tạo production trước khi có quản trị viên là ngoại lệ v�
 | `room_status_history` | `p_room uuid, p_limit int default 20` | `{ ok, events:[{from, to, reason, by_name, at}] }` |
 
 Mã lỗi: `ERR_FORBIDDEN:<quyền>`, `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_ROOM_NOT_FOUND`, `ERR_SOD_ROOM_INSPECT`. Đặc tả: `docs/modules/M07b-room-status.md`.
+
+## Cân rượu quầy bar (Q310, M-08)
+
+| RPC | Tham số | Trả về |
+|---|---|---|
+| `spirit_weigh_open` | `p_property, p_warehouse` | `{ ok, id }` — mở/trả phiên hôm nay (`spirit.weigh.perform`) |
+| `spirit_weigh_today` | `p_property, p_warehouse` | `{ ok, session, items[] }` — tối thiểu, **mù** (không số sổ/lệch) |
+| `spirit_weigh_save_line` | `p_session, p_item, p_sealed int, p_open_weights numeric[]` | `{ ok }` — gram từ vỏ đến đầy +5% |
+| `spirit_weigh_submit` | `p_session` | `{ ok, status:'recount'\|'submitted', recount_items[] }` — cân lại đúng 1 lần, cảnh báo `SPIRIT_VARIANCE` |
+| `spirit_weigh_review_list` | `p_property, p_from, p_to` | `{ ok, sessions[] }` (`spirit.weigh.review`) |
+| `spirit_weigh_review_get` | `p_session` | `{ ok, session, lines[] }` đầy đủ số liệu lệch |
+| `spirit_weigh_void` | `p_session, p_reason` | `{ ok }` — lý do ≥ 5 ký tự |
+
+Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_SPIRIT_NOT_FOUND`, `ERR_SPIRIT_INCOMPLETE`. Đặc tả: `docs/modules/M06b-bar-spirit-weighing.md`.
+
