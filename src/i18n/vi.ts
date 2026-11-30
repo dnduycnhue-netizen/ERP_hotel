@@ -3505,6 +3505,12 @@ export const vi = {
     start: "Bắt đầu cân hôm nay",
     submit: "Nộp kết quả",
     saveLine: "Lưu",
+    sealedPlaceholder: "Số chai (gõ 0 nếu không còn)",
+    sealedRequired:
+      "{name}: nhập số chai chưa mở (gõ 0 nếu không còn chai nào).",
+    weightRequired: "{name}: có chai đã mở chưa nhập số gram.",
+    weightOutOfRange:
+      "{name}: {weight} g không hợp lệ. Chai này nặng từ {min} g (vỏ) đến {max} g (đầy).",
     saved: "Đã lưu.",
     submitted: "Đã nộp kết quả cân rượu.",
     alreadySubmitted: "Hôm nay đã nộp kết quả cân rượu.",

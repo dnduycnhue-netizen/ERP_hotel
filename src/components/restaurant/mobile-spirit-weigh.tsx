@@ -13,13 +13,16 @@ import type {
   SpiritToday,
   SpiritWarehouse,
 } from "@/features/spirit-weigh/types";
+import { interpolate } from "@/components/count/count-utils";
+import { validateSpiritDraft } from "@/features/spirit-weigh/validate";
 import { vi } from "@/i18n/vi";
 
 type Draft = { sealed: string; weights: string[] };
 
 function initialDraft(item: SpiritItem): Draft {
   return {
-    sealed: String(item.sealedCount),
+    // Chưa có dòng đã lưu → để trống, buộc người cân gõ số (kể cả 0) để không bỏ sót mặt hàng.
+    sealed: item.hasLine ? String(item.sealedCount) : "",
     weights: item.openWeightsG.map(String),
   };
 }
@@ -79,6 +82,30 @@ export function MobileSpiritWeigh({
     if (!session) return;
     setError(null);
     setNotice(null);
+    // Kiểm toàn bộ bản nháp trước khi gửi để báo lỗi rõ và không lưu dở dang.
+    for (const item of today.items.filter(editable)) {
+      const draft = drafts[item.id] ?? initialDraft(item);
+      const problem = validateSpiritDraft(item, draft.sealed, draft.weights);
+      if (problem?.kind === "sealedMissing") {
+        setError(interpolate(vi.spiritWeigh.sealedRequired, { name: item.name }));
+        return;
+      }
+      if (problem?.kind === "weightMissing") {
+        setError(interpolate(vi.spiritWeigh.weightRequired, { name: item.name }));
+        return;
+      }
+      if (problem?.kind === "weightOutOfRange") {
+        setError(
+          interpolate(vi.spiritWeigh.weightOutOfRange, {
+            name: item.name,
+            weight: problem.weight,
+            min: problem.min,
+            max: problem.max,
+          }),
+        );
+        return;
+      }
+    }
     startTransition(async () => {
       for (const item of today.items.filter(editable)) {
         const draft = drafts[item.id] ?? initialDraft(item);
@@ -182,6 +209,7 @@ export function MobileSpiritWeigh({
                       type="number"
                       inputMode="numeric"
                       min={0}
+                      placeholder={vi.spiritWeigh.sealedPlaceholder}
                       value={draft.sealed}
                       disabled={!canEdit}
                       onChange={(event) => setDraft(item.id, { sealed: event.target.value })}
