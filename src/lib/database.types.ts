@@ -6124,6 +6124,196 @@ export type Database = {
           },
         ]
       }
+      spirit_weigh_lines: {
+        Row: {
+          actual_ml: number | null
+          counted_ml: number
+          created_at: string
+          created_by: string | null
+          first_counted_ml: number | null
+          id: string
+          in_ml: number | null
+          item_id: string
+          needs_recount: boolean
+          open_weights_g: number[]
+          opening_ml: number | null
+          org_id: string
+          over_threshold: boolean
+          sealed_count: number
+          session_id: string
+          theoretical_ml: number | null
+          unconverted_lines: number
+          updated_at: string
+          variance_ml: number | null
+          variance_pct: number | null
+        }
+        Insert: {
+          actual_ml?: number | null
+          counted_ml?: number
+          created_at?: string
+          created_by?: string | null
+          first_counted_ml?: number | null
+          id?: string
+          in_ml?: number | null
+          item_id: string
+          needs_recount?: boolean
+          open_weights_g?: number[]
+          opening_ml?: number | null
+          org_id: string
+          over_threshold?: boolean
+          sealed_count?: number
+          session_id: string
+          theoretical_ml?: number | null
+          unconverted_lines?: number
+          updated_at?: string
+          variance_ml?: number | null
+          variance_pct?: number | null
+        }
+        Update: {
+          actual_ml?: number | null
+          counted_ml?: number
+          created_at?: string
+          created_by?: string | null
+          first_counted_ml?: number | null
+          id?: string
+          in_ml?: number | null
+          item_id?: string
+          needs_recount?: boolean
+          open_weights_g?: number[]
+          opening_ml?: number | null
+          org_id?: string
+          over_threshold?: boolean
+          sealed_count?: number
+          session_id?: string
+          theoretical_ml?: number | null
+          unconverted_lines?: number
+          updated_at?: string
+          variance_ml?: number | null
+          variance_pct?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spirit_weigh_lines_item_id_org_id_fkey"
+            columns: ["item_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "spirit_weigh_lines_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spirit_weigh_lines_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "spirit_weigh_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spirit_weigh_sessions: {
+        Row: {
+          business_date: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_baseline: boolean
+          legal_entity_id: string
+          org_id: string
+          prev_session_id: string | null
+          property_id: string
+          recount_used: boolean
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+          warehouse_id: string
+        }
+        Insert: {
+          business_date: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_baseline?: boolean
+          legal_entity_id: string
+          org_id: string
+          prev_session_id?: string | null
+          property_id: string
+          recount_used?: boolean
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          warehouse_id: string
+        }
+        Update: {
+          business_date?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_baseline?: boolean
+          legal_entity_id?: string
+          org_id?: string
+          prev_session_id?: string | null
+          property_id?: string
+          recount_used?: boolean
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spirit_weigh_sessions_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spirit_weigh_sessions_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spirit_weigh_sessions_prev_session_id_fkey"
+            columns: ["prev_session_id"]
+            isOneToOne: false
+            referencedRelation: "spirit_weigh_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spirit_weigh_sessions_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spirit_weigh_sessions_warehouse_id_property_id_fkey"
+            columns: ["warehouse_id", "property_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id", "property_id"]
+          },
+        ]
+      }
       stock_balances: {
         Row: {
           item_id: string
@@ -8708,6 +8898,29 @@ export type Database = {
         Args: { p_property_id: string; p_rule_code: string; p_user_id: string }
         Returns: undefined
       }
+      _spirit_items: {
+        Args: { p_org: string }
+        Returns: {
+          bottle_ml: number
+          code: string
+          density_g_ml: number
+          id: string
+          name: string
+          recipe_uom: string
+          stock_uom: string
+          tare_g: number
+        }[]
+      }
+      _spirit_ml: {
+        Args: {
+          p_bottle_ml: number
+          p_density: number
+          p_sealed: number
+          p_tare: number
+          p_weights: number[]
+        }
+        Returns: number
+      }
       _supplier_scorecard_calc: {
         Args: { p_days: number; p_property: string; p_supplier?: string }
         Returns: {
@@ -9761,6 +9974,33 @@ export type Database = {
       skip:
         | { Args: { "": string }; Returns: string }
         | { Args: { how_many: number; why: string }; Returns: string }
+      spirit_weigh_open: {
+        Args: { p_property: string; p_warehouse: string }
+        Returns: Json
+      }
+      spirit_weigh_review_get: { Args: { p_session: string }; Returns: Json }
+      spirit_weigh_review_list: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
+      spirit_weigh_save_line: {
+        Args: {
+          p_item: string
+          p_open_weights: number[]
+          p_sealed: number
+          p_session: string
+        }
+        Returns: Json
+      }
+      spirit_weigh_submit: { Args: { p_session: string }; Returns: Json }
+      spirit_weigh_today: {
+        Args: { p_property: string; p_warehouse: string }
+        Returns: Json
+      }
+      spirit_weigh_void: {
+        Args: { p_reason: string; p_session: string }
+        Returns: Json
+      }
       supplier_approve: {
         Args: {
           p_approved: boolean
