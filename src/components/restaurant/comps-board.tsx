@@ -97,6 +97,11 @@ export function CompsBoard({
         ))}
       </dl>
 
+      {pending ? (
+        <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
+          {T.working}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900">
           {error}

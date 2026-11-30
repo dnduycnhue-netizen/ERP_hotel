@@ -3630,6 +3630,10 @@ export const vi = {
     rejectShort: "Lý do từ chối ít nhất 5 ký tự.",
     decidedBy: "Quyết định bởi",
     decided: "Đã cập nhật.",
+    approvedMsg: "Đã duyệt món tặng.",
+    rejectedMsg: "Đã từ chối món tặng.",
+    cancelledMsg: "Đã hủy món tặng.",
+    working: "Đang xử lý…",
   },
   restaurant: {
     title: "Nhà hàng",
