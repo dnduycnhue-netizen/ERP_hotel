@@ -104,16 +104,55 @@ export function inventoryLandingPath(
 }
 
 /**
- * Menu Kho trỏ về `/inventory` — trang này redirect theo quyền phía máy chủ
- * (nguồn sự thật duy nhất, R6-N1), không tự tính điểm đáp ở client.
+ * Điểm đáp khu Thu mua theo quyền: yêu cầu mua nếu có quyền PR/PO/chợ/tạm ứng/
+ * dịch vụ, không thì điểm NCC, rồi báo giá. Dùng chung cho menu và `/procurement`.
+ */
+export function procurementLandingPath(
+  propertyId: string,
+  permissions: ReadonlySet<string>,
+): string {
+  const has = (...codes: string[]): boolean =>
+    codes.some((code) => permissions.has(code));
+  const base = `/${propertyId}/procurement`;
+  if (
+    has(
+      "pr.create",
+      "pr.approve",
+      "po.create",
+      "po.view",
+      "market.order.create",
+      "advance.request",
+      "advance.approve",
+      "advance.disburse",
+      "advance.settle",
+      "service.contract.manage",
+      "service.accept",
+    )
+  ) {
+    return `${base}/pr`;
+  }
+  if (permissions.has("supplier.score.view")) return `${base}/supplier-scores`;
+  return `${base}/quotes`;
+}
+
+/**
+ * Menu Kho trỏ thẳng tới điểm đáp theo quyền (cùng hàm `inventoryLandingPath`
+ * mà trang `/inventory` dùng để redirect phía máy chủ) — bỏ một vòng
+ * `/inventory` → redirect (trang trắng + 2 RPC quyền) mỗi lần bấm menu Kho.
+ * Trang `/inventory` vẫn giữ redirect cho URL gõ tay / liên kết cũ.
  */
 export function resolveNavHref(
   item: NavItem,
   propertyId: string,
+  permissions: ReadonlySet<string>,
 ): string {
-  return item.key === "inventory"
-    ? `/${propertyId}/inventory`
-    : item.href(propertyId);
+  if (item.key === "inventory") {
+    return inventoryLandingPath(propertyId, permissions);
+  }
+  if (item.key === "procurement") {
+    return procurementLandingPath(propertyId, permissions);
+  }
+  return item.href(propertyId);
 }
 
 export const NAV_GROUPS: { id: NavGroupId; label: string }[] = [
