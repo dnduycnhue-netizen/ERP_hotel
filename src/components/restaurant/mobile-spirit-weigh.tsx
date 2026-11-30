@@ -98,9 +98,9 @@ export function MobileSpiritWeigh({
         setError(
           interpolate(vi.spiritWeigh.weightOutOfRange, {
             name: item.name,
-            weight: problem.weight,
-            min: problem.min,
-            max: problem.max,
+            weight: problem.weight.toLocaleString("vi-VN"),
+            min: problem.min.toLocaleString("vi-VN"),
+            max: problem.max.toLocaleString("vi-VN"),
           }),
         );
         return;
