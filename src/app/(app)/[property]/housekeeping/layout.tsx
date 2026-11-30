@@ -36,7 +36,9 @@ export default async function HousekeepingLayout({
     perms.has("minibar.reconcile") ||
     perms.has("report.view.rpt_minibar") ||
     perms.has("hk.standard.manage") ||
-    perms.has("hk.trolley.operate");
+    perms.has("hk.trolley.operate") ||
+    // Q308: người chỉ được xem/cập nhật trạng thái phòng (lễ tân, quản lý) vẫn vào được khu này.
+    perms.has("room.status.view");
 
   if (!canAccess) {
     notFound();
