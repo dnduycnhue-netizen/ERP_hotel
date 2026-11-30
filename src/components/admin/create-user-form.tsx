@@ -50,6 +50,9 @@ export function CreateUserForm({
   properties: { id: string; name: string }[];
 }) {
   const [preset, setPreset] = useState<PresetKey>("purchaser");
+  // K6-01: cờ "đã tick tay" tách riêng khỏi tên mẫu — chọn mẫu sau khi đã tick
+  // tay luôn CỘNG THÊM (kể cả khi lần chọn mẫu trước đã đổi `preset` về tên mẫu).
+  const [manuallyEdited, setManuallyEdited] = useState(false);
   const [employeeCode, setEmployeeCode] = useState("");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -78,7 +81,7 @@ export function CreateUserForm({
         .filter((role) => PRESET_ROLES[next].includes(role.code))
         .map((role) => role.id);
       setRoleIds((prev) =>
-        preset === "custom"
+        manuallyEdited
           ? [...new Set([...prev, ...presetRoleIds])]
           : presetRoleIds,
       );
@@ -87,6 +90,7 @@ export function CreateUserForm({
 
   function toggleRole(roleId: string, checked: boolean) {
     setPreset("custom");
+    setManuallyEdited(true);
     setRoleIds((prev) =>
       checked ? [...prev, roleId] : prev.filter((id) => id !== roleId),
     );
