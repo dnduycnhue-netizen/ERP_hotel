@@ -1489,6 +1489,95 @@ export type Database = {
           },
         ]
       }
+      dish_comps: {
+        Row: {
+          business_date: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          id: string
+          legal_entity_id: string
+          note: string | null
+          org_id: string
+          property_id: string
+          qty: number
+          reason_code: string
+          recipe_id: string
+          requested_at: string
+          requested_by: string | null
+          status: string
+          updated_at: string
+          value_amount: number
+        }
+        Insert: {
+          business_date: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          id?: string
+          legal_entity_id: string
+          note?: string | null
+          org_id: string
+          property_id: string
+          qty: number
+          reason_code: string
+          recipe_id: string
+          requested_at?: string
+          requested_by?: string | null
+          status?: string
+          updated_at?: string
+          value_amount?: number
+        }
+        Update: {
+          business_date?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          id?: string
+          legal_entity_id?: string
+          note?: string | null
+          org_id?: string
+          property_id?: string
+          qty?: number
+          reason_code?: string
+          recipe_id?: string
+          requested_at?: string
+          requested_by?: string | null
+          status?: string
+          updated_at?: string
+          value_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dish_comps_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dish_comps_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dish_comps_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dish_comps_recipe_id_org_id_fkey"
+            columns: ["recipe_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
       dish_sales: {
         Row: {
           amount: number
@@ -9220,6 +9309,31 @@ export type Database = {
             }
             Returns: string
           }
+      comp_cancel: { Args: { p_comp: string }; Returns: Json }
+      comp_decide: {
+        Args: { p_approve: boolean; p_comp: string; p_note?: string }
+        Returns: Json
+      }
+      comp_list: {
+        Args: {
+          p_from: string
+          p_property: string
+          p_status?: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      comp_request: {
+        Args: {
+          p_date?: string
+          p_note?: string
+          p_property: string
+          p_qty: number
+          p_reason_code: string
+          p_recipe: string
+        }
+        Returns: Json
+      }
       count_add_counter: {
         Args: { p_count_id: string; p_user_id: string }
         Returns: Json
