@@ -18,6 +18,8 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
   const canManageBuffet = useCan("restaurant.buffet.manage");
   const canManageBanquet = useCan("restaurant.banquet.manage");
   const canReviewSpirit = useCan("spirit.weigh.review");
+  const canRequestComp = useCan("restaurant.comp.request");
+  const canApproveComp = useCan("restaurant.comp.approve");
 
   const links: { href: string; label: string }[] = [];
   if (
@@ -61,6 +63,13 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
     });
   }
 
+  // Q314: tab "Tặng món" cho người ghi/duyệt tặng món (quy tắc 10).
+  if (canRequestComp || canApproveComp) {
+    links.push({
+      href: `/${propertyId}/restaurant/comps`,
+      label: vi.comps.nav,
+    });
+  }
   // Q310: tab "Cân rượu" chỉ cho người xem kết quả (quy tắc 10).
   if (canReviewSpirit) {
     links.push({

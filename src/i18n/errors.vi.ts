@@ -76,6 +76,9 @@ export const rpcErrorMessages: Record<string, string> = {
     "Mặt hàng này chưa đủ 3 nhà cung cấp có báo giá. Muốn chọn vẫn phải ghi lý do (ít nhất 10 ký tự).",
   ERR_QUOTE_ALREADY_SELECTED:
     "Mặt hàng này hôm nay đã có một báo giá được chọn.",
+  ERR_COMP_NOT_FOUND: "Không tìm thấy món tặng.",
+  ERR_SOD_COMP_APPROVE:
+    "Bạn là người ghi món tặng này nên không được tự duyệt (tách biệt nhiệm vụ).",
   ERR_SPIRIT_NOT_FOUND: "Không tìm thấy phiên cân rượu.",
   ERR_SPIRIT_INCOMPLETE:
     "Còn mặt hàng rượu chưa được cân. Hãy lưu đủ mọi mặt hàng trước khi nộp.",
