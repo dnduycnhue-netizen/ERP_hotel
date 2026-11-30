@@ -264,3 +264,14 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>`, `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`,
 
 Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_SPIRIT_NOT_FOUND`, `ERR_SPIRIT_INCOMPLETE`. Đặc tả: `docs/modules/M06b-bar-spirit-weighing.md`.
 
+## Tặng món (comp, Q314)
+
+| RPC | Tham số | Trả về |
+|---|---|---|
+| `comp_request` | `p_property, p_recipe, p_qty, p_reason_code, p_note default null, p_date default null` | `{ ok, id }` — cần `restaurant.comp.request`; ngày hôm nay hoặc lùi ≤ 2 ngày; lý do `other` cần ghi chú ≥ 5 ký tự |
+| `comp_decide` | `p_comp, p_approve boolean, p_note default null` | `{ ok, status }` — cần `restaurant.comp.approve`; SoD `SOD_COMP_APPROVE`; từ chối cần ghi chú ≥ 5 ký tự |
+| `comp_cancel` | `p_comp` | `{ ok }` — người ghi, khi còn `pending` |
+| `comp_list` | `p_property, p_from, p_to, p_status default null` | `{ ok, totals, comps[] }` |
+
+Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_COMP_NOT_FOUND`, `ERR_SOD_COMP_APPROVE`. Đặc tả: `docs/modules/M06c-comps.md`. `spirit_weigh_submit` cộng comp đã duyệt vào lý thuyết.
+

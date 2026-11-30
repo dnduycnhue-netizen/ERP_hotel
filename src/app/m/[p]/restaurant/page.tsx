@@ -25,6 +25,9 @@ export default async function MobileRestaurantHubPage({
     p_property: propertyId,
   });
   const canWeighSpirit = (myPerms ?? []).includes("spirit.weigh.perform");
+  const canComp =
+    (myPerms ?? []).includes("restaurant.comp.request") ||
+    (myPerms ?? []).includes("restaurant.comp.approve");
 
   const links = [
     {
@@ -50,6 +53,12 @@ export default async function MobileRestaurantHubPage({
       title: vi.restaurant.navBanquets,
       hint: vi.restaurant.banquetsHint,
       show: true,
+    },
+    {
+      href: `/m/${propertyId}/restaurant/comps`,
+      title: vi.comps.title,
+      hint: vi.comps.mobileHint,
+      show: canComp,
     },
     {
       href: `/m/${propertyId}/restaurant/bar-weigh`,
