@@ -5596,6 +5596,74 @@ export type Database = {
           },
         ]
       }
+      room_status_events: {
+        Row: {
+          business_date: string
+          changed_at: string
+          changed_by: string | null
+          from_status: string
+          id: string
+          org_id: string
+          property_id: string
+          reason: string | null
+          room_id: string
+          to_status: string
+        }
+        Insert: {
+          business_date: string
+          changed_at?: string
+          changed_by?: string | null
+          from_status: string
+          id?: string
+          org_id: string
+          property_id: string
+          reason?: string | null
+          room_id: string
+          to_status: string
+        }
+        Update: {
+          business_date?: string
+          changed_at?: string
+          changed_by?: string | null
+          from_status?: string
+          id?: string
+          org_id?: string
+          property_id?: string
+          reason?: string | null
+          room_id?: string
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_status_events_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "room_status_events_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "room_status_events_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "room_status_events_room_id_property_id_fkey"
+            columns: ["room_id", "property_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id", "property_id"]
+          },
+        ]
+      }
       room_types: {
         Row: {
           code: string
@@ -5642,6 +5710,10 @@ export type Database = {
           created_at: string
           created_by: string | null
           floor: string | null
+          hk_status: string
+          hk_status_at: string | null
+          hk_status_by: string | null
+          hk_status_reason: string | null
           id: string
           property_id: string
           room_no: string
@@ -5652,6 +5724,10 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           floor?: string | null
+          hk_status?: string
+          hk_status_at?: string | null
+          hk_status_by?: string | null
+          hk_status_reason?: string | null
           id?: string
           property_id: string
           room_no: string
@@ -5662,6 +5738,10 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           floor?: string | null
+          hk_status?: string
+          hk_status_at?: string | null
+          hk_status_by?: string | null
+          hk_status_reason?: string | null
           id?: string
           property_id?: string
           room_no?: string
@@ -8604,6 +8684,10 @@ export type Database = {
         }[]
       }
       _retval: { Args: { "": string }; Returns: string }
+      _room_status_allowed: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: boolean
+      }
       _rule_enabled: {
         Args: { p_property_id: string; p_rule_code: string }
         Returns: boolean
@@ -9631,6 +9715,15 @@ export type Database = {
           p_qty: number
           p_room_type_id: string
         }
+        Returns: Json
+      }
+      room_status_board: { Args: { p_property: string }; Returns: Json }
+      room_status_history: {
+        Args: { p_limit?: number; p_room: string }
+        Returns: Json
+      }
+      room_status_set: {
+        Args: { p_reason?: string; p_room: string; p_status: string }
         Returns: Json
       }
       runtests:
