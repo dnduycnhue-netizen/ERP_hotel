@@ -40,7 +40,7 @@ tồn đầu kỳ chưa kiểm đếm (tồn = 0), tên pháp nhân vẫn là t�
 | B3 | Audit | Trigger audit phủ mọi bảng nghiệp vụ trừ sổ cái/cache (536000); `pin_hash` không vào log (557000); cờ `rule.*` tắt/bật → alert `RULE_TOGGLED` |
 | B4 | SoD | Thêm `SOD_INVOICE_GR` + `SOD_PAYMENT_APPROVER` (563000). `SOD_GRANT` **không áp dụng** (Duy chốt). `SOD_YIELD` chờ P2 |
 | B5 | Ràng buộc đã nới (cờ, mặc định BẬT) | R25 (PIN nộp kiểm kê), R18 (PIN nhận hàng), R32 (đóng kỳ) — chưa tắt cờ nào; R26 ngưỡng đếm lại theo nhóm hàng; R30 cho nhập số 0 |
-| B6 | **Tài khoản test mật khẩu yếu** | **PHẢI xử lý trước khi dùng thật.** TEST01–05 (mật khẩu yếu, đã thu hẹp về TEST47 ngày 12/11) và 16 tài khoản `uat.<vai trò>@erp.internal` (mật khẩu yếu do Duy đặt, chỉ TEST47, tự hết hạn **26/11/2026**, không có `sys_admin`). Vô hiệu hóa hoặc xóa trước ngày vận hành thật |
+| B6 | **Tài khoản test mật khẩu yếu** (kế hoạch + câu lệnh kiểm tra: `uat-cleanup-plan.md`, `uat-cleanup-verify.sql`) | **PHẢI xử lý trước khi dùng thật.** TEST01–05 (mật khẩu yếu, đã thu hẹp về TEST47 ngày 12/11) và 16 tài khoản `uat.<vai trò>@erp.internal` (mật khẩu yếu do Duy đặt, chỉ TEST47, tự hết hạn **26/11/2026**, không có `sys_admin`). Vô hiệu hóa hoặc xóa trước ngày vận hành thật |
 | B7 | Tài khoản quản trị | `0001` giữ đủ 17 vai trò toàn chuỗi, chưa đặt PIN; 1 tài khoản owner+sys_admin riêng. Nên tạo tài khoản nhân viên thật theo từng vai trò rồi hạ quyền `0001` (SoD sẽ chặn chính nó ở nhiều chứng từ) |
 | B8 | Danh mục dùng chung | Vật tư/NCC dùng chung cấp chuỗi: ai có `item.manage`/`supplier.manage` ở bất kỳ khách sạn nào sửa được danh mục của cả chuỗi (kể cả tài khoản test ở TEST47) |
 
