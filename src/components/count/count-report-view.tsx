@@ -237,6 +237,13 @@ export function CountReportView({
         </div>
       </div>
 
+      {count.status === "cancelled" && count.cancel_reason ? (
+        <p className="rounded-lg border bg-card p-3 text-sm">
+          <span className="font-medium">{vi.count.cancelReason}:</span>{" "}
+          {count.cancel_reason}
+        </p>
+      ) : null}
+
       <a
         href={`/${propertyId}/inventory/counts`}
         className="text-sm font-medium text-primary underline"
