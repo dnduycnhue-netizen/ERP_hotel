@@ -76,6 +76,9 @@ export const rpcErrorMessages: Record<string, string> = {
     "Mặt hàng này chưa đủ 3 nhà cung cấp có báo giá. Muốn chọn vẫn phải ghi lý do (ít nhất 10 ký tự).",
   ERR_QUOTE_ALREADY_SELECTED:
     "Mặt hàng này hôm nay đã có một báo giá được chọn.",
+  ERR_SPIRIT_NOT_FOUND: "Không tìm thấy phiên cân rượu.",
+  ERR_SPIRIT_INCOMPLETE:
+    "Còn mặt hàng rượu chưa được cân. Hãy lưu đủ mọi mặt hàng trước khi nộp.",
   ERR_ROOM_NOT_FOUND: "Không tìm thấy phòng hoặc bạn không được xem phòng này.",
   ERR_SOD_ROOM_INSPECT:
     "Bạn là người đã đặt phòng này là Sạch nên không được tự kiểm (tách biệt nhiệm vụ).",
