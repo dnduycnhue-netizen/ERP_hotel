@@ -1,10 +1,8 @@
 import { redirect } from "next/navigation";
+import { procurementLandingPath } from "@/components/shell/nav-items";
 import { createClient } from "@/lib/supabase/server";
 
-/**
- * Điểm đáp khu Thu mua: yêu cầu mua nếu có quyền PR/PO/chợ/tạm ứng/dịch vụ,
- * không thì màn đầu tiên người dùng thật sự mở được (điểm NCC, rồi báo giá).
- */
+/** Điểm đáp khu Thu mua theo quyền (cùng hàm với menu); dùng cho URL gõ tay/liên kết cũ. */
 export default async function ProcurementPage({
   params,
 }: {
@@ -15,28 +13,5 @@ export default async function ProcurementPage({
   const { data } = await supabase.rpc("my_permissions", {
     p_property: propertyId,
   });
-  const perms = new Set(data ?? []);
-  const has = (...codes: string[]): boolean =>
-    codes.some((code) => perms.has(code));
-  const base = `/${propertyId}/procurement`;
-
-  if (
-    has(
-      "pr.create",
-      "pr.approve",
-      "po.create",
-      "po.view",
-      "market.order.create",
-      "advance.request",
-      "advance.approve",
-      "advance.disburse",
-      "advance.settle",
-      "service.contract.manage",
-      "service.accept",
-    )
-  ) {
-    redirect(`${base}/pr`);
-  }
-  if (perms.has("supplier.score.view")) redirect(`${base}/supplier-scores`);
-  redirect(`${base}/quotes`);
+  redirect(procurementLandingPath(propertyId, new Set(data ?? [])));
 }
