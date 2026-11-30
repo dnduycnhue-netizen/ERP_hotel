@@ -47,6 +47,9 @@ export type CountRow = {
   created_by: string | null;
   created_at: string;
   updated_at: string;
+  /** Chỉ có khi đợt đã hủy. */
+  cancel_reason: string | null;
+  cancelled_at: string | null;
 };
 
 /** 1 dòng trong phiếu đếm mù (view `v_count_sheet`). */
@@ -221,7 +224,7 @@ export async function getCount(
   const { data, error } = await client
     .from("stock_counts")
     .select(
-      "id, org_id, property_id, warehouse_id, doc_no, kind, business_date, shift, status, counter_ids, opened_by, created_by, created_at, updated_at",
+      "id, org_id, property_id, warehouse_id, doc_no, kind, business_date, shift, status, counter_ids, opened_by, created_by, created_at, updated_at, cancel_reason, cancelled_at",
     )
     .eq("id", countId)
     .maybeSingle();

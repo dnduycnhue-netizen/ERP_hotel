@@ -3,6 +3,7 @@
 Ghi theo task. Mỗi dòng: ngày — mã task — agent — tóm tắt.
 
 ## [Chưa phát hành]
+- 2026-11-30 — Q303 — Claude Code — Chi tiết đợt kiểm kê đã hủy hiện lại "Lý do hủy" (cột `stock_counts.cancel_reason` đã có, trang chưa đọc/hiển thị; Muse O-2 ở CNT-0009). Chỉ giao diện, không migration.
 - 2026-11-29 — Q302 — Claude Code — Xử lý báo cáo Muse retest Q300/Q301 + G–J (nhánh `feat/muse-retest-q300-gj`, báo cáo `docs/go-live/muse-report-retest-q300-gj.md`): 24/26 mục đạt (K1–K5, K7, G1–G7, H1–H4, I1–I3, J1–J4); K6 chờ Duy đăng nhập admin. **H-01 không đúng như báo cáo:** lý do miễn ảnh ĐÃ được lưu (`doc_photo_waivers` có 4 dòng: 3 phiếu trả NCC + WST-0002; câu "chưa được lưu" Muse thấy không có trong mã nguồn). Chỗ thiếu thật là giao diện không hiện lý do cho người duyệt → thêm khối "Miễn ảnh minh chứng" (lý do + giờ) trên chi tiết phiếu hủy và phiếu trả NCC desktop. Điểm NCC không đổi sau 3 lần xác nhận trả (kiểm chứng sửa Q298).
 - 2026-11-29 — Q294 — Claude Code — Duy chốt phương án (a): sửa AGENTS.md §2 (Form & validate = Zod + `useState`/Server Action, không dùng React Hook Form) cho khớp thực tế; đóng Q294 trong OPEN-QUESTIONS.
 - 2026-11-29 — Q301 — Claude Code — Duy duyệt: cấp `count.view_variance` cho vai trò `chief_accountant` (kế toán trưởng xem đợt kiểm kê và chênh lệch, không khóa/duyệt; xử lý M-04 của Muse). Migration `20261109600000_chief_accountant_count_view.sql`, đã diễn tập rollback rồi `db push` lên production; kiểm lại 1 dòng gán quyền. Kế toán thường vẫn không có `stock.view_qty` (R-01, chưa cấp).
