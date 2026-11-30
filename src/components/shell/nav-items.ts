@@ -316,6 +316,15 @@ export const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
+    key: "housekeeping-rooms",
+    group: "housekeeping",
+    label: vi.roomStatus.nav,
+    href: (propertyId) => `/${propertyId}/housekeeping/rooms`,
+    matchPrefix: (propertyId) => `/${propertyId}/housekeeping/rooms`,
+    icon: BedDouble,
+    visible: hasAny("room.status.view"),
+  },
+  {
     key: "housekeeping-standards",
     group: "housekeeping",
     label: vi.housekeeping.standardsTitle,

@@ -76,6 +76,9 @@ export const rpcErrorMessages: Record<string, string> = {
     "Mặt hàng này chưa đủ 3 nhà cung cấp có báo giá. Muốn chọn vẫn phải ghi lý do (ít nhất 10 ký tự).",
   ERR_QUOTE_ALREADY_SELECTED:
     "Mặt hàng này hôm nay đã có một báo giá được chọn.",
+  ERR_ROOM_NOT_FOUND: "Không tìm thấy phòng hoặc bạn không được xem phòng này.",
+  ERR_SOD_ROOM_INSPECT:
+    "Bạn là người đã đặt phòng này là Sạch nên không được tự kiểm (tách biệt nhiệm vụ).",
   ERR_SOD_QUOTE_SELECT:
     "Bạn đã nhập báo giá này nên không được tự chọn (tách biệt nhiệm vụ).",
   ERR_PHOTO_REQUIRED: "Thiếu ảnh bắt buộc. Hãy chụp ảnh rồi gửi lại.",

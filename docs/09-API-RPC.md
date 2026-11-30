@@ -239,3 +239,13 @@ Khởi tạo production trước khi có quản trị viên là ngoại lệ v�
 | `ERR_QUOTE_MIN_SUPPLIERS` | Chọn báo giá khi chưa đủ 3 NCC mà thiếu lý do |
 | `ERR_QUOTE_ALREADY_SELECTED` | Mặt hàng hôm nay đã có báo giá được chọn |
 | `ERR_SOD_QUOTE_SELECT` | Người nhập báo giá không được tự chọn báo giá đó |
+
+## Trạng thái phòng (Q308, M-09)
+
+| RPC | Tham số | Trả về |
+|---|---|---|
+| `room_status_set` | `p_room uuid, p_status text, p_reason text default null` | `{ ok, id, from, to }` — quyền theo bước chuyển (`room.status.update/mark_dirty/inspect/oos`); Hỏng cần lý do ≥ 5 ký tự; SoD `SOD_ROOM_INSPECT` |
+| `room_status_board` | `p_property uuid` | `{ ok, counts, rooms:[{id, room_no, floor, room_type, status, status_at, status_by_name, reason, next[]}] }` — cần `room.status.view` |
+| `room_status_history` | `p_room uuid, p_limit int default 20` | `{ ok, events:[{from, to, reason, by_name, at}] }` |
+
+Mã lỗi: `ERR_FORBIDDEN:<quyền>`, `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_ROOM_NOT_FOUND`, `ERR_SOD_ROOM_INSPECT`. Đặc tả: `docs/modules/M07b-room-status.md`.
