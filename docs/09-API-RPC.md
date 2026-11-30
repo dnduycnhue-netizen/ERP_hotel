@@ -275,3 +275,15 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_
 
 Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_COMP_NOT_FOUND`, `ERR_SOD_COMP_APPROVE`. Đặc tả: `docs/modules/M06c-comps.md`. `spirit_weigh_submit` cộng comp đã duyệt vào lý thuyết.
 
+## Chỉ số điện – nước (Q316)
+
+| RPC | Tham số | Trả về |
+|---|---|---|
+| `meter_save` | `p_property, p_id default null, p_code, p_name, p_utility, p_location, p_multiplier, p_active` | `{ ok, id }` — `meter.manage` |
+| `meter_list` | `p_property` | `{ ok, meters[] }` kèm chỉ số gần nhất — `meter.read/view/manage` |
+| `meter_record` | `p_meter, p_slot ('morning'\|'evening'), p_reading, p_is_reset default false, p_reason default null` | `{ ok, id, spike }` — `meter.read`; chỉ ngày hôm nay; cảnh báo `WATER_NIGHT_SPIKE` khi chỉ số sáng làm đêm vọt |
+| `meter_void` | `p_reading, p_reason` | `{ ok }` — `meter.manage`; chỉ chỉ số hiệu lực mới nhất |
+| `meter_usage` | `p_property, p_from, p_to` | `{ ok, meters[{days[{day_usage, night_usage, total, rooms_sold, per_room, night_avg7, spike}]}] }` — `meter.view` |
+
+Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_METER_NOT_FOUND`, `ERR_METER_READING_LOWER`, `ERR_METER_DUPLICATE_SLOT`. Đặc tả: `docs/modules/M10-utility-meters.md`.
+

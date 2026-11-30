@@ -2,6 +2,7 @@
 
 import {
   BedDouble,
+  Gauge,
   ClipboardList,
   PackageCheck,
   Refrigerator,
@@ -48,6 +49,7 @@ export function MobileBottomNav({ propertyId }: { propertyId: string }) {
   const canMinibarCheck = useCan("minibar.check");
   const canTrolleyOperate = useCan("hk.trolley.operate");
   const canRestaurantView = useCan("restaurant.view");
+  const canMeterRead = useCan("meter.read");
 
   const canCount =
     canCountOpen ||
@@ -90,6 +92,14 @@ export function MobileBottomNav({ propertyId }: { propertyId: string }) {
       href: `/m/${propertyId}/minibar`,
       label: vi.mobile.navMinibar,
       Icon: Refrigerator,
+    });
+  }
+
+  if (canMeterRead) {
+    items.push({
+      href: `/m/${propertyId}/meters`,
+      label: vi.meters.nav,
+      Icon: Gauge,
     });
   }
 

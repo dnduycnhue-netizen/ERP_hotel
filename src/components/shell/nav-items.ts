@@ -15,6 +15,7 @@ import {
   KeyRound,
   LifeBuoy,
   LayoutDashboard,
+  Gauge,
   Package,
   PackageCheck,
   Settings,
@@ -279,6 +280,15 @@ export const NAV_ITEMS: NavItem[] = [
       "restaurant.comp.request",
       "restaurant.comp.approve",
     ),
+  },
+  {
+    key: "meters",
+    group: "operations",
+    label: vi.meters.nav,
+    href: (propertyId) => `/${propertyId}/engineering/meters`,
+    matchPrefix: (propertyId) => `/${propertyId}/engineering`,
+    icon: Gauge,
+    visible: hasAny("meter.read", "meter.view", "meter.manage"),
   },
   {
     key: "frontdesk",

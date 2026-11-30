@@ -76,6 +76,10 @@ export const rpcErrorMessages: Record<string, string> = {
     "Mặt hàng này chưa đủ 3 nhà cung cấp có báo giá. Muốn chọn vẫn phải ghi lý do (ít nhất 10 ký tự).",
   ERR_QUOTE_ALREADY_SELECTED:
     "Mặt hàng này hôm nay đã có một báo giá được chọn.",
+  ERR_METER_NOT_FOUND: "Không tìm thấy đồng hồ hoặc chỉ số.",
+  ERR_METER_READING_LOWER:
+    "Chỉ số thấp hơn lần ghi trước. Nếu đồng hồ vừa thay hoặc quay vòng, hãy tích \"Đồng hồ thay mới / quay vòng\" và ghi lý do.",
+  ERR_METER_DUPLICATE_SLOT: "Buổi này hôm nay đã có chỉ số cho đồng hồ.",
   ERR_COMP_NOT_FOUND: "Không tìm thấy món tặng.",
   ERR_SOD_COMP_APPROVE:
     "Bạn là người ghi món tặng này nên không được tự duyệt (tách biệt nhiệm vụ).",
