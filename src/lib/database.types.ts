@@ -8093,6 +8093,152 @@ export type Database = {
           },
         ]
       }
+      utility_meters: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          legal_entity_id: string
+          location: string | null
+          multiplier: number
+          name: string
+          org_id: string
+          property_id: string
+          unit: string
+          updated_at: string
+          utility: string
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          legal_entity_id: string
+          location?: string | null
+          multiplier?: number
+          name: string
+          org_id: string
+          property_id: string
+          unit: string
+          updated_at?: string
+          utility: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          legal_entity_id?: string
+          location?: string | null
+          multiplier?: number
+          name?: string
+          org_id?: string
+          property_id?: string
+          unit?: string
+          updated_at?: string
+          utility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "utility_meters_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "utility_meters_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "utility_meters_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      utility_readings: {
+        Row: {
+          business_date: string
+          id: string
+          is_reset: boolean
+          meter_id: string
+          org_id: string
+          property_id: string
+          read_at: string
+          read_by: string | null
+          reading: number
+          reset_reason: string | null
+          slot: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          business_date: string
+          id?: string
+          is_reset?: boolean
+          meter_id: string
+          org_id: string
+          property_id: string
+          read_at?: string
+          read_by?: string | null
+          reading: number
+          reset_reason?: string | null
+          slot: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          business_date?: string
+          id?: string
+          is_reset?: boolean
+          meter_id?: string
+          org_id?: string
+          property_id?: string
+          read_at?: string
+          read_by?: string | null
+          reading?: number
+          reset_reason?: string | null
+          slot?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "utility_readings_meter_id_fkey"
+            columns: ["meter_id"]
+            isOneToOne: false
+            referencedRelation: "utility_meters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "utility_readings_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "utility_readings_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       warehouses: {
         Row: {
           code: string
@@ -8677,6 +8823,14 @@ export type Database = {
         Returns: string
       }
       _is_verbose: { Args: never; Returns: boolean }
+      _meter_segments: {
+        Args: { p_from: string; p_meter: string; p_to: string }
+        Returns: {
+          kind: string
+          seg_date: string
+          usage: number
+        }[]
+      }
       _minibar_main_wh: { Args: { p_property_id: string }; Returns: string }
       _minibar_price_at: {
         Args: { p_date: string; p_item_id: string; p_property_id: string }
@@ -9576,6 +9730,38 @@ export type Database = {
           p_property_id: string
           p_purpose?: string
         }
+        Returns: Json
+      }
+      meter_list: { Args: { p_property: string }; Returns: Json }
+      meter_record: {
+        Args: {
+          p_is_reset?: boolean
+          p_meter: string
+          p_reading: number
+          p_reason?: string
+          p_slot: string
+        }
+        Returns: Json
+      }
+      meter_save: {
+        Args: {
+          p_active?: boolean
+          p_code?: string
+          p_id?: string
+          p_location?: string
+          p_multiplier?: number
+          p_name?: string
+          p_property: string
+          p_utility?: string
+        }
+        Returns: Json
+      }
+      meter_usage: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
+      meter_void: {
+        Args: { p_reading: string; p_reason: string }
         Returns: Json
       }
       minibar_confirm_charge: {
