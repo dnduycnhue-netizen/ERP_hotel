@@ -3,6 +3,7 @@
 import {
   BedDouble,
   Gauge,
+  Wrench,
   ClipboardList,
   PackageCheck,
   Refrigerator,
@@ -50,6 +51,8 @@ export function MobileBottomNav({ propertyId }: { propertyId: string }) {
   const canTrolleyOperate = useCan("hk.trolley.operate");
   const canRestaurantView = useCan("restaurant.view");
   const canMeterRead = useCan("meter.read");
+  const canMaintReport = useCan("maintenance.report");
+  const canMaintWork = useCan("maintenance.work");
 
   const canCount =
     canCountOpen ||
@@ -95,6 +98,13 @@ export function MobileBottomNav({ propertyId }: { propertyId: string }) {
     });
   }
 
+  if (canMaintReport || canMaintWork) {
+    items.push({
+      href: `/m/${propertyId}/maintenance`,
+      label: vi.maintenance.nav,
+      Icon: Wrench,
+    });
+  }
   if (canMeterRead) {
     items.push({
       href: `/m/${propertyId}/meters`,
