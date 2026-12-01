@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   Gauge,
   Wrench,
+  Shirt,
   Package,
   PackageCheck,
   Settings,
@@ -304,6 +305,15 @@ export const NAV_ITEMS: NavItem[] = [
       "maintenance.manage",
       "maintenance.view",
     ),
+  },
+  {
+    key: "linen",
+    group: "housekeeping",
+    label: vi.linen.nav,
+    href: (propertyId) => `/${propertyId}/housekeeping/linen`,
+    matchPrefix: (propertyId) => `/${propertyId}/housekeeping/linen`,
+    icon: Shirt,
+    visible: hasAny("linen.send", "linen.receive", "linen.manage", "linen.view"),
   },
   {
     key: "frontdesk",

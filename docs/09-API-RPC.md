@@ -310,3 +310,15 @@ Mã lỗi: `ERR_FORBIDDEN:ap.view` (42501), `ERR_INVALID_VALUE`. Nguồn: `ap_le
 
 Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_MAINT_NOT_FOUND`, `ERR_SOD_MAINT_CLOSE`. Đặc tả: `docs/modules/M11-maintenance.md`.
 
+## Đồ vải giặt (Q322)
+
+| RPC | Tham số | Trả về / quyền |
+|---|---|---|
+| `linen_form_options` | `p_property` | `{ ok, items }` — `linen.send`; mặt hàng nhóm `linen` đang hoạt động |
+| `linen_send` | `p_property, p_laundry, p_note, p_lines [{item_id, qty}]` | `{ ok, id, doc_no }` (`LND-…`) — `linen.send`; 1–50 dòng, không trùng mặt hàng, số lượng > 0 |
+| `linen_receive` | `p_batch, p_lines [{item_id, good, damaged}]` | `{ ok, id, has_variance }` — `linen.receive`; **đếm mù**, phải phủ đủ mọi dòng; thiếu = gửi − đạt − hỏng do Postgres tính; SoD `SOD_LINEN_RECEIVE`; thiếu ≥ 3% cảnh báo `LINEN_LOSS` vàng, ≥ 10% đỏ |
+| `linen_cancel` | `p_batch, p_reason` | `linen.manage`, hoặc người gửi (`linen.send`); chỉ phiếu `sent`; lý do ≥ 5 ký tự |
+| `linen_list` / `linen_get` | — | Người chỉ có `linen.receive` **không thấy số đã gửi** cho tới khi phiếu `received` |
+| `linen_summary` | `p_property, p_from, p_to` | hao hụt theo mặt hàng (phiếu đã nhận); `linen.send`/`manage`/`view` |
+
+Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_ITEM_NOT_FOUND`, `ERR_LINEN_NOT_FOUND`, `ERR_LINEN_OVER` (đạt + hỏng > đã gửi), `ERR_SOD_LINEN_RECEIVE`. Đặc tả: `docs/modules/M07c-linen-laundry.md`.

@@ -38,7 +38,12 @@ export default async function HousekeepingLayout({
     perms.has("hk.standard.manage") ||
     perms.has("hk.trolley.operate") ||
     // Q308: người chỉ được xem/cập nhật trạng thái phòng (lễ tân, quản lý) vẫn vào được khu này.
-    perms.has("room.status.view");
+    perms.has("room.status.view") ||
+    // Q322: đồ vải giặt.
+    perms.has("linen.send") ||
+    perms.has("linen.receive") ||
+    perms.has("linen.manage") ||
+    perms.has("linen.view");
 
   if (!canAccess) {
     notFound();
