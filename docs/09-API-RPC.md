@@ -287,3 +287,11 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_
 
 Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_METER_NOT_FOUND`, `ERR_METER_READING_LOWER`, `ERR_METER_DUPLICATE_SLOT`. Đặc tả: `docs/modules/M10-utility-meters.md`.
 
+## Lịch thanh toán (Q318)
+
+| RPC | Tham số | Trả về |
+|---|---|---|
+| `payment_schedule` | `p_property, p_weeks default 8 (1–26)` | `{ ok, as_of, weeks, summary:{total_open, overdue, due_7d, due_30d, requested, unrequested, service_forecast}, buckets:[{key, from, to, total, suppliers[]}], requests[], service[] }` — chỉ đọc, cần `ap.view` |
+
+Mã lỗi: `ERR_FORBIDDEN:ap.view` (42501), `ERR_INVALID_VALUE`. Nguồn: `ap_ledger` (phân bổ thanh toán FIFO theo hạn như `export_payables`), `payment_requests` (`submitted`/`approved`), `service_schedules` chưa lập hóa đơn. Đặc tả: `docs/modules/M09b-payment-schedule.md`.
+
