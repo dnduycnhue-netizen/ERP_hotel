@@ -76,6 +76,11 @@ export const rpcErrorMessages: Record<string, string> = {
     "Mặt hàng này chưa đủ 3 nhà cung cấp có báo giá. Muốn chọn vẫn phải ghi lý do (ít nhất 10 ký tự).",
   ERR_QUOTE_ALREADY_SELECTED:
     "Mặt hàng này hôm nay đã có một báo giá được chọn.",
+  ERR_LINEN_NOT_FOUND: "Không tìm thấy phiếu gửi giặt.",
+  ERR_LINEN_OVER:
+    "Số đếm (đạt + hỏng) của một mặt hàng lớn hơn số đã gửi. Vui lòng đếm lại.",
+  ERR_SOD_LINEN_RECEIVE:
+    "Bạn là người đã gửi phiếu giặt này nên không được tự nhận lại (tách biệt nhiệm vụ).",
   ERR_MAINT_NOT_FOUND: "Không tìm thấy phiếu sửa chữa.",
   ERR_SOD_MAINT_CLOSE:
     "Bạn là người đã đánh dấu hoàn thành phiếu này nên không được tự đóng (tách biệt nhiệm vụ).",
