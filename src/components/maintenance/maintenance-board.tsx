@@ -25,6 +25,7 @@ export function MaintenanceBoard({
   rooms,
   assignees,
   detailBase,
+  compact = false,
 }: {
   propertyId: string;
   tickets: MaintTicket[];
@@ -32,6 +33,8 @@ export function MaintenanceBoard({
   assignees: MaintAssignee[];
   /** Đường dẫn trang chi tiết (desktop); rỗng thì không có link. */
   detailBase: string | null;
+  /** Một phiếu (trang chi tiết): ẩn form báo sự cố và bộ lọc, chỉ giữ nút thao tác. */
+  compact?: boolean;
 }) {
   const router = useRouter();
   const canReport = useCan("maintenance.report");
@@ -139,7 +142,7 @@ export function MaintenanceBoard({
         </p>
       ) : null}
 
-      {canReport ? (
+      {canReport && !compact ? (
         <section className="space-y-3 rounded-lg border bg-card p-4">
           <h2 className="text-base font-semibold">{T.form.title}</h2>
           <label className="block text-sm">
@@ -193,6 +196,7 @@ export function MaintenanceBoard({
         </section>
       ) : null}
 
+      {compact ? null : (
       <div className="flex flex-wrap gap-2" role="group">
         {(["all", "open", "in_progress", "done", "closed", "cancelled"] as const).map((s) => (
           <button
@@ -206,6 +210,7 @@ export function MaintenanceBoard({
           </button>
         ))}
       </div>
+      )}
 
       {visible.length === 0 ? (
         <p className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">{T.empty}</p>
