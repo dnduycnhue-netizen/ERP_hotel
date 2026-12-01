@@ -106,6 +106,9 @@ export function MeterBoard({ propertyId, meters }: { propertyId: string; meters:
                     <p className="text-sm text-muted-foreground">
                       {T.utility[m.utility]} · {m.unit}
                       {m.location ? ` · ${m.location}` : ""}
+                      {m.multiplier !== 1
+                        ? ` · ${T.multiplierShort} ${m.multiplier.toLocaleString("vi-VN")}`
+                        : ""}
                     </p>
                   </div>
                   <p className="text-right text-sm">

@@ -3647,6 +3647,7 @@ export const vi = {
     empty: "Chưa có đồng hồ nào. Người quản lý cần thêm đồng hồ trước.",
     usageEmpty: "Chưa có số liệu tiêu thụ trong khoảng này.",
     lastReading: "Lần ghi gần nhất",
+    multiplierShort: "Hệ số nhân",
     noReading: "Chưa có chỉ số",
     slot: { morning: "Sáng", evening: "Tối" },
     utility: { electric: "Điện", water: "Nước", gas: "Gas" },
