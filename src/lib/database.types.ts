@@ -2950,6 +2950,169 @@ export type Database = {
           },
         ]
       }
+      maintenance_events: {
+        Row: {
+          at: string
+          by_user: string | null
+          from_status: string | null
+          id: string
+          note: string | null
+          property_id: string
+          ticket_id: string
+          to_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          by_user?: string | null
+          from_status?: string | null
+          id?: string
+          note?: string | null
+          property_id: string
+          ticket_id: string
+          to_status: string
+        }
+        Update: {
+          at?: string
+          by_user?: string | null
+          from_status?: string | null
+          id?: string
+          note?: string | null
+          property_id?: string
+          ticket_id?: string
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_events_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maintenance_events_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "maintenance_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maintenance_tickets: {
+        Row: {
+          area: string | null
+          assigned_at: string | null
+          assigned_to: string | null
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          closed_at: string | null
+          closed_by: string | null
+          description: string | null
+          doc_no: string
+          done_at: string | null
+          done_by: string | null
+          id: string
+          legal_entity_id: string
+          location_kind: string
+          org_id: string
+          priority: string
+          property_id: string
+          reported_at: string
+          reported_by: string | null
+          resolution_note: string | null
+          room_id: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          area?: string | null
+          assigned_at?: string | null
+          assigned_to?: string | null
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          description?: string | null
+          doc_no: string
+          done_at?: string | null
+          done_by?: string | null
+          id?: string
+          legal_entity_id: string
+          location_kind: string
+          org_id: string
+          priority?: string
+          property_id: string
+          reported_at?: string
+          reported_by?: string | null
+          resolution_note?: string | null
+          room_id?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          area?: string | null
+          assigned_at?: string | null
+          assigned_to?: string | null
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          description?: string | null
+          doc_no?: string
+          done_at?: string | null
+          done_by?: string | null
+          id?: string
+          legal_entity_id?: string
+          location_kind?: string
+          org_id?: string
+          priority?: string
+          property_id?: string
+          reported_at?: string
+          reported_by?: string | null
+          resolution_note?: string | null
+          room_id?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_tickets_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maintenance_tickets_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maintenance_tickets_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "maintenance_tickets_room_id_property_id_fkey"
+            columns: ["room_id", "property_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id", "property_id"]
+          },
+        ]
+      }
       minibar_check_lines: {
         Row: {
           amount: number
@@ -8943,6 +9106,24 @@ export type Database = {
         Returns: string
       }
       _is_verbose: { Args: Record<PropertyKey, never>; Returns: boolean }
+      _maint_assignees: {
+        Args: { p_property: string }
+        Returns: {
+          full_name: string
+          user_id: string
+        }[]
+      }
+      _maint_can_see: { Args: { p_property: string }; Returns: boolean }
+      _maint_event: {
+        Args: {
+          p_from: string
+          p_note: string
+          p_property: string
+          p_ticket: string
+          p_to: string
+        }
+        Returns: undefined
+      }
       _meter_segments: {
         Args: { p_from: string; p_meter: string; p_to: string }
         Returns: {
@@ -9856,6 +10037,45 @@ export type Database = {
         Returns: Json
       }
       lives_ok: { Args: { "": string }; Returns: string }
+      maintenance_assign: {
+        Args: { p_ticket: string; p_user: string }
+        Returns: Json
+      }
+      maintenance_assignees: { Args: { p_property: string }; Returns: Json }
+      maintenance_cancel: {
+        Args: { p_reason: string; p_ticket: string }
+        Returns: Json
+      }
+      maintenance_claim: { Args: { p_ticket: string }; Returns: Json }
+      maintenance_close: {
+        Args: { p_note?: string; p_ticket: string }
+        Returns: Json
+      }
+      maintenance_complete: {
+        Args: { p_note: string; p_ticket: string }
+        Returns: Json
+      }
+      maintenance_get: { Args: { p_ticket: string }; Returns: Json }
+      maintenance_list: {
+        Args: { p_limit?: number; p_property: string; p_status?: string }
+        Returns: Json
+      }
+      maintenance_reopen: {
+        Args: { p_reason: string; p_ticket: string }
+        Returns: Json
+      }
+      maintenance_report: {
+        Args: {
+          p_area?: string
+          p_description?: string
+          p_location_kind?: string
+          p_priority?: string
+          p_property: string
+          p_room?: string
+          p_title: string
+        }
+        Returns: Json
+      }
       market_order_create: {
         Args: {
           p_advance_amount: number
