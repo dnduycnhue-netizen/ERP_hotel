@@ -76,6 +76,8 @@ export default async function FinanceLayout({
     canPaymentRequests,
     canListings,
     canExport,
+    // Q318: lịch thanh toán chỉ cho người có `ap.view` (RPC kiểm lại).
+    canSchedule: perms.has("ap.view"),
   };
 
   return (
