@@ -14,7 +14,18 @@ export default async function EngineeringLayout({
   const supabase = await createClient();
   const { data: myPerms } = await supabase.rpc("my_permissions", { p_property: propertyId });
   const perms = new Set(myPerms ?? []);
-  if (!(perms.has("meter.read") || perms.has("meter.view") || perms.has("meter.manage"))) {
+  if (
+    !(
+      perms.has("meter.read") ||
+      perms.has("meter.view") ||
+      perms.has("meter.manage") ||
+      // Q320: người dùng chức năng bảo trì cũng vào được khu Kỹ thuật.
+      perms.has("maintenance.report") ||
+      perms.has("maintenance.work") ||
+      perms.has("maintenance.manage") ||
+      perms.has("maintenance.view")
+    )
+  ) {
     notFound();
   }
   return <div className="space-y-6">{children}</div>;

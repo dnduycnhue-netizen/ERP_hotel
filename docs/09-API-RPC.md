@@ -295,3 +295,18 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_
 
 Mã lỗi: `ERR_FORBIDDEN:ap.view` (42501), `ERR_INVALID_VALUE`. Nguồn: `ap_ledger` (phân bổ thanh toán FIFO theo hạn như `export_payables`), `payment_requests` (`submitted`/`approved`), `service_schedules` chưa lập hóa đơn. Đặc tả: `docs/modules/M09b-payment-schedule.md`.
 
+## Bảo trì — phiếu sửa chữa (Q320)
+
+| RPC | Tham số | Trả về / quyền |
+|---|---|---|
+| `maintenance_report` | `p_property, p_title, p_description, p_location_kind ('room'\|'area'), p_room, p_area, p_priority` | `{ ok, id, doc_no }` — `maintenance.report`; ưu tiên `urgent` sinh cảnh báo `MAINTENANCE_URGENT` |
+| `maintenance_claim` | `p_ticket` | `maintenance.work`; chỉ phiếu `open` chưa có người nhận |
+| `maintenance_assign` | `p_ticket, p_user` | `maintenance.manage`; người nhận phải có `maintenance.work` |
+| `maintenance_complete` | `p_ticket, p_note` | người nhận (`maintenance.work`) hoặc `maintenance.manage`; ghi chú ≥ 5 ký tự |
+| `maintenance_close` | `p_ticket, p_note` | `maintenance.manage` hoặc người báo; SoD `SOD_MAINT_CLOSE` (người đóng ≠ người đánh dấu xong) |
+| `maintenance_reopen` | `p_ticket, p_reason` | `maintenance.manage` hoặc người báo; `done → in_progress` |
+| `maintenance_cancel` | `p_ticket, p_reason` | `maintenance.manage`, hoặc người báo khi `open` |
+| `maintenance_list` / `maintenance_get` / `maintenance_assignees` | — | xem phiếu / chi tiết + sự kiện / người nhận được |
+
+Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_MAINT_NOT_FOUND`, `ERR_SOD_MAINT_CLOSE`. Đặc tả: `docs/modules/M11-maintenance.md`.
+
