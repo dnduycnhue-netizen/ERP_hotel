@@ -2888,6 +2888,148 @@ export type Database = {
           },
         ]
       }
+      linen_batch_lines: {
+        Row: {
+          batch_id: string
+          id: string
+          item_id: string
+          property_id: string
+          qty_damaged: number | null
+          qty_good: number | null
+          qty_missing: number | null
+          qty_sent: number
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id: string
+          id?: string
+          item_id: string
+          property_id: string
+          qty_damaged?: number | null
+          qty_good?: number | null
+          qty_missing?: number | null
+          qty_sent: number
+        }
+        Update: {
+          batch_id?: string
+          id?: string
+          item_id?: string
+          property_id?: string
+          qty_damaged?: number | null
+          qty_good?: number | null
+          qty_missing?: number | null
+          qty_sent?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linen_batch_lines_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "linen_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linen_batch_lines_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linen_batch_lines_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      linen_batches: {
+        Row: {
+          business_date: string
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          doc_no: string
+          id: string
+          laundry_name: string
+          legal_entity_id: string
+          loss_pct: number | null
+          note: string | null
+          org_id: string
+          property_id: string
+          received_at: string | null
+          received_by: string | null
+          sent_at: string
+          sent_by: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_date?: string
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          doc_no: string
+          id?: string
+          laundry_name: string
+          legal_entity_id: string
+          loss_pct?: number | null
+          note?: string | null
+          org_id: string
+          property_id: string
+          received_at?: string | null
+          received_by?: string | null
+          sent_at?: string
+          sent_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          business_date?: string
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          doc_no?: string
+          id?: string
+          laundry_name?: string
+          legal_entity_id?: string
+          loss_pct?: number | null
+          note?: string | null
+          org_id?: string
+          property_id?: string
+          received_at?: string | null
+          received_by?: string | null
+          sent_at?: string
+          sent_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linen_batches_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linen_batches_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linen_batches_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lots: {
         Row: {
           created_at: string
@@ -9106,6 +9248,8 @@ export type Database = {
         Returns: string
       }
       _is_verbose: { Args: Record<PropertyKey, never>; Returns: boolean }
+      _linen_can_see: { Args: { p_property: string }; Returns: boolean }
+      _linen_can_see_qty: { Args: { p_property: string }; Returns: boolean }
       _maint_assignees: {
         Args: { p_property: string }
         Returns: {
@@ -10034,6 +10178,30 @@ export type Database = {
       }
       item_merge: {
         Args: { p_from_id: string; p_into_id: string; p_property_id: string }
+        Returns: Json
+      }
+      linen_cancel: {
+        Args: { p_batch: string; p_reason: string }
+        Returns: Json
+      }
+      linen_form_options: { Args: { p_property: string }; Returns: Json }
+      linen_get: { Args: { p_batch: string }; Returns: Json }
+      linen_list: {
+        Args: { p_limit?: number; p_property: string; p_status?: string }
+        Returns: Json
+      }
+      linen_receive: { Args: { p_batch: string; p_lines: Json }; Returns: Json }
+      linen_send: {
+        Args: {
+          p_laundry: string
+          p_lines: Json
+          p_note: string
+          p_property: string
+        }
+        Returns: Json
+      }
+      linen_summary: {
+        Args: { p_from?: string; p_property: string; p_to?: string }
         Returns: Json
       }
       lives_ok: { Args: { "": string }; Returns: string }
