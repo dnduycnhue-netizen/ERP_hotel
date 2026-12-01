@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ErrorState } from "@/components/common/error-state";
 import { PageHeader } from "@/components/shell/page-header";
-import { getMaintenance } from "@/features/maintenance/queries";
+import { MaintenanceBoard } from "@/components/maintenance/maintenance-board";
+import { getMaintenance, listAssignees } from "@/features/maintenance/queries";
+import type { MaintTicket } from "@/features/maintenance/types";
 import { vi } from "@/i18n/vi";
 
 const when = (iso: string): string =>
@@ -21,6 +23,23 @@ export default async function MaintenanceDetailPage({
     return <ErrorState description={res.error} />;
   }
   const t = res.data;
+  const assignees = await listAssignees(propertyId);
+  // Một dòng tóm tắt để dùng lại các nút thao tác của danh sách (quyền/trạng thái kiểm trong RPC).
+  const summary: MaintTicket = {
+    id: t.id,
+    docNo: t.docNo,
+    title: t.title,
+    priority: t.priority,
+    status: t.status,
+    location: t.location,
+    locationKind: "area",
+    roomStatus: t.roomStatus,
+    reportedByName: t.reportedByName,
+    reportedAt: t.reportedAt,
+    assignedToName: t.assignedToName,
+    mineReported: t.mineReported,
+    mineAssigned: t.mineAssigned,
+  };
   const D = vi.maintenance.detail;
   const rows: Array<[string, string]> = [
     [D.reportedBy, t.reportedByName ?? D.none],
@@ -49,6 +68,17 @@ export default async function MaintenanceDetailPage({
           </div>
         ))}
       </dl>
+      <section className="space-y-2">
+        <h2 className="text-base font-semibold">{D.actions}</h2>
+        <MaintenanceBoard
+          propertyId={propertyId}
+          tickets={[summary]}
+          rooms={[]}
+          assignees={assignees}
+          detailBase={null}
+          compact
+        />
+      </section>
       {t.resolutionNote ? (
         <p className="rounded-lg border bg-card p-4 text-sm">
           <span className="font-medium">{D.resolution}:</span> {t.resolutionNote}

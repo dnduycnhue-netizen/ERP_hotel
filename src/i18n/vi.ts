@@ -3810,6 +3810,7 @@ export const vi = {
       resolution: "Kết quả",
       cancelReason: "Lý do hủy",
       roomStatus: "Trạng thái phòng",
+      actions: "Thao tác",
       events: "Lịch sử",
       eventEmpty: "Chưa có sự kiện nào.",
       notFound: "Không tìm thấy phiếu sửa chữa.",
