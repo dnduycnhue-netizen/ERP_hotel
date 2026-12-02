@@ -106,6 +106,12 @@ export function InventoryNav({ propertyId }: { propertyId: string }) {
       label: vi.inventory.nav.stock,
     });
   }
+  if (canStockQty) {
+    links.push({
+      href: `/${propertyId}/inventory/expiry`,
+      label: vi.inventory.nav.expiry,
+    });
+  }
   if (canReceipts) {
     links.push({
       href: `/${propertyId}/inventory/receipts`,
