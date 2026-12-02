@@ -4119,6 +4119,8 @@ export const vi = {
     dishSaved: "Đã lưu món ăn.",
     dishNotFound: "Không tìm thấy món ăn.",
     selectItem: "Chọn NVL",
+    itemFilterLabel: "Lọc danh sách NVL",
+    itemFilterPlaceholder: "Gõ mã hoặc tên để thu hẹp danh sách NVL",
     selectRecipe: "Chọn món con",
     // Bếp
     kitchenTitle: "Bếp — thực đơn hôm nay",

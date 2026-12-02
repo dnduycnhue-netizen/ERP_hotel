@@ -14,7 +14,7 @@ export default async function NewDishPage({
 
   const [recipesRes, itemsRes, uoms] = await Promise.all([
     listRecipes(propertyId),
-    listItems({ propertyId, pageSize: 200 }),
+    listItems({ propertyId, pageSize: 1000 }),
     listUoms(),
   ]);
 

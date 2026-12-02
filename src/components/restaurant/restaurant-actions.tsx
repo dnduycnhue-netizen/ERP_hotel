@@ -1,6 +1,7 @@
 "use client";
 
 import { InlineConfirmButton } from "@/components/common/inline-confirm-button";
+import { ReasonActionButton } from "@/components/common/reason-action-button";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -157,41 +158,20 @@ export function CancelBanquetButton({
   propertyId: string;
   banquetId: string;
 }) {
-  const router = useRouter();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleClick() {
-    const reason = window.prompt(vi.restaurant.cancelReason);
-    if (!reason || reason.trim() === "") return;
-    setPending(true);
-    setError(null);
-    const res = await cancelBanquetAction({
-      propertyId,
-      banquetId,
-      reason: reason.trim(),
-    });
-    setPending(false);
-    if (!res.ok) {
-      setError(res.error);
-      return;
-    }
-    router.refresh();
-  }
-
   return (
-    <span className="inline-flex flex-col items-start gap-1">
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={pending}
-        onClick={handleClick}
-      >
-        {vi.restaurant.cancelBanquet}
-      </Button>
-      {error ? <span className="text-xs text-destructive">{error}</span> : null}
-    </span>
+    <ReasonActionButton
+      size="sm"
+      label={vi.restaurant.cancelBanquet}
+      reasonLabel={vi.restaurant.cancelReason}
+      onSubmit={async (reason) => {
+        const res = await cancelBanquetAction({
+          propertyId,
+          banquetId,
+          reason,
+        });
+        return res.ok ? { ok: true } : { ok: false, error: res.error };
+      }}
+    />
   );
 }
 
@@ -292,41 +272,20 @@ export function CancelBuffetButton({
   propertyId: string;
   sessionId: string;
 }) {
-  const router = useRouter();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleClick() {
-    const reason = window.prompt(vi.restaurant.cancelReason);
-    if (!reason || reason.trim() === "") return;
-    setPending(true);
-    setError(null);
-    const res = await cancelBuffetSessionAction({
-      propertyId,
-      sessionId,
-      reason: reason.trim(),
-    });
-    setPending(false);
-    if (!res.ok) {
-      setError(res.error);
-      return;
-    }
-    router.refresh();
-  }
-
   return (
-    <span className="inline-flex flex-col items-start gap-1">
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={pending}
-        onClick={handleClick}
-      >
-        {vi.restaurant.cancelSession}
-      </Button>
-      {error ? <span className="text-xs text-destructive">{error}</span> : null}
-    </span>
+    <ReasonActionButton
+      size="sm"
+      label={vi.restaurant.cancelSession}
+      reasonLabel={vi.restaurant.cancelReason}
+      onSubmit={async (reason) => {
+        const res = await cancelBuffetSessionAction({
+          propertyId,
+          sessionId,
+          reason,
+        });
+        return res.ok ? { ok: true } : { ok: false, error: res.error };
+      }}
+    />
   );
 }
 
