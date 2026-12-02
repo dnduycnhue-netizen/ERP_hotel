@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import { ErrorState } from "@/components/common/error-state";
 import { MoneyText } from "@/components/common/money-text";
 import {
@@ -18,6 +20,28 @@ export default async function FinanceOverviewPage({
   params: Promise<{ property: string }>;
 }) {
   const { property: propertyId } = await params;
+
+  // Q330: người chỉ có quyền ngân sách (không có quyền công nợ/hóa đơn nào) vào thẳng trang Ngân sách
+  // thay vì thấy tổng quan công nợ báo lỗi quyền.
+  const supabase = await createClient();
+  const { data: myPerms } = await supabase.rpc("my_permissions", { p_property: propertyId });
+  const have = new Set(myPerms ?? []);
+  const hasApSide = [
+    "invoice.manage",
+    "invoice.approve",
+    "ap.view",
+    "payment.request",
+    "payment.approve",
+    "payment.mark_paid",
+    "advance.settle",
+    "advance.approve",
+    "advance.disburse",
+    "export.accounting",
+    "po.view",
+  ].some((p) => have.has(p));
+  if (!hasApSide && (have.has("budget.manage") || have.has("budget.view"))) {
+    redirect(`/${propertyId}/finance/budget`);
+  }
 
   const [agingRes, invoicesRes, requestsRes, advancesRes, perms] =
     await Promise.all([

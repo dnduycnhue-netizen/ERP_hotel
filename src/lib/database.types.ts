@@ -4275,6 +4275,65 @@ export type Database = {
         }
         Relationships: []
       }
+      opex_budgets: {
+        Row: {
+          amount: number
+          created_at: string
+          expense_category_id: string
+          id: string
+          month: string
+          org_id: string
+          property_id: string
+          set_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          expense_category_id: string
+          id?: string
+          month: string
+          org_id: string
+          property_id: string
+          set_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          expense_category_id?: string
+          id?: string
+          month?: string
+          org_id?: string
+          property_id?: string
+          set_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opex_budgets_expense_category_id_org_id_fkey"
+            columns: ["expense_category_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "expense_categories"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "opex_budgets_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opex_budgets_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           created_at: string
@@ -9524,6 +9583,7 @@ export type Database = {
         Args: { p_approval_id: string; p_property_id: string }
         Returns: boolean
       }
+      _budget_month: { Args: { p_month: string }; Returns: string }
       _build_daily_brief: {
         Args: { p_date: string; p_property_id: string }
         Returns: Json
@@ -10296,6 +10356,18 @@ export type Database = {
           p_property_name: string
           p_test_user: string
         }
+        Returns: Json
+      }
+      budget_copy: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
+      budget_get: {
+        Args: { p_month: string; p_property: string }
+        Returns: Json
+      }
+      budget_save: {
+        Args: { p_lines: Json; p_month: string; p_property: string }
         Returns: Json
       }
       buffet_batch_record: {

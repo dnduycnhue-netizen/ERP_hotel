@@ -58,7 +58,10 @@ export default async function FinanceLayout({
     perms.has("payment.approve") ||
     perms.has("payment.mark_paid");
 
+  // Q330: ngân sách chi phí.
+  const canBudget = perms.has("budget.manage") || perms.has("budget.view");
   if (
+    !canBudget &&
     !canInvoices &&
     !canPayables &&
     !canAdvances &&
@@ -78,6 +81,7 @@ export default async function FinanceLayout({
     canExport,
     // Q318: lịch thanh toán chỉ cho người có `ap.view` (RPC kiểm lại).
     canSchedule: perms.has("ap.view"),
+    canBudget,
   };
 
   return (
