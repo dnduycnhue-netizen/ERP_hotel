@@ -13,6 +13,7 @@ export type FinanceNavPerms = {
   canListings: boolean;
   canExport: boolean;
   canSchedule: boolean;
+  canBudget: boolean;
 };
 
 /**
@@ -56,6 +57,12 @@ export function FinanceNav({
       label: vi.paymentSchedule.nav,
       active: pathname.startsWith(`/${propertyId}/finance/schedule`),
       show: perms.canSchedule,
+    },
+    {
+      href: `/${propertyId}/finance/budget`,
+      label: vi.budget.nav,
+      active: pathname.startsWith(`/${propertyId}/finance/budget`),
+      show: perms.canBudget,
     },
     {
       href: `/${propertyId}/finance/advances`,

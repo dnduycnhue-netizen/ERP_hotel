@@ -323,6 +323,16 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_
 
 Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_ITEM_NOT_FOUND`, `ERR_LINEN_NOT_FOUND`, `ERR_LINEN_OVER` (đạt + hỏng > đã gửi), `ERR_SOD_LINEN_RECEIVE`. Đặc tả: `docs/modules/M07c-linen-laundry.md`.
 
+## Ngân sách chi phí (Q330)
+
+| RPC | Tham số | Trả về / quyền |
+|---|---|---|
+| `budget_get` | `p_property, p_month 'YYYY-MM'` | `budget.manage`/`budget.view`: `{ ok, month, editable, is_current_month, rows, categories, totals }` — thực tế lấy từ `RPT_OPEX` |
+| `budget_save` | `p_property, p_month, p_lines [{expense_category_id, amount\|null}]` | `budget.manage`: `{ ok, saved, deleted }`; chỉ từ tháng hiện tại, tối đa +12 tháng |
+| `budget_copy` | `p_property, p_from, p_to` | `budget.manage`: `{ ok, copied }`; chỉ điền khoản mục chưa có |
+
+Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_BUDGET_LOCKED`.
+
 ## Phân phòng buồng phòng (Q328)
 
 | RPC | Tham số | Trả về / quyền |

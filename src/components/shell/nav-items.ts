@@ -263,6 +263,9 @@ export const NAV_ITEMS: NavItem[] = [
       "advance.settle",
       "export.accounting",
       "po.view",
+      // Q330: người chỉ có quyền ngân sách vẫn thấy mục Tài chính.
+      "budget.manage",
+      "budget.view",
     ),
   },
   {
