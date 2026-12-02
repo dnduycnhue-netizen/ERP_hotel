@@ -22,6 +22,8 @@ async function rpcClient(): Promise<SupabaseClient> {
 const uuid = z.string().uuid();
 // Số phần chuyển nguyên văn cho Postgres (không cộng trừ ở JS); tối đa 4 chữ số thập phân.
 const qtyText = z.string().trim().regex(/^\d{1,8}([.,]\d{1,4})?$/);
+// Số phần của mẻ phải > 0 (báo lỗi cụ thể thay vì lỗi chung từ Postgres); số phần thừa được phép 0.
+const positiveQtyText = qtyText.refine((v) => Number(v.replace(",", ".")) > 0);
 
 function refresh(propertyId: string, sessionId: string) {
   revalidatePath(`/${propertyId}/restaurant/buffet/${sessionId}`);
@@ -32,7 +34,7 @@ const recordSchema = z.object({
   propertyId: uuid,
   sessionId: uuid,
   recipeId: uuid,
-  portions: qtyText.nullable(),
+  portions: positiveQtyText.nullable(),
   note: z.string().trim().max(300).nullable().optional(),
 });
 

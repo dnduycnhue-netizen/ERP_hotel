@@ -19,7 +19,12 @@ const schema = z.object({
   warehouseId: z.string().uuid(),
   itemId: z.string().uuid(),
   // Số lượng chuyển nguyên văn cho Postgres (không cộng trừ ở JS).
-  qty: z.string().trim().regex(/^\d{1,8}([.,]\d{1,4})?$/),
+  qty: z
+    .string()
+    .trim()
+    .regex(/^\d{1,8}([.,]\d{1,4})?$/)
+    // Chỉ để báo lỗi sớm bằng câu cụ thể ("0" qua được regex); Postgres vẫn kiểm lại.
+    .refine((v) => Number(v.replace(",", ".")) > 0),
 });
 
 export async function suggestFefoAction(

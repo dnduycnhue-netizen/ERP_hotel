@@ -1857,7 +1857,7 @@ export const vi = {
       channelHint:
         "Giá dòng đơn mua tự lấy theo thứ tự: hợp đồng khung → giá trần → giá tay (nhập ở bản nháp).",
       marketChannelWarning:
-        "Có mặt hàng không được mua chợ theo danh mục. Chọn kênh mua chợ có thể bị chặn.",
+        "Lưu ý: mặt hàng không được phép mua chợ theo danh mục sẽ bị chặn khi tạo đơn mua chợ.",
       confirmSubmit: "Gửi chứng từ này đi duyệt?",
       confirmSend: "Gửi đơn mua này cho nhà cung cấp?",
       confirmCancel: "Hủy chứng từ này?",

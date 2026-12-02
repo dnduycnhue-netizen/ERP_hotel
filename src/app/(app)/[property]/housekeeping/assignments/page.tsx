@@ -12,6 +12,13 @@ function vnToday(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
 }
 
+/** Ngày thật theo lịch (loại 2026-13-45, 2026-02-30); sai thì dùng hôm nay. */
+function isValidDate(value: string | undefined): boolean {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
 function addDays(date: string, n: number): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
@@ -32,7 +39,7 @@ export default async function HkAssignPage({
   const { property: propertyId } = await params;
   const sp = await searchParams;
   const today = vnToday();
-  const date = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : today;
+  const date = isValidDate(sp.date) ? sp.date! : today;
 
   const supabase = await createClient();
   const { data: myPerms } = await supabase.rpc("my_permissions", { p_property: propertyId });
@@ -72,7 +79,11 @@ export default async function HkAssignPage({
       </div>
 
       {boardRes && boardRes.ok ? (
-        <HkAssignEditor propertyId={propertyId} board={boardRes.data} />
+        <HkAssignEditor
+          key={`${boardRes.data.date}:${boardRes.data.rooms.map((r) => r.attendant_id ?? "-").join(",")}`}
+          propertyId={propertyId}
+          board={boardRes.data}
+        />
       ) : null}
 
       <section className="space-y-3">
