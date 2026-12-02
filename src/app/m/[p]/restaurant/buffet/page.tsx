@@ -1,5 +1,7 @@
 import { ErrorState } from "@/components/common/error-state";
 import { formatNumber } from "@/components/common/money-text";
+import { BuffetBatchesPanel } from "@/components/restaurant/buffet-batches-panel";
+import { getBuffetBatches } from "@/features/buffet-batches/queries";
 import {
   MobileBuffetCancelButton,
   MobileBuffetCloseForm,
@@ -54,6 +56,19 @@ export default async function MobileBuffetPage({
   // Tối đa 1 phiên / buổi / ngày nên đọc thêm món từng phiên là đủ.
   const details = await Promise.all(
     sessions.map((s) => getBuffetSession(propertyId, s.id)),
+  );
+  const batchSummaries = await Promise.all(
+    sessions.map((s) =>
+      s.status === "cancelled"
+        ? Promise.resolve(null)
+        : getBuffetBatches(propertyId, s.id),
+    ),
+  );
+  const batchesBySession = new Map(
+    sessions.map((s, i) => [
+      s.id,
+      batchSummaries[i]?.ok ? batchSummaries[i].data : null,
+    ]),
   );
   const dishesBySession = new Map(
     sessions.map((s, i) => [
@@ -112,6 +127,14 @@ export default async function MobileBuffetPage({
                 {vi.restaurant.noSessions}
               </p>
             )}
+            {batchesBySession.get(s.id) &&
+            (dishesBySession.get(s.id) ?? []).length > 0 ? (
+              <BuffetBatchesPanel
+                propertyId={propertyId}
+                summary={batchesBySession.get(s.id)!}
+                canManage={perms.canManageBuffet}
+              />
+            ) : null}
             {perms.canManageBuffet &&
             (s.status === "planned" || s.status === "open") ? (
               <>

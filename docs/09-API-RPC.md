@@ -323,6 +323,17 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_
 
 Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_ITEM_NOT_FOUND`, `ERR_LINEN_NOT_FOUND`, `ERR_LINEN_OVER` (đạt + hỏng > đã gửi), `ERR_SOD_LINEN_RECEIVE`. Đặc tả: `docs/modules/M07c-linen-laundry.md`.
 
+## Buffet theo mẻ (Q325)
+
+| RPC | Tham số | Trả về / quyền |
+|---|---|---|
+| `buffet_batch_record` | `p_property_id, p_session_id, p_recipe_id, p_portions numeric (null = số phần/mẻ của món), p_note` | `{ ok, id, portions }` — `restaurant.buffet.manage`; phiên `planned`/`open` (mẻ đầu đổi `planned` → `open`); món phải thuộc thực đơn phiên |
+| `buffet_batch_void` | `p_property_id, p_batch_id, p_reason` | `{ ok, id }` — `restaurant.buffet.manage`; lý do bắt buộc; chỉ khi phiên chưa đóng |
+| `buffet_leftover_save` | `p_property_id, p_session_id, p_lines jsonb [{recipe_id, leftover_portions, note}]` | `{ ok, lines }` — `restaurant.buffet.manage`; upsert theo món; không vượt phần đã nấu; không khi phiên đã hủy |
+| `buffet_session_batches_get` | `p_property_id, p_session_id` | `restaurant.view`: từng món (đã nấu, mẻ, thừa, ăn hết, giá vốn), danh sách mẻ, tổng giá vốn/bỏ phí/mỗi khách |
+
+Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_BUFFET_DISH_NOT_IN_SESSION`, `ERR_BUFFET_LEFTOVER_OVER`.
+
 ## Kiểm kê cuối ngày Key Items (Q324)
 
 | RPC | Tham số | Trả về / quyền |

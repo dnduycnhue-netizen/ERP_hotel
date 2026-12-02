@@ -96,6 +96,8 @@ export const rpcErrorMessages: Record<string, string> = {
     "Kho này chưa có Key Items nào có tồn hoặc phát sinh gần đây để kiểm kê.",
   ERR_KEYCOUNT_INCOMPLETE: "Còn mặt hàng chưa nhập số đếm.",
   ERR_KEYCOUNT_REASON_REQUIRED: "Còn mặt hàng lệch chưa chọn lý do.",
+  ERR_BUFFET_DISH_NOT_IN_SESSION: "Món này không nằm trong thực đơn của phiên buffet.",
+  ERR_BUFFET_LEFTOVER_OVER: "Số phần còn thừa không được lớn hơn số phần đã nấu.",
   ERR_SPIRIT_NOT_FOUND: "Không tìm thấy phiên cân rượu.",
   ERR_SPIRIT_INCOMPLETE:
     "Còn mặt hàng rượu chưa được cân. Hãy lưu đủ mọi mặt hàng trước khi nộp.",
