@@ -44,6 +44,8 @@ export default async function HousekeepingLayout({
     perms.has("linen.receive") ||
     perms.has("linen.manage") ||
     perms.has("linen.view") ||
+    perms.has("linen.count") ||
+    perms.has("linen.par.manage") ||
     // Q328: phân phòng buồng phòng + đối soát.
     perms.has("hk.assign.manage") ||
     perms.has("hk.assign.view");
