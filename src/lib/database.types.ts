@@ -2494,6 +2494,65 @@ export type Database = {
           },
         ]
       }
+      hk_assignments: {
+        Row: {
+          assigned_by: string | null
+          attendant_id: string
+          business_date: string
+          created_at: string
+          id: string
+          org_id: string
+          property_id: string
+          room_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by?: string | null
+          attendant_id: string
+          business_date: string
+          created_at?: string
+          id?: string
+          org_id: string
+          property_id: string
+          room_id: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_by?: string | null
+          attendant_id?: string
+          business_date?: string
+          created_at?: string
+          id?: string
+          org_id?: string
+          property_id?: string
+          room_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hk_assignments_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hk_assignments_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hk_assignments_room_id_property_id_fkey"
+            columns: ["room_id", "property_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id", "property_id"]
+          },
+        ]
+      }
       import_batches: {
         Row: {
           committed_at: string | null
@@ -9594,6 +9653,14 @@ export type Database = {
       _get: { Args: { "": string }; Returns: number }
       _get_latest: { Args: { "": string }; Returns: number[] }
       _get_note: { Args: { "": string }; Returns: string }
+      _hk_assignable_users: {
+        Args: { p_property: string }
+        Returns: {
+          employee_code: string
+          full_name: string
+          user_id: string
+        }[]
+      }
       _hk_parse_counts: {
         Args: { p_counts: Json; p_org_id: string }
         Returns: {
@@ -10484,6 +10551,22 @@ export type Database = {
         Returns: boolean
       }
       has_unique: { Args: { "": string }; Returns: string }
+      hk_assign_board: {
+        Args: { p_date: string; p_property: string }
+        Returns: Json
+      }
+      hk_assign_reconcile: {
+        Args: { p_date: string; p_property: string }
+        Returns: Json
+      }
+      hk_assign_save: {
+        Args: { p_date: string; p_lines: Json; p_property: string }
+        Returns: Json
+      }
+      hk_my_rooms: {
+        Args: { p_date?: string; p_property: string }
+        Returns: Json
+      }
       import_add_uom_alias: {
         Args: { p_alias: string; p_property_id: string; p_uom_code: string }
         Returns: Json
