@@ -91,6 +91,11 @@ export const rpcErrorMessages: Record<string, string> = {
   ERR_COMP_NOT_FOUND: "Không tìm thấy món tặng.",
   ERR_SOD_COMP_APPROVE:
     "Bạn là người ghi món tặng này nên không được tự duyệt (tách biệt nhiệm vụ).",
+  ERR_KEYCOUNT_NOT_FOUND: "Không tìm thấy phiếu kiểm kê.",
+  ERR_KEYCOUNT_NO_ITEMS:
+    "Kho này chưa có Key Items nào có tồn hoặc phát sinh gần đây để kiểm kê.",
+  ERR_KEYCOUNT_INCOMPLETE: "Còn mặt hàng chưa nhập số đếm.",
+  ERR_KEYCOUNT_REASON_REQUIRED: "Còn mặt hàng lệch chưa chọn lý do.",
   ERR_SPIRIT_NOT_FOUND: "Không tìm thấy phiên cân rượu.",
   ERR_SPIRIT_INCOMPLETE:
     "Còn mặt hàng rượu chưa được cân. Hãy lưu đủ mọi mặt hàng trước khi nộp.",

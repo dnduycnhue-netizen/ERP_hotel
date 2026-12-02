@@ -322,3 +322,16 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_
 | `linen_summary` | `p_property, p_from, p_to` | hao hụt theo mặt hàng (phiếu đã nhận); `linen.send`/`manage`/`view` |
 
 Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_ITEM_NOT_FOUND`, `ERR_LINEN_NOT_FOUND`, `ERR_LINEN_OVER` (đạt + hỏng > đã gửi), `ERR_SOD_LINEN_RECEIVE`. Đặc tả: `docs/modules/M07c-linen-laundry.md`.
+
+## Kiểm kê cuối ngày Key Items (Q324)
+
+| RPC | Tham số | Trả về / quyền |
+|---|---|---|
+| `keyitem_count_open` | `p_property, p_warehouse` | `{ ok, id }` — `keycount.perform`; kho `outlet`; tạo hoặc trả phiếu hôm nay, chốt danh sách đếm (Key Items + ≤ 3 mã ngẫu nhiên); phiếu đã nộp → `ERR_INVALID_STATUS` |
+| `keyitem_count_today` | `p_property, p_warehouse` | cho người đếm: `{ session, items:[{id,code,name,uom,counted_qty,needs_recount,needs_reason,reason_code}] }` (không số sổ/lý thuyết/lệch) |
+| `keyitem_count_save_line` | `p_session, p_item, p_qty numeric` | `{ ok }`; khi `recount` chỉ dòng bị đánh dấu |
+| `keyitem_count_set_reason` | `p_session, p_item, p_reason, p_note` | `{ ok }`; chỉ khi `need_reason` và dòng đang lệch |
+| `keyitem_count_submit` | `p_session` | `{ ok, status: 'recount'\|'need_reason'\|'submitted', over_items }` |
+| `keyitem_count_review_list` / `_review_get` / `_void` | — | `keycount.review`: danh sách / dòng đầy đủ (đầu kỳ, nhập, thực dùng, lý thuyết, lệch, lý do) / hủy phiếu |
+
+Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_KEYCOUNT_NOT_FOUND`, `ERR_KEYCOUNT_NO_ITEMS`, `ERR_KEYCOUNT_INCOMPLETE`, `ERR_KEYCOUNT_REASON_REQUIRED`. Đặc tả: `docs/modules/M06d-keyitem-count.md`.
