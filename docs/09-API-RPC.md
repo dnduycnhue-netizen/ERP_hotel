@@ -323,6 +323,17 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_
 
 Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_ITEM_NOT_FOUND`, `ERR_LINEN_NOT_FOUND`, `ERR_LINEN_OVER` (đạt + hỏng > đã gửi), `ERR_SOD_LINEN_RECEIVE`. Đặc tả: `docs/modules/M07c-linen-laundry.md`.
 
+## Phân phòng buồng phòng (Q328)
+
+| RPC | Tham số | Trả về / quyền |
+|---|---|---|
+| `hk_assign_board` | `p_property, p_date` | `hk.assign.manage`: `{ ok, date, today, editable, attendants, rooms }` |
+| `hk_assign_save` | `p_property, p_date, p_lines [{room_id, attendant_id\|null}]` | `hk.assign.manage`: `{ ok, assigned, cleared }`; chỉ hôm nay/ngày mai |
+| `hk_my_rooms` | `p_property, p_date default hôm nay` | `room.status.update`: phòng được giao cho người gọi |
+| `hk_assign_reconcile` | `p_property, p_date` | `hk.assign.manage`/`hk.assign.view`: `{ ok, date, rows, unassigned_cleaned, cleaned_by_other }` |
+
+Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_ROOM_NOT_FOUND`, `ERR_HK_ATTENDANT_INVALID`.
+
 ## FEFO + hạn dùng (Q326)
 
 | RPC | Tham số | Trả về / quyền |

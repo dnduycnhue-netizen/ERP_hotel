@@ -43,7 +43,10 @@ export default async function HousekeepingLayout({
     perms.has("linen.send") ||
     perms.has("linen.receive") ||
     perms.has("linen.manage") ||
-    perms.has("linen.view");
+    perms.has("linen.view") ||
+    // Q328: phân phòng buồng phòng + đối soát.
+    perms.has("hk.assign.manage") ||
+    perms.has("hk.assign.view");
 
   if (!canAccess) {
     notFound();
