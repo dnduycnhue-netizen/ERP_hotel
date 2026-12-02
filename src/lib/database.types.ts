@@ -2837,6 +2837,198 @@ export type Database = {
           },
         ]
       }
+      keyitem_count_lines: {
+        Row: {
+          actual_qty: number | null
+          counted_qty: number | null
+          created_at: string
+          first_counted_qty: number | null
+          id: string
+          in_qty: number | null
+          is_extra: boolean
+          item_id: string
+          needs_recount: boolean
+          opening_qty: number | null
+          org_id: string
+          over_threshold: boolean
+          reason_code: string | null
+          reason_note: string | null
+          session_id: string
+          theoretical_qty: number | null
+          unconverted_lines: number
+          updated_at: string
+          variance_pct: number | null
+          variance_qty: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          actual_qty?: number | null
+          counted_qty?: number | null
+          created_at?: string
+          first_counted_qty?: number | null
+          id?: string
+          in_qty?: number | null
+          is_extra?: boolean
+          item_id: string
+          needs_recount?: boolean
+          opening_qty?: number | null
+          org_id: string
+          over_threshold?: boolean
+          reason_code?: string | null
+          reason_note?: string | null
+          session_id: string
+          theoretical_qty?: number | null
+          unconverted_lines?: number
+          updated_at?: string
+          variance_pct?: number | null
+          variance_qty?: number | null
+        }
+        Update: {
+          actual_qty?: number | null
+          counted_qty?: number | null
+          created_at?: string
+          first_counted_qty?: number | null
+          id?: string
+          in_qty?: number | null
+          is_extra?: boolean
+          item_id?: string
+          needs_recount?: boolean
+          opening_qty?: number | null
+          org_id?: string
+          over_threshold?: boolean
+          reason_code?: string | null
+          reason_note?: string | null
+          session_id?: string
+          theoretical_qty?: number | null
+          unconverted_lines?: number
+          updated_at?: string
+          variance_pct?: number | null
+          variance_qty?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "keyitem_count_lines_item_id_org_id_fkey"
+            columns: ["item_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "keyitem_count_lines_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keyitem_count_lines_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "keyitem_count_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      keyitem_count_sessions: {
+        Row: {
+          business_date: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_baseline: boolean
+          legal_entity_id: string
+          org_id: string
+          prev_session_id: string | null
+          property_id: string
+          recount_used: boolean
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_date: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_baseline?: boolean
+          legal_entity_id: string
+          org_id: string
+          prev_session_id?: string | null
+          property_id: string
+          recount_used?: boolean
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          warehouse_id: string
+        }
+        Update: {
+          business_date?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_baseline?: boolean
+          legal_entity_id?: string
+          org_id?: string
+          prev_session_id?: string | null
+          property_id?: string
+          recount_used?: boolean
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "keyitem_count_sessions_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keyitem_count_sessions_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keyitem_count_sessions_prev_session_id_fkey"
+            columns: ["prev_session_id"]
+            isOneToOne: false
+            referencedRelation: "keyitem_count_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keyitem_count_sessions_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "keyitem_count_sessions_warehouse_id_property_id_fkey"
+            columns: ["warehouse_id", "property_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id", "property_id"]
+          },
+        ]
+      }
       legal_entities: {
         Row: {
           accounting_regime: string
@@ -10178,6 +10370,37 @@ export type Database = {
       }
       item_merge: {
         Args: { p_from_id: string; p_into_id: string; p_property_id: string }
+        Returns: Json
+      }
+      keyitem_count_open: {
+        Args: { p_property: string; p_warehouse: string }
+        Returns: Json
+      }
+      keyitem_count_review_get: { Args: { p_session: string }; Returns: Json }
+      keyitem_count_review_list: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
+      keyitem_count_save_line: {
+        Args: { p_item: string; p_qty: number; p_session: string }
+        Returns: Json
+      }
+      keyitem_count_set_reason: {
+        Args: {
+          p_item: string
+          p_note?: string
+          p_reason: string
+          p_session: string
+        }
+        Returns: Json
+      }
+      keyitem_count_submit: { Args: { p_session: string }; Returns: Json }
+      keyitem_count_today: {
+        Args: { p_property: string; p_warehouse: string }
+        Returns: Json
+      }
+      keyitem_count_void: {
+        Args: { p_reason: string; p_session: string }
         Returns: Json
       }
       linen_cancel: {

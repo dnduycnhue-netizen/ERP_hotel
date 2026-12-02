@@ -25,6 +25,7 @@ export default async function MobileRestaurantHubPage({
     p_property: propertyId,
   });
   const canWeighSpirit = (myPerms ?? []).includes("spirit.weigh.perform");
+  const canKeyCount = (myPerms ?? []).includes("keycount.perform");
   const canComp =
     (myPerms ?? []).includes("restaurant.comp.request") ||
     (myPerms ?? []).includes("restaurant.comp.approve");
@@ -65,6 +66,12 @@ export default async function MobileRestaurantHubPage({
       title: vi.spiritWeigh.title,
       hint: vi.spiritWeigh.mobileHint,
       show: canWeighSpirit,
+    },
+    {
+      href: `/m/${propertyId}/restaurant/key-count`,
+      title: vi.keyCount.mobileTitle,
+      hint: vi.keyCount.mobileHint,
+      show: canKeyCount,
     },
   ].filter((l) => l.show);
 

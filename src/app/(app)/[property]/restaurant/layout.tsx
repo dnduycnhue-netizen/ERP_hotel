@@ -38,6 +38,8 @@ export default async function RestaurantLayout({
     perms.has("restaurant.banquet.manage") ||
     // Q310: người chỉ xem kết quả cân rượu vẫn vào được khu Nhà hàng.
     perms.has("spirit.weigh.review") ||
+    // Q324: người chỉ xem kết quả kiểm kê Key Items vẫn vào được khu Nhà hàng.
+    perms.has("keycount.review") ||
     // Q314: người chỉ ghi/duyệt món tặng vẫn vào được khu Nhà hàng.
     perms.has("restaurant.comp.request") ||
     perms.has("restaurant.comp.approve");

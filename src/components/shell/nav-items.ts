@@ -279,6 +279,7 @@ export const NAV_ITEMS: NavItem[] = [
       "restaurant.buffet.manage",
       "restaurant.banquet.manage",
       "spirit.weigh.review",
+      "keycount.review",
       "restaurant.comp.request",
       "restaurant.comp.approve",
     ),

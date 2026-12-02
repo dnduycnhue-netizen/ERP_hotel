@@ -18,6 +18,7 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
   const canManageBuffet = useCan("restaurant.buffet.manage");
   const canManageBanquet = useCan("restaurant.banquet.manage");
   const canReviewSpirit = useCan("spirit.weigh.review");
+  const canReviewKeyCount = useCan("keycount.review");
   const canRequestComp = useCan("restaurant.comp.request");
   const canApproveComp = useCan("restaurant.comp.approve");
 
@@ -75,6 +76,14 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
     links.push({
       href: `/${propertyId}/restaurant/spirit-weigh`,
       label: vi.spiritWeigh.navReview,
+    });
+  }
+
+  // Q324: tab "Kiểm kê Key Items" cho người xem kết quả.
+  if (canReviewKeyCount) {
+    links.push({
+      href: `/${propertyId}/restaurant/key-count`,
+      label: vi.keyCount.navReview,
     });
   }
 
