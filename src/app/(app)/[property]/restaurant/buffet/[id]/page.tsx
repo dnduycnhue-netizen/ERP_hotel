@@ -6,7 +6,9 @@ import {
   CancelBuffetButton,
   CloseBuffetForm,
 } from "@/components/restaurant/restaurant-actions";
+import { BuffetBatchesPanel } from "@/components/restaurant/buffet-batches-panel";
 import { BuffetForm } from "@/components/restaurant/buffet-form";
+import { getBuffetBatches } from "@/features/buffet-batches/queries";
 import {
   getBuffetSession,
   getRestaurantPerms,
@@ -35,10 +37,11 @@ export default async function BuffetDetailPage({
 }) {
   const { property: propertyId, id: sessionId } = await params;
 
-  const [res, recipesRes, perms] = await Promise.all([
+  const [res, recipesRes, perms, batchesRes] = await Promise.all([
     getBuffetSession(propertyId, sessionId),
     listRecipes(propertyId),
     getRestaurantPerms(propertyId),
+    getBuffetBatches(propertyId, sessionId),
   ]);
 
   if (!res.ok) {
@@ -103,6 +106,18 @@ export default async function BuffetDetailPage({
           {vi.restaurant.noDishes}
         </p>
       )}
+
+      {session.status !== "cancelled" && session.dishes.length > 0 ? (
+        batchesRes.ok ? (
+          <BuffetBatchesPanel
+            propertyId={propertyId}
+            summary={batchesRes.data}
+            canManage={perms.canManageBuffet}
+          />
+        ) : (
+          <ErrorState description={batchesRes.error} />
+        )
+      ) : null}
 
       {session.notes ? (
         <p className="text-sm text-muted-foreground">{session.notes}</p>
