@@ -323,6 +323,15 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_
 
 Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_ITEM_NOT_FOUND`, `ERR_LINEN_NOT_FOUND`, `ERR_LINEN_OVER` (đạt + hỏng > đã gửi), `ERR_SOD_LINEN_RECEIVE`. Đặc tả: `docs/modules/M07c-linen-laundry.md`.
 
+## FEFO + hạn dùng (Q326)
+
+| RPC | Tham số | Trả về / quyền |
+|---|---|---|
+| `stock_expiry_report` | `p_property_id, p_days default 30 (1–365), p_warehouse_id default null` | `stock.view_qty`: `{ ok, days, today, expired_count, near_count, rows }` — lô tồn > 0, có hạn, hạn ≤ hôm nay + N; `is_next` = lô FEFO tiếp theo của kho + mặt hàng |
+| `stock_fefo_suggest` | `p_property_id, p_warehouse_id, p_item_id, p_qty` | `stock.view_qty`: `{ ok, requested, suggested, shortage, expired_qty, unlotted_qty, lines }` — hạn sớm trước, lô chưa ghi hạn cuối, bỏ lô quá hạn |
+
+Mã lỗi: `ERR_FORBIDDEN:stock.view_qty` (42501), `ERR_INVALID_VALUE`.
+
 ## Buffet theo mẻ (Q325)
 
 | RPC | Tham số | Trả về / quyền |
