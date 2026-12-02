@@ -11251,6 +11251,23 @@ export type Database = {
         Args: { p_reason: string; p_session: string }
         Returns: Json
       }
+      stock_expiry_report: {
+        Args: {
+          p_days?: number
+          p_property_id: string
+          p_warehouse_id?: string
+        }
+        Returns: Json
+      }
+      stock_fefo_suggest: {
+        Args: {
+          p_item_id: string
+          p_property_id: string
+          p_qty: number
+          p_warehouse_id: string
+        }
+        Returns: Json
+      }
       supplier_approve: {
         Args: {
           p_approved: boolean
