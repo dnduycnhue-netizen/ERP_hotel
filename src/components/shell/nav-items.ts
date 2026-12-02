@@ -317,6 +317,15 @@ export const NAV_ITEMS: NavItem[] = [
     visible: hasAny("linen.send", "linen.receive", "linen.manage", "linen.view"),
   },
   {
+    key: "hkAssign",
+    group: "housekeeping",
+    label: vi.hkAssign.nav,
+    href: (propertyId) => `/${propertyId}/housekeeping/assignments`,
+    matchPrefix: (propertyId) => `/${propertyId}/housekeeping/assignments`,
+    icon: ClipboardList,
+    visible: hasAny("hk.assign.manage", "hk.assign.view"),
+  },
+  {
     key: "frontdesk",
     group: "housekeeping",
     label: vi.minibar.frontdeskTitle,

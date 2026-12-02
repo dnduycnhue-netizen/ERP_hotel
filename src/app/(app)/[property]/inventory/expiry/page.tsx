@@ -30,7 +30,11 @@ export default async function ExpiryPage({
   const sp = await searchParams;
   const requested = Number(sp.days);
   const days = (EXPIRY_DAY_OPTIONS as readonly number[]).includes(requested) ? requested : 30;
-  const warehouseId = sp.warehouse && sp.warehouse !== "" ? sp.warehouse : null;
+  // Mã kho gõ tay sai định dạng thì bỏ qua (xem tất cả kho) thay vì để RPC báo lỗi kiểu dữ liệu.
+  const warehouseId =
+    sp.warehouse && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sp.warehouse)
+      ? sp.warehouse
+      : null;
 
   const [res, warehousesRes] = await Promise.all([
     getExpiryReport(propertyId, days, warehouseId),
