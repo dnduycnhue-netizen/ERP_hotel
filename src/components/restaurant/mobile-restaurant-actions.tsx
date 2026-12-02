@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ReasonActionButton } from "@/components/common/reason-action-button";
 import { Button } from "@/components/ui/button";
 import {
   cancelBanquetAction,
@@ -118,43 +119,21 @@ export function MobileBuffetCancelButton({
   propertyId: string;
   sessionId: string;
 }) {
-  const router = useRouter();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleClick() {
-    const reason = window.prompt(vi.restaurant.cancelReason);
-    if (!reason || reason.trim() === "") return;
-    setPending(true);
-    setError(null);
-    const res = await cancelBuffetSessionAction({
-      propertyId,
-      sessionId,
-      reason: reason.trim(),
-    });
-    setPending(false);
-    if (!res.ok) {
-      setError(res.error);
-      return;
-    }
-    router.refresh();
-  }
-
   return (
-    <span className="inline-flex flex-col items-start gap-1">
-      <Button
-        type="button"
-        variant="outline"
-        className="min-h-11 text-base"
-        disabled={pending}
-        onClick={handleClick}
-      >
-        {vi.restaurant.cancelSession}
-      </Button>
-      {error ? (
-        <span className="text-base text-destructive">{error}</span>
-      ) : null}
-    </span>
+    <ReasonActionButton
+      className="min-h-11 text-base"
+      inputClassName="min-h-11 w-full min-w-56 rounded-lg border border-border bg-background px-2.5 text-base"
+      label={vi.restaurant.cancelSession}
+      reasonLabel={vi.restaurant.cancelReason}
+      onSubmit={async (reason) => {
+        const res = await cancelBuffetSessionAction({
+          propertyId,
+          sessionId,
+          reason,
+        });
+        return res.ok ? { ok: true } : { ok: false, error: res.error };
+      }}
+    />
   );
 }
 
@@ -189,43 +168,24 @@ export function MobileBanquetStatusButtons({
     router.refresh();
   }
 
-  async function handleCancel() {
-    const reason = window.prompt(vi.restaurant.cancelReason);
-    if (!reason || reason.trim() === "") return;
-    setPending(true);
-    setError(null);
-    const res = await cancelBanquetAction({
-      propertyId,
-      banquetId,
-      reason: reason.trim(),
-    });
-    setPending(false);
-    if (!res.ok) {
-      setError(res.error);
-      return;
-    }
-    router.refresh();
-  }
-
   const buttons: Array<{ label: string; action: () => void }> = [];
   if (status === "new") {
     buttons.push({
       label: vi.restaurant.confirmBanquet,
       action: () => void run(confirmBanquetAction),
     });
-    buttons.push({ label: vi.restaurant.cancelBanquet, action: handleCancel });
   } else if (status === "confirmed") {
     buttons.push({
       label: vi.restaurant.startBanquet,
       action: () => void run(startBanquetAction),
     });
-    buttons.push({ label: vi.restaurant.cancelBanquet, action: handleCancel });
   } else if (status === "in_progress") {
     buttons.push({
       label: vi.restaurant.completeBanquet,
       action: () => void run(completeBanquetAction),
     });
   }
+  const canCancel = status === "new" || status === "confirmed";
   if (buttons.length === 0) return null;
 
   return (
@@ -243,6 +203,22 @@ export function MobileBanquetStatusButtons({
             {b.label}
           </Button>
         ))}
+        {canCancel ? (
+          <ReasonActionButton
+            className="min-h-11 text-base"
+            inputClassName="min-h-11 w-full min-w-56 rounded-lg border border-border bg-background px-2.5 text-base"
+            label={vi.restaurant.cancelBanquet}
+            reasonLabel={vi.restaurant.cancelReason}
+            onSubmit={async (reason) => {
+              const res = await cancelBanquetAction({
+                propertyId,
+                banquetId,
+                reason,
+              });
+              return res.ok ? { ok: true } : { ok: false, error: res.error };
+            }}
+          />
+        ) : null}
       </div>
       {error ? <p className="text-base text-destructive">{error}</p> : null}
     </div>

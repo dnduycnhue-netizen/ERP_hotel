@@ -33,8 +33,8 @@ export type BuffetBatchesSummary = {
   batches: BuffetBatchEntry[];
   total_cooked_portions: number;
   total_leftover_portions: number;
-  cost_cooked: number;
-  cost_waste: number;
+  cost_cooked: number | null;
+  cost_waste: number | null;
   has_unknown_cost: boolean;
   leftover_complete: boolean;
   waste_pct: number | null;

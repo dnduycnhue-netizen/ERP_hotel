@@ -44,6 +44,7 @@ export function DishForm({
   recipes: Array<{ id: string; code: string; name: string }>;
 }) {
   const router = useRouter();
+  const [itemFilter, setItemFilter] = useState("");
   const [code, setCode] = useState(recipe?.code ?? "");
   const [name, setName] = useState(recipe?.name ?? "");
   const [kind, setKind] = useState<RecipeKind>(recipe?.kind ?? "dish");
@@ -274,6 +275,18 @@ export function DishForm({
         <p className="text-sm text-muted-foreground">
           {vi.restaurant.recipeLinesHint}
         </p>
+        <label className="block space-y-1 text-sm">
+          <span className="block font-medium">
+            {vi.restaurant.itemFilterLabel}
+          </span>
+          <input
+            type="text"
+            value={itemFilter}
+            onChange={(e) => setItemFilter(e.target.value)}
+            placeholder={vi.restaurant.itemFilterPlaceholder}
+            className="h-9 w-full max-w-md rounded-lg border border-border bg-background px-2.5"
+          />
+        </label>
         {lines.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {vi.restaurant.noLines}
@@ -315,11 +328,20 @@ export function DishForm({
                       className="h-9 w-full rounded-lg border border-border bg-background px-2"
                     >
                       <option value="">{vi.restaurant.selectItem}</option>
-                      {items.map((it) => (
-                        <option key={it.id} value={it.id}>
-                          {it.code} — {it.name} ({it.stock_uom})
-                        </option>
-                      ))}
+                      {items
+                        .filter(
+                          (it) =>
+                            it.id === l.itemId ||
+                            itemFilter.trim() === "" ||
+                            `${it.code} ${it.name}`
+                              .toLowerCase()
+                              .includes(itemFilter.trim().toLowerCase()),
+                        )
+                        .map((it) => (
+                          <option key={it.id} value={it.id}>
+                            {it.code} — {it.name} ({it.stock_uom})
+                          </option>
+                        ))}
                     </select>
                   </label>
                 ) : (
