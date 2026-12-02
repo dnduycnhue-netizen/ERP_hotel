@@ -1104,6 +1104,176 @@ export type Database = {
           },
         ]
       }
+      buffet_batches: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          legal_entity_id: string
+          note: string | null
+          org_id: string
+          portions: number
+          property_id: string
+          recipe_id: string
+          session_id: string
+          status: string
+          updated_at: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          legal_entity_id: string
+          note?: string | null
+          org_id: string
+          portions: number
+          property_id: string
+          recipe_id: string
+          session_id: string
+          status?: string
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          legal_entity_id?: string
+          note?: string | null
+          org_id?: string
+          portions?: number
+          property_id?: string
+          recipe_id?: string
+          session_id?: string
+          status?: string
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "buffet_batches_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buffet_batches_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buffet_batches_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buffet_batches_recipe_id_org_id_fkey"
+            columns: ["recipe_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "buffet_batches_session_id_org_id_fkey"
+            columns: ["session_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "buffet_sessions"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
+      buffet_leftovers: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          leftover_portions: number
+          legal_entity_id: string
+          note: string | null
+          org_id: string
+          property_id: string
+          recipe_id: string
+          session_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          leftover_portions: number
+          legal_entity_id: string
+          note?: string | null
+          org_id: string
+          property_id: string
+          recipe_id: string
+          session_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          leftover_portions?: number
+          legal_entity_id?: string
+          note?: string | null
+          org_id?: string
+          property_id?: string
+          recipe_id?: string
+          session_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "buffet_leftovers_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buffet_leftovers_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buffet_leftovers_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buffet_leftovers_recipe_id_org_id_fkey"
+            columns: ["recipe_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "buffet_leftovers_session_id_org_id_fkey"
+            columns: ["session_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "buffet_sessions"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
       buffet_session_dishes: {
         Row: {
           created_at: string
@@ -10059,6 +10229,28 @@ export type Database = {
           p_property_name: string
           p_test_user: string
         }
+        Returns: Json
+      }
+      buffet_batch_record: {
+        Args: {
+          p_note: string
+          p_portions: number
+          p_property_id: string
+          p_recipe_id: string
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      buffet_batch_void: {
+        Args: { p_batch_id: string; p_property_id: string; p_reason: string }
+        Returns: Json
+      }
+      buffet_leftover_save: {
+        Args: { p_lines: Json; p_property_id: string; p_session_id: string }
+        Returns: Json
+      }
+      buffet_session_batches_get: {
+        Args: { p_property_id: string; p_session_id: string }
         Returns: Json
       }
       buffet_session_cancel: {
