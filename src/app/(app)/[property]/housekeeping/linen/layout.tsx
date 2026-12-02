@@ -14,7 +14,7 @@ export default async function LinenLayout({
   const supabase = await createClient();
   const { data: myPerms } = await supabase.rpc("my_permissions", { p_property: propertyId });
   const perms = new Set(myPerms ?? []);
-  if (!(perms.has("linen.send") || perms.has("linen.receive") || perms.has("linen.manage") || perms.has("linen.view"))) {
+  if (!(perms.has("linen.send") || perms.has("linen.receive") || perms.has("linen.manage") || perms.has("linen.view") || perms.has("linen.count") || perms.has("linen.par.manage"))) {
     notFound();
   }
   return <>{children}</>;

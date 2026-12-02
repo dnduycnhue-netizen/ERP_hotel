@@ -3451,6 +3451,170 @@ export type Database = {
           },
         ]
       }
+      linen_count_lines: {
+        Row: {
+          count_id: string
+          id: string
+          item_id: string
+          property_id: string
+          qty: number
+        }
+        ComputedFields: never
+        Insert: {
+          count_id: string
+          id?: string
+          item_id: string
+          property_id: string
+          qty: number
+        }
+        Update: {
+          count_id?: string
+          id?: string
+          item_id?: string
+          property_id?: string
+          qty?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linen_count_lines_count_id_fkey"
+            columns: ["count_id"]
+            isOneToOne: false
+            referencedRelation: "linen_counts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linen_count_lines_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linen_count_lines_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      linen_counts: {
+        Row: {
+          business_date: string
+          counted_at: string
+          counted_by: string | null
+          id: string
+          note: string | null
+          org_id: string
+          property_id: string
+          status: string
+          updated_at: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          business_date?: string
+          counted_at?: string
+          counted_by?: string | null
+          id?: string
+          note?: string | null
+          org_id: string
+          property_id: string
+          status?: string
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          business_date?: string
+          counted_at?: string
+          counted_by?: string | null
+          id?: string
+          note?: string | null
+          org_id?: string
+          property_id?: string
+          status?: string
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linen_counts_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linen_counts_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      linen_par_levels: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          org_id: string
+          par_qty: number
+          property_id: string
+          set_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          org_id: string
+          par_qty: number
+          property_id: string
+          set_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          org_id?: string
+          par_qty?: number
+          property_id?: string
+          set_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "linen_par_levels_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linen_par_levels_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "linen_par_levels_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lots: {
         Row: {
           created_at: string
@@ -9739,6 +9903,16 @@ export type Database = {
       _is_verbose: { Args: Record<PropertyKey, never>; Returns: boolean }
       _linen_can_see: { Args: { p_property: string }; Returns: boolean }
       _linen_can_see_qty: { Args: { p_property: string }; Returns: boolean }
+      _linen_can_see_stock: { Args: { p_property: string }; Returns: boolean }
+      _linen_items: {
+        Args: { p_property: string }
+        Returns: {
+          code: string
+          id: string
+          name: string
+          uom: string
+        }[]
+      }
       _maint_assignees: {
         Args: { p_property: string }
         Returns: {
@@ -10754,10 +10928,24 @@ export type Database = {
         Args: { p_batch: string; p_reason: string }
         Returns: Json
       }
+      linen_count_form: { Args: { p_property: string }; Returns: Json }
+      linen_count_submit: {
+        Args: { p_lines: Json; p_note?: string; p_property: string }
+        Returns: Json
+      }
+      linen_count_void: {
+        Args: { p_count: string; p_reason: string }
+        Returns: Json
+      }
       linen_form_options: { Args: { p_property: string }; Returns: Json }
       linen_get: { Args: { p_batch: string }; Returns: Json }
       linen_list: {
         Args: { p_limit?: number; p_property: string; p_status?: string }
+        Returns: Json
+      }
+      linen_par_list: { Args: { p_property: string }; Returns: Json }
+      linen_par_save: {
+        Args: { p_lines: Json; p_property: string }
         Returns: Json
       }
       linen_receive: { Args: { p_batch: string; p_lines: Json }; Returns: Json }
@@ -10770,6 +10958,7 @@ export type Database = {
         }
         Returns: Json
       }
+      linen_stock_report: { Args: { p_property: string }; Returns: Json }
       linen_summary: {
         Args: { p_from?: string; p_property: string; p_to?: string }
         Returns: Json

@@ -317,7 +317,14 @@ export const NAV_ITEMS: NavItem[] = [
     href: (propertyId) => `/${propertyId}/housekeeping/linen`,
     matchPrefix: (propertyId) => `/${propertyId}/housekeeping/linen`,
     icon: Shirt,
-    visible: hasAny("linen.send", "linen.receive", "linen.manage", "linen.view"),
+    visible: hasAny(
+      "linen.send",
+      "linen.receive",
+      "linen.manage",
+      "linen.view",
+      "linen.count",
+      "linen.par.manage",
+    ),
   },
   {
     key: "hkAssign",

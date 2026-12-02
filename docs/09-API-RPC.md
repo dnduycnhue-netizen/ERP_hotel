@@ -323,6 +323,19 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_
 
 Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_ITEM_NOT_FOUND`, `ERR_LINEN_NOT_FOUND`, `ERR_LINEN_OVER` (đạt + hỏng > đã gửi), `ERR_SOD_LINEN_RECEIVE`. Đặc tả: `docs/modules/M07c-linen-laundry.md`.
 
+## Đồ vải: par + đếm tồn (Q331)
+
+| RPC | Tham số | Trả về / quyền |
+|---|---|---|
+| `linen_par_list` | `p_property` | xem báo cáo (`linen.manage/view/send`, `linen.par.manage`): `{ ok, editable, items }` |
+| `linen_par_save` | `p_property, p_lines [{item_id, par_qty\|null}]` | `linen.par.manage`: `{ ok, saved, deleted }` |
+| `linen_count_form` | `p_property` | `linen.count`: `{ ok, done_today, items }` — mù, không par/số cũ |
+| `linen_count_submit` | `p_property, p_lines [{item_id, qty}], p_note` | `linen.count`: `{ ok, id, lines }`; 1 lần/ngày |
+| `linen_count_void` | `p_count, p_reason` | `linen.manage`: `{ ok, id }`; lý do ≥ 5 ký tự |
+| `linen_stock_report` | `p_property` | xem báo cáo: `{ ok, last_count_date, last_count_id, can_void, items }` |
+
+Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_ITEM_NOT_FOUND`, `ERR_LINEN_COUNT_EXISTS`.
+
 ## Ngân sách chi phí (Q330)
 
 | RPC | Tham số | Trả về / quyền |
