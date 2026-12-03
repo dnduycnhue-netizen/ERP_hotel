@@ -18,6 +18,7 @@ import {
 } from "@/features/keyitem-count/types";
 import { interpolate } from "@/components/count/count-utils";
 import { vi } from "@/i18n/vi";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 const QTY_RE = /^\d{1,8}([.,]\d{1,4})?$/;
 const normQty = (s: string): string => s.trim().replace(",", ".");
@@ -29,12 +30,15 @@ export function MobileKeyItemCount({
   warehouses,
   warehouseId,
   today,
+  uomNames,
   onNotice,
 }: {
   propertyId: string;
   warehouses: KeyCountWarehouse[];
   warehouseId: string;
   today: KeyCountToday;
+  /** Bản đồ mã đơn vị → tên tiếng Việt (server đọc một lần, truyền xuống). */
+  uomNames: UomNames;
   /** Nếu có, thông báo thành công đưa ra ngoài để còn lại sau khi màn đếm được dựng lại theo trạng thái phiếu. */
   onNotice?: (message: string | null) => void;
 }) {
@@ -178,7 +182,7 @@ export function MobileKeyItemCount({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-base font-semibold">{item.name}</p>
-                      <p className="text-sm text-muted-foreground">{item.uom}</p>
+                      <p className="text-sm text-muted-foreground">{resolveUomName(uomNames, item.uom)}</p>
                     </div>
                     {item.needsRecount ? (
                       <span className="rounded-full border border-amber-500 px-2 py-0.5 text-sm font-semibold text-amber-800">{T.needsRecount}</span>
@@ -188,7 +192,7 @@ export function MobileKeyItemCount({
                     ) : null}
                   </div>
                   <label className="block text-base">
-                    <span className="text-muted-foreground">{T.counted} ({item.uom})</span>
+                    <span className="text-muted-foreground">{T.counted} ({resolveUomName(uomNames, item.uom)})</span>
                     <input
                       type="text"
                       inputMode="decimal"
