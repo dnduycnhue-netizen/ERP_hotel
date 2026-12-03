@@ -323,6 +323,15 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_
 
 Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_STATUS`, `ERR_ITEM_NOT_FOUND`, `ERR_LINEN_NOT_FOUND`, `ERR_LINEN_OVER` (đạt + hỏng > đã gửi), `ERR_SOD_LINEN_RECEIVE`. Đặc tả: `docs/modules/M07c-linen-laundry.md`.
 
+## AvT hằng ngày (Q334)
+
+| RPC | Tham số | Trả về / quyền |
+|---|---|---|
+| `avt_daily` | `p_property, p_date` (mặc định hôm qua) | `avt.view`: `{ ok, date, rows, totals{loss_value, gain_value, net_value, over_count, unknown_cost_count, lines} }` |
+| `avt_trend` | `p_property, p_days` (1–60) | `avt.view`: `{ ok, days[{date, loss_value, gain_value, net_value, over_count, lines}] }` |
+
+Mã lỗi: `ERR_FORBIDDEN:avt.view` (42501), `ERR_INVALID_VALUE`.
+
 ## Đồ vải: par + đếm tồn (Q331)
 
 | RPC | Tham số | Trả về / quyền |

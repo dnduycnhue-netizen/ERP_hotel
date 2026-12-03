@@ -35,7 +35,7 @@ Tạo bởi `report_build_daily(p_date)` lúc 07:30, lưu `report_snapshots`, g�
 | `UNLOCK` | Mở khóa ngày/kỳ | red | Zalo/email | Có |
 | `WATER_NIGHT_SPIKE` (P2) | Nước ban đêm > 150% TB 7 ngày | red | Zalo + kỹ thuật | Có |
 | `COUNT_VARIANCE` (P2) | Lệch Key Item > 5% hoặc > 500.000đ | red | Zalo + app | Không |
-| `AVT_DAILY` (P2) | Tổng lệch AvT ngày > 2.000.000đ/KS | red | Zalo | Không |
+| `AVT_DAILY` (P2, Q334) | Tổng hao hụt AvT của ngày hôm qua ≥ 2.000.000đ/KS (Key Items + cân rượu, quy ra tiền theo giá vốn bình quân); quét 07:45, chỉ khi luật bật (Q100); 1 cảnh báo/ngày | red | Zalo | Không |
 | `OVER_CEILING_APPROVED` | PO duyệt vượt giá trần | warn | App, gộp bản tin | Không |
 | `PRICE_SPIKE` | Giá nhập > TB 7 ngày + 10% | warn | App | Không |
 | `STOCK_EXPIRY` (Q332) | Có lô còn tồn đã hết hạn (đỏ) hoặc còn ≤ 7 ngày (vàng); quét 07:45 mỗi ngày, tối đa 1 cảnh báo/ngày/KS | red/warn | App | Không |

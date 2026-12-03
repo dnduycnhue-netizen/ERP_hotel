@@ -19,6 +19,7 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
   const canManageBanquet = useCan("restaurant.banquet.manage");
   const canReviewSpirit = useCan("spirit.weigh.review");
   const canReviewKeyCount = useCan("keycount.review");
+  const canViewAvt = useCan("avt.view");
   const canRequestComp = useCan("restaurant.comp.request");
   const canApproveComp = useCan("restaurant.comp.approve");
 
@@ -84,6 +85,14 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
     links.push({
       href: `/${propertyId}/restaurant/key-count`,
       label: vi.keyCount.navReview,
+    });
+  }
+
+  // Q334: tab "AvT hằng ngày" cho người xem chênh lệch bằng tiền.
+  if (canViewAvt) {
+    links.push({
+      href: `/${propertyId}/restaurant/avt`,
+      label: vi.avt.nav,
     });
   }
 
