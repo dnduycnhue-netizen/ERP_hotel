@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { formatMoney, formatNumber } from "@/components/common/money-text";
+import { formatMoney, formatMoneySigned, formatNumber } from "@/components/common/money-text";
 import { Button } from "@/components/ui/button";
 import { copyBudgetAction, saveBudgetAction } from "@/features/budget/actions";
 import type { BudgetReport, BudgetStatus } from "@/features/budget/types";
@@ -31,13 +31,17 @@ const STATUS_CLASS: Record<BudgetStatus, string> = {
  */
 export function BudgetBoard({
   propertyId,
-  report,
+  report: reportIn,
   prevMonth,
+  tooFar = false,
 }: {
   propertyId: string;
   report: BudgetReport;
   prevMonth: string;
+  /** Tháng xa quá 12 tháng tới: chỉ xem (RPC chặn lưu; báo trước thay vì lỗi chung). */
+  tooFar?: boolean;
 }) {
+  const report = tooFar ? { ...reportIn, editable: false } : reportIn;
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +110,7 @@ export function BudgetBoard({
         </div>
         <div className="rounded-lg border p-3">
           <dt className="text-muted-foreground">{vi.budget.totalVariance}</dt>
-          <dd className="text-lg font-semibold tabular-nums">{formatMoney(report.totals.variance)}</dd>
+          <dd className="text-lg font-semibold tabular-nums">{formatMoneySigned(report.totals.variance)}</dd>
         </div>
         <div className="rounded-lg border p-3">
           <dt className="text-muted-foreground">{vi.budget.totalUsed}</dt>
@@ -142,7 +146,7 @@ export function BudgetBoard({
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatMoney(r.budget)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatMoney(r.actual)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{formatMoney(r.variance)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{formatMoneySigned(r.variance)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">
                     {r.used_pct === null ? vi.common.noData : `${formatNumber(r.used_pct)}%`}
                   </td>
@@ -179,7 +183,7 @@ export function BudgetBoard({
               {vi.budget.editorTitle} — {report.month}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {report.editable ? vi.budget.editorHint : vi.budget.readOnlyNote}
+              {report.editable ? vi.budget.editorHint : tooFar ? vi.budget.tooFarNote : vi.budget.readOnlyNote}
             </p>
           </div>
           <div className="grid gap-3 md:grid-cols-2">

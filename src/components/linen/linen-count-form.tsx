@@ -20,7 +20,12 @@ export function LinenCountFormView({ propertyId, form }: { propertyId: string; f
   const [info, setInfo] = useState<string | null>(null);
 
   if (form.done_today) {
-    return <p className="rounded-lg border bg-card p-4 text-base">{vi.linenStock.doneToday}</p>;
+    return (
+      <div className="space-y-2">
+        {info ? <p role="status" className="rounded-lg border bg-card p-3 text-base">{info}</p> : null}
+        <p className="rounded-lg border bg-card p-4 text-base">{vi.linenStock.doneToday}</p>
+      </div>
+    );
   }
 
   function submit() {

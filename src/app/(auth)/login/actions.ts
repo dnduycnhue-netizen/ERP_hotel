@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { listAccessibleProperties, selectedPropertyCookie } from "@/lib/supabase/access";
 import { createClient } from "@/lib/supabase/server";
 
 async function signOutAndRedirect(errorCode: string): Promise<never> {
@@ -66,6 +68,15 @@ export async function signIn(formData: FormData) {
 
   // Xóa cache layout để menu/quyền của tài khoản trước không còn (B-22).
   revalidatePath("/", "layout");
+  // Đi thẳng tới khách sạn thay vì qua "/" (trang "/" chỉ để chọn khách sạn rồi chuyển tiếp; bước chuyển
+  // nằm sau màn "Đang tải" nên có trình duyệt treo ở đó tới khi tải lại — Muse O-1).
+  const properties = await listAccessibleProperties(supabase);
+  if (properties.length > 0) {
+    const cookieStore = await cookies();
+    const preferred = cookieStore.get(selectedPropertyCookie)?.value;
+    const property = properties.find(({ id }) => id === preferred) ?? properties[0];
+    redirect(`/${property.id}`);
+  }
   redirect("/");
 }
 

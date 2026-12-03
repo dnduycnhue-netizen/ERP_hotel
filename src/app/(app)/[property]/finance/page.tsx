@@ -39,8 +39,24 @@ export default async function FinanceOverviewPage({
     "export.accounting",
     "po.view",
   ].some((p) => have.has(p));
-  if (!hasApSide && (have.has("budget.manage") || have.has("budget.view"))) {
+  // Người chỉ có quyền xem/xuất đơn mua (vd thu mua) không có quyền công nợ/hóa đơn: vào thẳng trang Xuất file
+  // thay vì thấy tổng quan báo lỗi quyền (Muse A-01).
+  const hasCoreAp = [
+    "invoice.manage",
+    "invoice.approve",
+    "ap.view",
+    "payment.request",
+    "payment.approve",
+    "payment.mark_paid",
+    "advance.settle",
+    "advance.approve",
+    "advance.disburse",
+  ].some((p) => have.has(p));
+  if (!hasCoreAp && (have.has("budget.manage") || have.has("budget.view"))) {
     redirect(`/${propertyId}/finance/budget`);
+  }
+  if (!hasCoreAp && hasApSide) {
+    redirect(`/${propertyId}/finance/export`);
   }
 
   const [agingRes, invoicesRes, requestsRes, advancesRes, perms] =

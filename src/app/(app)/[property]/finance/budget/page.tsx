@@ -56,10 +56,11 @@ export default async function BudgetPage({
         </form>
       </div>
       <BudgetBoard
-        key={`${month}:${res.data.rows.map((r) => `${r.expense_category_id}=${r.budget}`).join(",")}`}
+        key={month}
         propertyId={propertyId}
         report={res.data}
         prevMonth={shiftMonth(month, -1)}
+        tooFar={month > shiftMonth(vnMonth(), 12)}
       />
     </div>
   );

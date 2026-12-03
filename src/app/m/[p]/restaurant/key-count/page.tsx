@@ -1,4 +1,5 @@
 import { ErrorState } from "@/components/common/error-state";
+import { KeyCountShell } from "@/components/restaurant/key-count-shell";
 import { MobileKeyItemCount } from "@/components/restaurant/mobile-keyitem-count";
 import { getKeyCountToday, listOutletWarehouses } from "@/features/keyitem-count/queries";
 import { vi } from "@/i18n/vi";
@@ -25,12 +26,17 @@ export default async function MobileKeyCountPage({
   if (!todayRes.ok) return <ErrorState description={todayRes.error} />;
 
   return (
-    <MobileKeyItemCount
-      key={`${warehouseId}-${todayRes.data.session?.status ?? "none"}`}
-      propertyId={propertyId}
-      warehouses={whRes.data}
-      warehouseId={warehouseId}
-      today={todayRes.data}
-    />
+    <KeyCountShell>
+      {(onNotice) => (
+        <MobileKeyItemCount
+          key={`${warehouseId}-${todayRes.data.session?.status ?? "none"}`}
+          propertyId={propertyId}
+          warehouses={whRes.data}
+          warehouseId={warehouseId}
+          today={todayRes.data}
+          onNotice={onNotice}
+        />
+      )}
+    </KeyCountShell>
   );
 }

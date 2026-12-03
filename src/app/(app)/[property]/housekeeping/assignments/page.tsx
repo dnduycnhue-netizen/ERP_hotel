@@ -80,7 +80,7 @@ export default async function HkAssignPage({
 
       {boardRes && boardRes.ok ? (
         <HkAssignEditor
-          key={`${boardRes.data.date}:${boardRes.data.rooms.map((r) => r.attendant_id ?? "-").join(",")}`}
+          key={boardRes.data.date}
           propertyId={propertyId}
           board={boardRes.data}
         />
