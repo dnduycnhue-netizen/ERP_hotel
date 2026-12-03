@@ -25,14 +25,7 @@ const normQty = (s: string): string => s.trim().replace(",", ".");
 
 type ReasonDraft = { code: KeyCountReason | ""; note: string };
 
-export function MobileKeyItemCount({
-  propertyId,
-  warehouses,
-  warehouseId,
-  today,
-  uomNames,
-  onNotice,
-}: {
+export type MobileKeyItemCountProps = {
   propertyId: string;
   warehouses: KeyCountWarehouse[];
   warehouseId: string;
@@ -41,7 +34,16 @@ export function MobileKeyItemCount({
   uomNames: UomNames;
   /** Nếu có, thông báo thành công đưa ra ngoài để còn lại sau khi màn đếm được dựng lại theo trạng thái phiếu. */
   onNotice?: (message: string | null) => void;
-}) {
+};
+
+export function MobileKeyItemCount({
+  propertyId,
+  warehouses,
+  warehouseId,
+  today,
+  uomNames,
+  onNotice,
+}: MobileKeyItemCountProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
