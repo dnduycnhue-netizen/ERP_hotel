@@ -42,15 +42,17 @@ export default async function ProductionPage({
   const sp = await searchParams;
   const from = validDate(sp.from) ? sp.from : vnDate(-30);
   const to = validDate(sp.to) ? sp.to : vnDate(0);
+  // Từ ngày sau Đến ngày: báo lỗi thay vì trả danh sách + báo cáo trống im lặng (PRD-08).
+  const rangeInvalid = from > to;
 
-  const listRes = await getProductionList(propertyId, from, to);
-  if (!listRes.ok) return <ErrorState description={listRes.error} />;
-  const list = listRes.data;
+  const listRes = rangeInvalid ? null : await getProductionList(propertyId, from, to);
+  if (listRes && !listRes.ok) return <ErrorState description={listRes.error} />;
+  const list = listRes?.data ?? null;
   const uomNames = await getUomNames();
   const [itemsRes, whRes, reportRes] = await Promise.all([
-    list.can_record ? getProductionItems(propertyId) : Promise.resolve(null),
-    list.can_record ? listProductionWarehouses(propertyId) : Promise.resolve(null),
-    list.can_see_all ? getProductionReport(propertyId, from, to) : Promise.resolve(null),
+    list?.can_record ? getProductionItems(propertyId) : Promise.resolve(null),
+    list?.can_record ? listProductionWarehouses(propertyId) : Promise.resolve(null),
+    list?.can_see_all ? getProductionReport(propertyId, from, to) : Promise.resolve(null),
   ]);
   if (itemsRes && !itemsRes.ok) return <ErrorState description={itemsRes.error} />;
   if (whRes && !whRes.ok) return <ErrorState description={whRes.error} />;
@@ -62,7 +64,7 @@ export default async function ProductionPage({
     <div className="space-y-6">
       <PageHeader title={vi.production.title} description={vi.production.description} />
 
-      {list.can_record && itemsRes?.ok && whRes?.ok ? (
+      {list?.can_record && itemsRes?.ok && whRes?.ok ? (
         <ProductionForm propertyId={propertyId} warehouses={whRes.data} items={itemsRes.data} uomNames={uomNames} />
       ) : null}
 
@@ -80,7 +82,9 @@ export default async function ProductionPage({
         </button>
       </form>
 
-      {list.docs.length === 0 ? (
+      {rangeInvalid ? (
+        <p className="text-sm text-destructive">{vi.production.dateRangeInvalid}</p>
+      ) : list === null ? null : list.docs.length === 0 ? (
         <EmptyState description={vi.production.empty} />
       ) : (
         <div className="overflow-x-auto rounded-lg border">

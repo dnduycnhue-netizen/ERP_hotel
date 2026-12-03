@@ -24,7 +24,7 @@ export default async function BreakdownStandardsPage({ params }: { params: Promi
       {raws.length === 0 ? <EmptyState description={vi.breakdown.standardsEmpty} /> : null}
       {raws.map((r) => (
         <BreakdownStandardEditor
-          key={`${r.raw_item_id}-${r.total_yield_pct}-${r.tolerance_pct}`}
+          key={r.raw_item_id}
           propertyId={propertyId}
           raw={r}
           items={itemsRes.data}

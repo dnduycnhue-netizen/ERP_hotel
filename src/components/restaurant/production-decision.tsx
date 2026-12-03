@@ -27,6 +27,10 @@ export function ProductionDecision({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  // Trạng thái sau thao tác thành công (BKD-02): đổi giao diện ngay, không chờ
+  // router.refresh() tải lại dữ liệu server (nút duyệt mất ngay sau khi duyệt...).
+  const [doneStatus, setDoneStatus] = useState<ProductionStatus | null>(null);
+  const current = doneStatus ?? status;
 
   async function approve() {
     setPending(true);
@@ -38,10 +42,11 @@ export function ProductionDecision({
       return;
     }
     setDone(res.data.alert ? vi.production.approvedAlert : vi.production.approved);
+    setDoneStatus("posted");
     router.refresh();
   }
 
-  if (status === "submitted") {
+  if (current === "submitted") {
     return (
       <div className="space-y-3 rounded-xl border bg-card p-4">
         <label className="block space-y-1 text-sm">
@@ -60,6 +65,7 @@ export function ProductionDecision({
             reasonLabel={vi.production.reasonLabel}
             onSubmit={async (reason) => {
               const res = await rejectProductionAction({ propertyId, id, reason });
+              if (res.ok) setDoneStatus("rejected");
               return res.ok ? { ok: true } : { ok: false, error: res.error };
             }}
           />
@@ -69,7 +75,7 @@ export function ProductionDecision({
       </div>
     );
   }
-  if (status === "posted") {
+  if (current === "posted") {
     return (
       <div className="rounded-xl border bg-card p-4">
         {done ? <p className="mb-2 text-sm text-green-700">{done}</p> : null}
@@ -78,6 +84,7 @@ export function ProductionDecision({
           reasonLabel={vi.production.reasonLabel}
           onSubmit={async (reason) => {
             const res = await reverseProductionAction({ propertyId, id, reason });
+            if (res.ok) setDoneStatus("reversed");
             return res.ok ? { ok: true } : { ok: false, error: res.error };
           }}
         />

@@ -26,9 +26,24 @@ export default async function ProductionDetailPage({
   if (!res.ok) return <ErrorState description={res.error} />;
   const { doc, lines, can_approve: canApprove, can_see_std: seeStd } = res.data;
   const uomNames = await getUomNames();
+  // Vượt định mức theo GIÁ TRỊ (đã ghi sổ mới có giá trị nguyên liệu/giá vốn thực tế).
   const over =
     seeStd && doc.expected_value !== null && doc.input_value !== null && doc.tolerance_pct !== null &&
     doc.input_value > doc.expected_value * (1 + doc.tolerance_pct / 100);
+  // Trước duyệt chưa có giá trị thực tế nên chưa tính được theo giá trị: dùng SỐ LƯỢNG
+  // làm dấu báo trước (PRD-05) — dòng nào dùng vượt kỳ vọng quá dung sai thì báo.
+  // Đây là chặn trên của quy tắc theo giá trị (tỷ lệ giá trị là trung bình có trọng số
+  // của tỷ lệ số lượng nên không có âm tính giả: giá trị vượt thì chắc chắn có dòng
+  // vượt số lượng; trường hợp ngược lại có thể dương tính giả khi các dòng lệch trái
+  // chiều — quyết định cảnh báo cuối cùng vẫn do RPC lúc duyệt).
+  const tol = doc.tolerance_pct;
+  const overQty =
+    seeStd && doc.status === "submitted" && tol !== null &&
+    lines.some(
+      (l) =>
+        l.expected_qty !== null &&
+        l.qty > l.expected_qty * (1 + tol / 100),
+    );
   const th = "px-3 py-2 text-right font-medium";
 
   return (
@@ -40,11 +55,24 @@ export default async function ProductionDetailPage({
         <div className="rounded-lg border p-3"><dt className="text-muted-foreground">{doc.output_name}</dt><dd className="text-lg font-semibold tabular-nums">{formatNumber(doc.output_qty)} {resolveUomName(uomNames, doc.uom)}</dd></div>
         {seeStd ? <div className="rounded-lg border p-3"><dt className="text-muted-foreground">{vi.production.colInputValue}</dt><dd className="text-lg font-semibold tabular-nums">{doc.input_value === null ? vi.common.noData : formatMoney(doc.input_value)}</dd></div> : null}
         {seeStd ? <div className="rounded-lg border p-3"><dt className="text-muted-foreground">{vi.production.colUnitCost}</dt><dd className="text-lg font-semibold tabular-nums">{doc.output_unit_cost === null ? vi.common.noData : formatMoney(doc.output_unit_cost)}</dd></div> : null}
-        {seeStd ? <div className="rounded-lg border p-3"><dt className="text-muted-foreground">{vi.production.expectedValue}</dt><dd className="text-lg font-semibold tabular-nums">{doc.expected_value === null ? vi.production.noStd : formatMoney(doc.expected_value)}</dd></div> : null}
+        {seeStd ? (
+          <div className="rounded-lg border p-3">
+            <dt className="text-muted-foreground">{vi.production.expectedValue}</dt>
+            <dd className="text-lg font-semibold tabular-nums">
+              {doc.expected_value === null ? vi.production.noStd : formatMoney(doc.expected_value)}
+              {doc.tolerance_pct !== null ? (
+                <span className="block text-sm font-normal text-muted-foreground">
+                  {vi.production.tolerance}: {formatNumber(doc.tolerance_pct)}%
+                </span>
+              ) : null}
+            </dd>
+          </div>
+        ) : null}
       </dl>
-      {over ? <p className="text-sm text-destructive">{vi.production.overStd} ({vi.production.tolerance}: {formatNumber(doc.tolerance_pct)}%)</p> : null}
+      {over || overQty ? <p className="text-sm text-destructive">{vi.production.overStd} ({vi.production.tolerance}: {formatNumber(doc.tolerance_pct)}%)</p> : null}
       {doc.note ? <p className="text-sm">{vi.production.note}: {doc.note}</p> : null}
       {doc.decision_note ? <p className="text-sm">{vi.production.decisionNote}: {doc.decision_note}</p> : null}
+      <p className="text-sm text-muted-foreground">{vi.production.colBy}: {doc.created_by_name ?? vi.common.noData}</p>
 
       <div className="overflow-x-auto rounded-lg border">
         <table className="w-full text-sm">
