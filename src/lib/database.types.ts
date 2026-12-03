@@ -5358,6 +5358,214 @@ export type Database = {
           },
         ]
       }
+      production_docs: {
+        Row: {
+          business_date: string
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          doc_no: string
+          id: string
+          input_value: number | null
+          legal_entity_id: string
+          note: string | null
+          org_id: string
+          output_item_id: string
+          output_qty: number
+          output_unit_cost: number | null
+          posted_date: string | null
+          property_id: string
+          status: string
+          updated_at: string
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_date?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          doc_no: string
+          id?: string
+          input_value?: number | null
+          legal_entity_id: string
+          note?: string | null
+          org_id: string
+          output_item_id: string
+          output_qty: number
+          output_unit_cost?: number | null
+          posted_date?: string | null
+          property_id: string
+          status?: string
+          updated_at?: string
+          warehouse_id: string
+        }
+        Update: {
+          business_date?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          doc_no?: string
+          id?: string
+          input_value?: number | null
+          legal_entity_id?: string
+          note?: string | null
+          org_id?: string
+          output_item_id?: string
+          output_qty?: number
+          output_unit_cost?: number | null
+          posted_date?: string | null
+          property_id?: string
+          status?: string
+          updated_at?: string
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_docs_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_docs_output_item_id_fkey"
+            columns: ["output_item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_docs_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_docs_warehouse_id_property_id_fkey"
+            columns: ["warehouse_id", "property_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id", "property_id"]
+          },
+        ]
+      }
+      production_lines: {
+        Row: {
+          doc_id: string
+          id: string
+          item_id: string
+          property_id: string
+          qty: number
+          unit_cost: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          doc_id: string
+          id?: string
+          item_id: string
+          property_id: string
+          qty: number
+          unit_cost?: number | null
+        }
+        Update: {
+          doc_id?: string
+          id?: string
+          item_id?: string
+          property_id?: string
+          qty?: number
+          unit_cost?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_lines_doc_id_fkey"
+            columns: ["doc_id"]
+            isOneToOne: false
+            referencedRelation: "production_docs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_lines_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_lines_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      production_standards: {
+        Row: {
+          created_at: string
+          id: string
+          input_item_id: string
+          org_id: string
+          output_item_id: string
+          qty_per_unit: number
+          tolerance_pct: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          input_item_id: string
+          org_id: string
+          output_item_id: string
+          qty_per_unit: number
+          tolerance_pct?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          input_item_id?: string
+          org_id?: string
+          output_item_id?: string
+          qty_per_unit?: number
+          tolerance_pct?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_standards_input_item_id_fkey"
+            columns: ["input_item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_standards_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_standards_output_item_id_fkey"
+            columns: ["output_item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           active: boolean
@@ -10371,6 +10579,19 @@ export type Database = {
         }
         Returns: number
       }
+      _production_can_see: { Args: { p_property: string }; Returns: boolean }
+      _production_expected: {
+        Args: {
+          p_entity: string
+          p_org: string
+          p_output: string
+          p_qty: number
+        }
+        Returns: {
+          expected_value: number
+          tolerance: number
+        }[]
+      }
       _prokind: { Args: { p_oid: unknown }; Returns: unknown }
       _query: { Args: { "": string }; Returns: string }
       _receiving_photo_required: {
@@ -11620,6 +11841,57 @@ export type Database = {
       }
       price_variance: {
         Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
+      production_approve: {
+        Args: { p_id: string; p_note?: string; p_property: string }
+        Returns: Json
+      }
+      production_create: {
+        Args: {
+          p_lines: Json
+          p_note: string
+          p_output_item: string
+          p_output_qty: number
+          p_property: string
+          p_warehouse: string
+        }
+        Returns: Json
+      }
+      production_get: {
+        Args: { p_id: string; p_property: string }
+        Returns: Json
+      }
+      production_items: { Args: { p_property: string }; Returns: Json }
+      production_list: {
+        Args: {
+          p_from: string
+          p_property: string
+          p_status?: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      production_reject: {
+        Args: { p_id: string; p_property: string; p_reason: string }
+        Returns: Json
+      }
+      production_report: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
+      production_reverse: {
+        Args: { p_id: string; p_property: string; p_reason: string }
+        Returns: Json
+      }
+      production_standard_list: { Args: { p_property: string }; Returns: Json }
+      production_standard_save: {
+        Args: {
+          p_lines: Json
+          p_output_item: string
+          p_property: string
+          p_tolerance: number
+        }
         Returns: Json
       }
       property_dashboard_overview: {
