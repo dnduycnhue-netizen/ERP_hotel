@@ -11116,6 +11116,7 @@ export type Database = {
         Args: { p_property_id: string; p_session: Json }
         Returns: Json
       }
+      chain_compare: { Args: { p_from: string; p_to: string }; Returns: Json }
       col_is_null:
         | {
             Args: {

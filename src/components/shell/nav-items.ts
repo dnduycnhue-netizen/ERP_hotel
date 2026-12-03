@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Scale,
   BedDouble,
   Bell,
   BellRing,
@@ -409,6 +410,15 @@ export const NAV_ITEMS: NavItem[] = [
     matchPrefix: (propertyId) => `/${propertyId}/reports`,
     icon: BarChart3,
     visible: hasAny(...REPORT_PERMISSIONS),
+  },
+  {
+    key: "chain-compare",
+    group: "insights",
+    label: vi.chainCompare.nav,
+    href: (propertyId) => `/${propertyId}/chain-compare`,
+    matchPrefix: (propertyId) => `/${propertyId}/chain-compare`,
+    icon: Scale,
+    visible: hasAny("chain.compare.view"),
   },
   {
     key: "alerts",

@@ -15,7 +15,7 @@
 | `RPT_AMENITY_CPOR` | Amenities | Tiêu hao, chi phí trên đêm phòng theo nhóm | trolley + pms | Tháng |
 | `RPT_DAILY_BRIEF` | Bản tin 8h | Tổng hợp cho chủ đầu tư (mục 2) | snapshot | Ngày |
 
-P2: AvT, Flash food/beverage cost, biến động giá, scorecard NCC, so sánh chéo các KS, buffet/khách, Menu Engineering.
+P2: AvT, Flash food/beverage cost, biến động giá, scorecard NCC, so sánh chéo các KS (Q342, `docs/modules/M12-chain-compare.md`, RPC `chain_compare`, quyền `chain.compare.view`), buffet/khách, Menu Engineering.
 
 ## 2. Bản tin 8h (`RPT_DAILY_BRIEF`)
 
