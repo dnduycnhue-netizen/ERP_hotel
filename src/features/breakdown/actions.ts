@@ -70,9 +70,21 @@ async function decide(
   return { ok: true, data: { alert: (data as { alert?: boolean } | null)?.alert === true } };
 }
 
-export const approveBreakdownAction = (i: z.infer<typeof decideSchema>) => decide("breakdown_approve", i);
-export const rejectBreakdownAction = (i: z.infer<typeof decideSchema>) => decide("breakdown_reject", i);
-export const reverseBreakdownAction = (i: z.infer<typeof decideSchema>) => decide("breakdown_reverse", i);
+export async function approveBreakdownAction(
+  i: z.infer<typeof decideSchema>,
+): Promise<BreakdownResult<{ alert: boolean }>> {
+  return decide("breakdown_approve", i);
+}
+export async function rejectBreakdownAction(
+  i: z.infer<typeof decideSchema>,
+): Promise<BreakdownResult<{ alert: boolean }>> {
+  return decide("breakdown_reject", i);
+}
+export async function reverseBreakdownAction(
+  i: z.infer<typeof decideSchema>,
+): Promise<BreakdownResult<{ alert: boolean }>> {
+  return decide("breakdown_reverse", i);
+}
 
 const standardSchema = z.object({
   propertyId: uuid,
