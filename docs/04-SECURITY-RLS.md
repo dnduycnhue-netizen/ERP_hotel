@@ -172,6 +172,7 @@ Kiểm tra trong RPC bằng `assert_sod(rule_code, doc_id)`, dựa trên **ngư�
 | `SOD_WASTE` | Người đề xuất hủy ≠ người duyệt |
 | `SOD_MINIBAR_WAIVE` | Người đề nghị miễn minibar ≠ người duyệt miễn |
 | `SOD_YIELD` | Người lập biên bản pha lóc ≠ người duyệt — thực thi ở `breakdown_approve` (Q339); ngoại lệ qua `sod_exceptions` |
+| `SOD_PRODUCTION` | Người lập phiếu sản xuất lô ≠ người duyệt — thực thi ở `production_approve` (Q341); ngoại lệ qua `sod_exceptions` |
 | `SOD_COUNT_INDEPENDENT` | Đợt kiểm kê tháng có ≥ 1 người đếm không có quyền `receiving.post`/`requisition.issue` tại kho đó |
 | `SOD_LINEN_RECEIVE` | Người nhận lại đồ vải giặt ≠ người gửi phiếu — thực thi ở `linen_receive` (Q322) |
 | `SOD_MAINT_CLOSE` | Người đóng phiếu sửa chữa ≠ người đã đánh dấu hoàn thành — thực thi ở `maintenance_close` (Q320) |

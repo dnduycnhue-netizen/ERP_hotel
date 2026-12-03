@@ -335,6 +335,13 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_
 | `breakdown_list` / `breakdown_get` | `p_property, p_from, p_to, p_status` / `p_property, p_id` | người xem thấy tất cả + chênh lệch so với chuẩn; người lập chỉ thấy biên bản của mình, không thấy chuẩn |
 | `breakdown_standard_list` / `breakdown_standard_save` | `p_property` / `p_property, p_raw_item, p_tolerance, p_lines[{output_item_id, yield_pct}]` | xem / `breakdown.standard.manage`: thay toàn bộ chuẩn của một nguyên liệu thô (tổng ≤ 100%, cùng đơn vị) |
 | `breakdown_report` | `p_property, p_from, p_to` | `breakdown.view`: theo nguyên liệu thô — yield thực tế, chuẩn, chênh lệch điểm %, giá trị hao hụt |
+| `production_items` | `p_property` | `production.record` hoặc xem: `{ ok, items[{item_id, code, name, uom}] }` (không lộ định mức) |
+| `production_create` | `p_property, p_warehouse, p_output_item, p_output_qty, p_lines[{item_id, qty}], p_note` | `production.record`: tạo phiếu `submitted` (nguyên liệu không trùng nhau, không trùng thành phẩm); trả `{ ok, id, doc_no }` |
+| `production_approve` | `p_property, p_id, p_note` | `production.approve`, SoD `SOD_PRODUCTION`: ghi sổ `production_out` từng nguyên liệu (giá bình quân) + `production_in` thành phẩm (giá = tổng giá trị nguyên liệu ÷ số lượng), cảnh báo `PRODUCTION_OVERUSE`; trả `{ ok, input_value, unit_cost, expected_value, alert }` |
+| `production_reject` / `production_reverse` | `p_property, p_id, p_reason` | `production.approve`: từ chối phiếu chờ duyệt / đảo phiếu đã ghi sổ (bút toán đảo thành phẩm trước) |
+| `production_list` / `production_get` | `p_property, p_from, p_to, p_status` / `p_property, p_id` | người xem thấy tất cả + giá trị/giá vốn + chênh lệch so với định mức; người lập chỉ thấy phiếu của mình, không thấy giá trị và định mức |
+| `production_standard_list` / `production_standard_save` | `p_property` / `p_property, p_output_item, p_tolerance, p_lines[{input_item_id, qty_per_unit}]` | xem / `production.standard.manage`: thay toàn bộ định mức của một thành phẩm (rỗng = xóa) |
+| `production_report` | `p_property, p_from, p_to` | `production.view`: theo thành phẩm — giá thành thực tế/đơn vị, giá thành theo định mức hiện hành, chênh lệch % |
 | `avt_trend` | `p_property, p_days` (1–60) | `avt.view`: `{ ok, days[{date, loss_value, gain_value, net_value, over_count, lines}] }` |
 
 Mã lỗi: `ERR_FORBIDDEN:avt.view` (42501), `ERR_INVALID_VALUE`.

@@ -196,6 +196,8 @@ export const rpcErrorMessages: Record<string, string> = {
   ERR_BREAKDOWN_YIELD_OVER_100: "Tổng tỷ lệ yield chuẩn không được vượt 100%.",
   ERR_SOD_YIELD:
     "Bạn không được duyệt biên bản pha lóc do chính mình lập. Nhờ người khác duyệt.",
+  ERR_SOD_PRODUCTION:
+    "Bạn không được duyệt phiếu sản xuất lô do chính mình lập. Nhờ người khác duyệt.",
   ERR_SOD_INVOICE_GR:
     "Người nhập hóa đơn không được là người nhận hàng của chính các dòng hóa đơn này. Nhờ người khác nhập hoặc khớp hóa đơn.",
   ERR_SOD_PAYMENT_APPROVER:
