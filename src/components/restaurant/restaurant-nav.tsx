@@ -20,6 +20,7 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
   const canReviewSpirit = useCan("spirit.weigh.review");
   const canReviewKeyCount = useCan("keycount.review");
   const canViewAvt = useCan("avt.view");
+  const canViewFnbRevenue = useCan("report.view.rpt_fnb_revenue");
   const canRecordBreakdown = useCan("breakdown.record");
   const canViewBreakdown = useCan("breakdown.view");
   const canApproveBreakdown = useCan("breakdown.approve");
@@ -101,6 +102,18 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
     links.push({
       href: `/${propertyId}/restaurant/avt`,
       label: vi.avt.nav,
+    });
+  }
+
+  // Q336/Q337: tab "Menu Engineering" + "Flash cost" cho người xem báo cáo F&B.
+  if (canViewFnbRevenue) {
+    links.push({
+      href: `/${propertyId}/restaurant/menu-engineering`,
+      label: vi.menuEng.nav,
+    });
+    links.push({
+      href: `/${propertyId}/restaurant/flash-cost`,
+      label: vi.fnbFlash.nav,
     });
   }
 

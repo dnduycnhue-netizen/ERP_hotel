@@ -42,6 +42,8 @@ export default async function RestaurantLayout({
     perms.has("keycount.review") ||
     // Q334: người chỉ xem AvT hằng ngày vẫn vào được khu Nhà hàng.
     perms.has("avt.view") ||
+    // Q336/Q337: người chỉ xem báo cáo F&B vẫn vào được khu Nhà hàng.
+    perms.has("report.view.rpt_fnb_revenue") ||
     // Q314: người chỉ ghi/duyệt món tặng vẫn vào được khu Nhà hàng.
     perms.has("restaurant.comp.request") ||
     perms.has("restaurant.comp.approve");

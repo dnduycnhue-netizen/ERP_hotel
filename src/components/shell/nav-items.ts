@@ -285,6 +285,8 @@ export const NAV_ITEMS: NavItem[] = [
       "spirit.weigh.review",
       "keycount.review",
       "avt.view",
+      // Q336/Q337: người chỉ xem báo cáo F&B vẫn thấy mục Nhà hàng.
+      "report.view.rpt_fnb_revenue",
       "restaurant.comp.request",
       "restaurant.comp.approve",
     ),
