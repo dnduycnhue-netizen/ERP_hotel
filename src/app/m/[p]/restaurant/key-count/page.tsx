@@ -1,8 +1,8 @@
 import { ErrorState } from "@/components/common/error-state";
-import { KeyCountShell } from "@/components/restaurant/key-count-shell";
-import { MobileKeyItemCount } from "@/components/restaurant/mobile-keyitem-count";
+import { KeyCountScreen } from "@/components/restaurant/key-count-shell";
 import { getKeyCountToday, listOutletWarehouses } from "@/features/keyitem-count/queries";
 import { vi } from "@/i18n/vi";
+import { getUomNames } from "@/lib/uom/server";
 
 /** Kiểm kê Key Items cuối ngày trên điện thoại (Q324): đếm mù, không thấy số sổ/lý thuyết/lệch. */
 export default async function MobileKeyCountPage({
@@ -22,21 +22,16 @@ export default async function MobileKeyCountPage({
   }
   const warehouseId = whRes.data.find((x) => x.id === w)?.id ?? whRes.data[0].id;
 
-  const todayRes = await getKeyCountToday(propertyId, warehouseId);
+  const [todayRes, uomNames] = await Promise.all([getKeyCountToday(propertyId, warehouseId), getUomNames()]);
   if (!todayRes.ok) return <ErrorState description={todayRes.error} />;
 
   return (
-    <KeyCountShell>
-      {(onNotice) => (
-        <MobileKeyItemCount
-          key={`${warehouseId}-${todayRes.data.session?.status ?? "none"}`}
-          propertyId={propertyId}
-          warehouses={whRes.data}
-          warehouseId={warehouseId}
-          today={todayRes.data}
-          onNotice={onNotice}
-        />
-      )}
-    </KeyCountShell>
+    <KeyCountScreen
+      propertyId={propertyId}
+      warehouses={whRes.data}
+      warehouseId={warehouseId}
+      today={todayRes.data}
+      uomNames={uomNames}
+    />
   );
 }

@@ -5,6 +5,8 @@ import { formatMoney, formatMoneySigned, formatNumber, formatNumberSigned } from
 import { PageHeader } from "@/components/shell/page-header";
 import { getAvtDaily, getAvtTrend } from "@/features/avt/queries";
 import { vi } from "@/i18n/vi";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 import { cn } from "@/lib/utils";
 
 function vnDate(offsetDays: number): string {
@@ -41,7 +43,11 @@ export default async function AvtPage({
   const sp = await searchParams;
   const yesterday = vnDate(-1);
   const date = isValidDate(sp.date) ? sp.date! : yesterday;
-  const [dayRes, trendRes] = await Promise.all([getAvtDaily(propertyId, date), getAvtTrend(propertyId, 14)]);
+  const [dayRes, trendRes, uomNames] = await Promise.all([
+    getAvtDaily(propertyId, date),
+    getAvtTrend(propertyId, 14),
+    getUomNames(),
+  ]);
   if (!dayRes.ok) return <ErrorState description={dayRes.error} />;
   if (!trendRes.ok) return <ErrorState description={trendRes.error} />;
   const day = dayRes.data;
@@ -119,7 +125,7 @@ export default async function AvtPage({
                   <td className="px-3 py-2">{r.warehouse_name}</td>
                   <td className="px-3 py-2">
                     {r.item_name}
-                    <span className="ml-1 text-muted-foreground">({r.uom})</span>
+                    <span className="ml-1 text-muted-foreground">({resolveUomName(uomNames, r.uom)})</span>
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatNumber(r.theoretical)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatNumber(r.actual)}</td>
