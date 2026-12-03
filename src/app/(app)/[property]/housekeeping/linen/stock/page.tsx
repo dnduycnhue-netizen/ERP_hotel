@@ -10,6 +10,8 @@ import { getLinenParList, getLinenStockReport } from "@/features/linen-stock/que
 import type { LinenStockRow } from "@/features/linen-stock/types";
 import { vi } from "@/i18n/vi";
 import { createClient } from "@/lib/supabase/server";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 import { cn } from "@/lib/utils";
 
 const STATUS: Record<LinenStockRow["status"], { label: string; cls: string }> = {
@@ -36,7 +38,11 @@ export default async function LinenStockPage({
     perms.has("linen.manage") || perms.has("linen.view") || perms.has("linen.send") || perms.has("linen.par.manage");
   if (!canSee) notFound();
 
-  const [reportRes, parRes] = await Promise.all([getLinenStockReport(propertyId), getLinenParList(propertyId)]);
+  const [reportRes, parRes, uomNames] = await Promise.all([
+    getLinenStockReport(propertyId),
+    getLinenParList(propertyId),
+    getUomNames(),
+  ]);
   if (!reportRes.ok) return <ErrorState description={reportRes.error} />;
   if (!parRes.ok) return <ErrorState description={parRes.error} />;
   const report = reportRes.data;
@@ -89,7 +95,7 @@ export default async function LinenStockPage({
                 <tr key={r.item_id} className="border-b last:border-0">
                   <td className="px-3 py-2">
                     {r.name}
-                    <span className="ml-1 text-muted-foreground">({r.uom})</span>
+                    <span className="ml-1 text-muted-foreground">({resolveUomName(uomNames, r.uom)})</span>
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatNumber(r.par_qty)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatNumber(r.last_qty)}</td>
@@ -120,6 +126,7 @@ export default async function LinenStockPage({
         <LinenParEditor
           propertyId={propertyId}
           items={parRes.data.items}
+          uomNames={uomNames}
           editable={parRes.data.editable}
         />
       ) : null}

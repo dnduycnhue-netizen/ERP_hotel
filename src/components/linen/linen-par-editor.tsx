@@ -6,15 +6,19 @@ import { Button } from "@/components/ui/button";
 import { saveLinenParAction } from "@/features/linen-stock/actions";
 import type { LinenParItem } from "@/features/linen-stock/types";
 import { vi } from "@/i18n/vi";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 /** Đặt mức par đồ vải; chỉ gửi dòng đổi. Quyền do RPC kiểm; người chỉ xem không thấy nút. */
 export function LinenParEditor({
   propertyId,
   items,
+  uomNames,
   editable,
 }: {
   propertyId: string;
   items: LinenParItem[];
+  /** Bản đồ mã đơn vị → tên tiếng Việt (server đọc một lần, truyền xuống). */
+  uomNames: UomNames;
   editable: boolean;
 }) {
   const router = useRouter();
@@ -57,7 +61,7 @@ export function LinenParEditor({
         {items.map((i) => (
           <label key={i.item_id} className="space-y-1 text-sm">
             <span className="block font-medium">
-              {i.name} ({i.uom})
+              {i.name} ({resolveUomName(uomNames, i.uom)})
             </span>
             <input
               type="text"
