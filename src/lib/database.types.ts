@@ -1104,6 +1104,214 @@ export type Database = {
           },
         ]
       }
+      breakdown_docs: {
+        Row: {
+          business_date: string
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          doc_no: string
+          id: string
+          legal_entity_id: string
+          loss_qty: number
+          note: string | null
+          org_id: string
+          output_qty: number
+          posted_date: string | null
+          property_id: string
+          raw_item_id: string
+          raw_qty: number
+          status: string
+          updated_at: string
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_date?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          doc_no: string
+          id?: string
+          legal_entity_id: string
+          loss_qty: number
+          note?: string | null
+          org_id: string
+          output_qty: number
+          posted_date?: string | null
+          property_id: string
+          raw_item_id: string
+          raw_qty: number
+          status?: string
+          updated_at?: string
+          warehouse_id: string
+        }
+        Update: {
+          business_date?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          doc_no?: string
+          id?: string
+          legal_entity_id?: string
+          loss_qty?: number
+          note?: string | null
+          org_id?: string
+          output_qty?: number
+          posted_date?: string | null
+          property_id?: string
+          raw_item_id?: string
+          raw_qty?: number
+          status?: string
+          updated_at?: string
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "breakdown_docs_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breakdown_docs_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breakdown_docs_raw_item_id_fkey"
+            columns: ["raw_item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breakdown_docs_warehouse_id_property_id_fkey"
+            columns: ["warehouse_id", "property_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id", "property_id"]
+          },
+        ]
+      }
+      breakdown_lines: {
+        Row: {
+          doc_id: string
+          id: string
+          item_id: string
+          property_id: string
+          qty: number
+          unit_cost: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          doc_id: string
+          id?: string
+          item_id: string
+          property_id: string
+          qty: number
+          unit_cost?: number | null
+        }
+        Update: {
+          doc_id?: string
+          id?: string
+          item_id?: string
+          property_id?: string
+          qty?: number
+          unit_cost?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "breakdown_lines_doc_id_fkey"
+            columns: ["doc_id"]
+            isOneToOne: false
+            referencedRelation: "breakdown_docs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breakdown_lines_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breakdown_lines_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      breakdown_standards: {
+        Row: {
+          created_at: string
+          id: string
+          org_id: string
+          output_item_id: string
+          raw_item_id: string
+          tolerance_pct: number
+          updated_at: string
+          updated_by: string | null
+          yield_pct: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          org_id: string
+          output_item_id: string
+          raw_item_id: string
+          tolerance_pct?: number
+          updated_at?: string
+          updated_by?: string | null
+          yield_pct: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          org_id?: string
+          output_item_id?: string
+          raw_item_id?: string
+          tolerance_pct?: number
+          updated_at?: string
+          updated_by?: string | null
+          yield_pct?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "breakdown_standards_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breakdown_standards_output_item_id_fkey"
+            columns: ["output_item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breakdown_standards_raw_item_id_fkey"
+            columns: ["raw_item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       buffet_batches: {
         Row: {
           created_at: string
@@ -9768,6 +9976,14 @@ export type Database = {
           warehouse_name: string
         }[]
       }
+      _breakdown_can_see: { Args: { p_property: string }; Returns: boolean }
+      _breakdown_std: {
+        Args: { p_org: string; p_raw: string }
+        Returns: {
+          tolerance: number
+          total_pct: number
+        }[]
+      }
       _budget_month: { Args: { p_month: string }; Returns: string }
       _budget_status_rows: {
         Args: { p_month: string; p_property: string }
@@ -9896,6 +10112,10 @@ export type Database = {
         Returns: string[]
       }
       _extensions: { Args: Record<PropertyKey, never>; Returns: unknown[] }
+      _fnb_flash_range: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
       _generate_approval_steps: {
         Args: {
           p_doc_id: string
@@ -10573,6 +10793,57 @@ export type Database = {
         }
         Returns: Json
       }
+      breakdown_approve: {
+        Args: { p_id: string; p_note?: string; p_property: string }
+        Returns: Json
+      }
+      breakdown_create: {
+        Args: {
+          p_lines: Json
+          p_note: string
+          p_property: string
+          p_raw_item: string
+          p_raw_qty: number
+          p_warehouse: string
+        }
+        Returns: Json
+      }
+      breakdown_get: {
+        Args: { p_id: string; p_property: string }
+        Returns: Json
+      }
+      breakdown_items: { Args: { p_property: string }; Returns: Json }
+      breakdown_list: {
+        Args: {
+          p_from: string
+          p_property: string
+          p_status?: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      breakdown_reject: {
+        Args: { p_id: string; p_property: string; p_reason: string }
+        Returns: Json
+      }
+      breakdown_report: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
+      breakdown_reverse: {
+        Args: { p_id: string; p_property: string; p_reason: string }
+        Returns: Json
+      }
+      breakdown_standard_list: { Args: { p_property: string }; Returns: Json }
+      breakdown_standard_save: {
+        Args: {
+          p_lines: Json
+          p_property: string
+          p_raw_item: string
+          p_tolerance: number
+        }
+        Returns: Json
+      }
       budget_copy: {
         Args: { p_from: string; p_property: string; p_to: string }
         Returns: Json
@@ -10832,6 +11103,10 @@ export type Database = {
         | { Args: { "": string }; Returns: string }
       findfuncs: { Args: { "": string }; Returns: string[] }
       finish: { Args: { exception_on_failure?: boolean }; Returns: string[] }
+      fnb_flash: {
+        Args: { p_date?: string; p_property: string }
+        Returns: Json
+      }
       format_type_string: { Args: { "": string }; Returns: string }
       has_perm: {
         Args: { p_perm: string; p_property: string; p_warehouse?: string }
@@ -11052,6 +11327,10 @@ export type Database = {
           p_property_id: string
           p_purpose?: string
         }
+        Returns: Json
+      }
+      menu_engineering: {
+        Args: { p_from: string; p_property: string; p_to: string }
         Returns: Json
       }
       meter_list: { Args: { p_property: string }; Returns: Json }
@@ -11337,6 +11616,10 @@ export type Database = {
       }
       pr_submit: {
         Args: { p_pr_id: string; p_property_id: string }
+        Returns: Json
+      }
+      price_variance: {
+        Args: { p_from: string; p_property: string; p_to: string }
         Returns: Json
       }
       property_dashboard_overview: {

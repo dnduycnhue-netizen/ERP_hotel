@@ -189,6 +189,13 @@ export const rpcErrorMessages: Record<string, string> = {
     "Đợt kiểm kê cần ít nhất một người đếm độc lập, không phải người nhập hoặc xuất kho tại kho này.",
   ERR_SOD_COUNT_INDEPENDENT:
     "Đợt kiểm kê cần ít nhất một người đếm độc lập, không phải người nhập hoặc xuất kho tại kho này.",
+  ERR_BREAKDOWN_MASS_EXCEEDED:
+    "Tổng khối lượng thành phẩm vượt khối lượng nguyên liệu thô. Kiểm tra lại số cân.",
+  ERR_BREAKDOWN_UOM:
+    "Thành phẩm phải cùng đơn vị tính với nguyên liệu thô (ví dụ cùng là Kg).",
+  ERR_BREAKDOWN_YIELD_OVER_100: "Tổng tỷ lệ yield chuẩn không được vượt 100%.",
+  ERR_SOD_YIELD:
+    "Bạn không được duyệt biên bản pha lóc do chính mình lập. Nhờ người khác duyệt.",
   ERR_SOD_INVOICE_GR:
     "Người nhập hóa đơn không được là người nhận hàng của chính các dòng hóa đơn này. Nhờ người khác nhập hoặc khớp hóa đơn.",
   ERR_SOD_PAYMENT_APPROVER:
