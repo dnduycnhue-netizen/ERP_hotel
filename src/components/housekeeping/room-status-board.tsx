@@ -38,7 +38,37 @@ function formatTime(iso: string | null): string {
   });
 }
 
-export function RoomStatusBoard({ board }: { board: RoomBoard }) {
+const EMPTY_SET: ReadonlySet<string> = new Set<string>();
+
+/**
+ * Nút chuyển nào được hiện cho một phòng (RS-01): ẩn "Đã kiểm" trên phòng
+ * Sạch do chính người xem đặt — SoD `SOD_ROOM_INSPECT` (người kiểm ≠ người
+ * đã đặt Sạch, đặc tả M07b §3). Máy chủ vẫn chặn khi bấm, nhưng nút không
+ * nên hiện. Các chuyển khác giữ nguyên `next` do RPC quyết (M07b §6–§7):
+ * `inspect`/`oos` thuộc `sm_housekeeping` nên người giữ vai trò gộp vẫn
+ * thấy nút trên phòng do người khác đặt Sạch — đúng theo ma trận quyền.
+ */
+export function visibleRoomNext(
+  room: RoomRow,
+  cleanedByMe: ReadonlySet<string>,
+): RoomStatus[] {
+  return room.next.filter(
+    (status) =>
+      !(status === "inspected" && room.status === "clean" && cleanedByMe.has(room.id)),
+  );
+}
+
+export function RoomStatusBoard({
+  board,
+  cleanedByMe = EMPTY_SET,
+}: {
+  board: RoomBoard;
+  /**
+   * Id các phòng đang Sạch do chính người xem đặt (trang truyền xuống) —
+   * dùng để ẩn nút tự kiểm theo SoD, xem `visibleRoomNext`.
+   */
+  cleanedByMe?: ReadonlySet<string>;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [filter, setFilter] = useState<RoomStatus | "all">("all");
@@ -204,7 +234,7 @@ export function RoomStatusBoard({ board }: { board: RoomBoard }) {
                   </p>
                 ) : null}
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {room.next.map((status) => (
+                  {visibleRoomNext(room, cleanedByMe).map((status) => (
                     <Button
                       key={status}
                       type="button"
