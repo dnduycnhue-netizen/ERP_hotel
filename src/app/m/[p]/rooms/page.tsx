@@ -1,3 +1,5 @@
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 import { ErrorState } from "@/components/common/error-state";
 import { RoomStatusBoard } from "@/components/housekeeping/room-status-board";
 import { getMyRooms } from "@/features/hk-assign/queries";
@@ -19,10 +21,15 @@ export default async function MobileRoomsPage({
   if (!modules.hk_frontdesk) {
     return <ModuleDisabled name={vi.admin.modules.hkFrontdesk} />;
   }
-  const [res, mine] = await Promise.all([getRoomBoard(propertyId), getMyRooms(propertyId)]);
+  const [res, mine, myPerms] = await Promise.all([
+    getRoomBoard(propertyId),
+    getMyRooms(propertyId),
+    supabase.rpc("my_permissions", { p_property: propertyId }),
+  ]);
   if (!res.ok) {
     return <ErrorState description={res.error} />;
   }
+  const canCountLinen = (myPerms.data ?? []).includes("linen.count");
   return (
     <div className="space-y-3">
       <h1 className="text-xl font-semibold">{vi.roomStatus.title}</h1>
@@ -42,6 +49,15 @@ export default async function MobileRoomsPage({
             </ul>
           )}
         </section>
+      ) : null}
+      {canCountLinen ? (
+        <Link
+          href={`/m/${propertyId}/linen-count`}
+          className="flex min-h-14 items-center justify-between gap-2 rounded-xl border bg-card p-4 text-base font-medium hover:bg-muted"
+        >
+          <span>{vi.linenStock.countTitle}</span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+        </Link>
       ) : null}
       <RoomStatusBoard board={res.data} />
     </div>

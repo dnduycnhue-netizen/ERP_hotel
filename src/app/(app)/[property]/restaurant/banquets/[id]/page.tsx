@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ErrorState } from "@/components/common/error-state";
 import { DocStatusBadge } from "@/components/common/doc-status-badge";
@@ -73,7 +74,17 @@ export default async function BanquetDetailPage({
             </p>
           ) : null}
         </div>
-        <DocStatusBadge status={banquetDocStatus(banquet.status)} />
+        <div className="flex items-center gap-2">
+          {perms.canView ? (
+            <Link
+              href={`/${propertyId}/restaurant/banquets/${banquet.id}/beo`}
+              className="rounded-lg border px-3 py-2 text-sm hover:bg-muted"
+            >
+              {vi.beo.print}
+            </Link>
+          ) : null}
+          <DocStatusBadge status={banquetDocStatus(banquet.status)} />
+        </div>
       </div>
 
       {banquet.dishes.length > 0 ? (

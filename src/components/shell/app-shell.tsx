@@ -82,28 +82,33 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen bg-background">
-      <AppSidebar
-        propertyId={propertyId}
-        propertyName={propertyName}
-        collapsed={collapsed}
-        onToggleCollapsed={toggleCollapsed}
-        mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
-        mode={mode}
-        adminNav={adminNav}
-      />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <AppTopbar
-          propertyId={propertyId ?? null}
-          properties={properties}
-          canViewAlerts={canViewAlerts}
-          unreadAlerts={unreadAlerts}
-          onOpenMobile={() => setMobileOpen(true)}
-          userEmail={userEmail}
-          userName={userName}
-          showJumpSearch={mode !== "admin"}
+      {/* Khi in (vd phiếu BEO) chỉ in vùng nội dung: ẩn sidebar và topbar. */}
+      <div className="contents print:hidden">
+        <AppSidebar
+          propertyId={propertyId}
+          propertyName={propertyName}
+          collapsed={collapsed}
+          onToggleCollapsed={toggleCollapsed}
+          mobileOpen={mobileOpen}
+          onCloseMobile={() => setMobileOpen(false)}
+          mode={mode}
+          adminNav={adminNav}
         />
-        <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6">
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="print:hidden">
+          <AppTopbar
+            propertyId={propertyId ?? null}
+            properties={properties}
+            canViewAlerts={canViewAlerts}
+            unreadAlerts={unreadAlerts}
+            onOpenMobile={() => setMobileOpen(true)}
+            userEmail={userEmail}
+            userName={userName}
+            showJumpSearch={mode !== "admin"}
+          />
+        </div>
+        <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 print:max-w-none print:p-0">
           {children}
         </main>
       </div>

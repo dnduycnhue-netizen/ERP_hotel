@@ -101,7 +101,7 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
   return (
     <nav
       aria-label={vi.restaurant.title}
-      className="flex flex-wrap gap-1 border-b pb-2"
+      className="flex flex-wrap gap-1 border-b pb-2 print:hidden"
     >
       {links.map((link) => {
         const active = pathname.startsWith(link.href);
