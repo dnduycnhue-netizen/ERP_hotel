@@ -9747,6 +9747,27 @@ export type Database = {
         Args: { p_approval_id: string; p_property_id: string }
         Returns: boolean
       }
+      _avt_lines_range: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: {
+          actual: number
+          business_date: string
+          item_code: string
+          item_id: string
+          item_name: string
+          over_threshold: boolean
+          reason_code: string
+          session_id: string
+          source: string
+          theoretical: number
+          unit_cost: number
+          uom: string
+          value: number
+          variance: number
+          warehouse_id: string
+          warehouse_name: string
+        }[]
+      }
       _budget_month: { Args: { p_month: string }; Returns: string }
       _budget_status_rows: {
         Args: { p_month: string; p_property: string }
@@ -10507,6 +10528,14 @@ export type Database = {
         }
         Returns: Json
       }
+      avt_daily: {
+        Args: { p_date?: string; p_property: string }
+        Returns: Json
+      }
+      avt_trend: {
+        Args: { p_days?: number; p_property: string }
+        Returns: Json
+      }
       banquet_cancel: {
         Args: { p_banquet_id: string; p_property_id: string; p_reason: string }
         Returns: Json
@@ -11161,6 +11190,10 @@ export type Database = {
         Returns: Json
       }
       ops_alerts_scan_all: { Args: Record<PropertyKey, never>; Returns: Json }
+      ops_avt_alert_scan: {
+        Args: { p_date?: string; p_property: string }
+        Returns: Json
+      }
       os_name: { Args: Record<PropertyKey, never>; Returns: string }
       pass:
         | { Args: Record<PropertyKey, never>; Returns: string }
