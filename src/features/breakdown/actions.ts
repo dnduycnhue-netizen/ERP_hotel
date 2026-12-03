@@ -11,7 +11,7 @@ import type { BreakdownResult } from "./types";
 /** Ghi pha lóc (Q339) qua RPC; bảo toàn khối lượng, SOD_YIELD, ghi sổ kho nằm trong Postgres. */
 
 function extractRpcCode(message: string): string | null {
-  const match = message.match(/ERR_[A-Z_]+(?::[A-Za-z0-9._-]+)?/);
+  const match = message.match(/ERR_[A-Z0-9_]+(?::[A-Za-z0-9._-]+)?/);
   return match ? match[0] : null;
 }
 
