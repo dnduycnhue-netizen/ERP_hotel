@@ -5,6 +5,8 @@ import { KeyItemVoidForm } from "@/components/restaurant/keyitem-void-form";
 import { PageHeader } from "@/components/shell/page-header";
 import { getKeyCountReview } from "@/features/keyitem-count/queries";
 import { vi } from "@/i18n/vi";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 
 function fmt(value: number | null): string {
   return value === null ? "—" : value.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
@@ -17,7 +19,7 @@ export default async function KeyCountDetailPage({
   params: Promise<{ property: string; sessionId: string }>;
 }) {
   const { property: propertyId, sessionId } = await params;
-  const res = await getKeyCountReview(sessionId);
+  const [res, uomNames] = await Promise.all([getKeyCountReview(sessionId), getUomNames()]);
   if (!res.ok) {
     if (res.error === vi.keyCount.review.notFound) notFound();
     return <ErrorState description={res.error} />;
@@ -62,7 +64,7 @@ export default async function KeyCountDetailPage({
             {lines.map((l) => (
               <tr key={l.itemId} className="border-t">
                 <td className="px-3 py-3">
-                  {l.itemName} <span className="text-xs text-muted-foreground">({l.uom})</span>
+                  {l.itemName} <span className="text-xs text-muted-foreground">({resolveUomName(uomNames, l.uom)})</span>
                   <span className="block text-xs text-muted-foreground">
                     {l.itemCode}
                     {l.isExtra ? ` · ${R.extra}` : ""}

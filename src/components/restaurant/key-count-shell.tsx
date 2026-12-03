@@ -1,16 +1,19 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import {
+  MobileKeyItemCount,
+  type MobileKeyItemCountProps,
+} from "@/components/restaurant/mobile-keyitem-count";
 
 /**
- * Giữ thông báo thành công ("Đã nộp kết quả kiểm kê.") qua lần dựng lại màn đếm khi trạng thái phiếu đổi
- * (màn đếm được dựng lại theo trạng thái nên thông báo nằm trong nó bị mất — Muse O-3).
+ * Màn đếm Key Items trên điện thoại + thông báo thành công đặt NGOÀI phần được dựng lại theo trạng thái phiếu
+ * (Muse O-3: thông báo "Đã nộp kết quả kiểm kê." bị mất khi phiếu đổi trạng thái).
+ *
+ * Nhận dữ liệu thuần từ Server Component. KHÔNG truyền hàm làm `children` từ Server Component sang
+ * Client Component (React không cho phép; bản trước làm trang này lỗi "Không tải được dữ liệu" — Muse AVT-01).
  */
-export function KeyCountShell({
-  children,
-}: {
-  children: (onNotice: (message: string | null) => void) => ReactNode;
-}) {
+export function KeyCountScreen(props: Omit<MobileKeyItemCountProps, "onNotice">) {
   const [notice, setNotice] = useState<string | null>(null);
   return (
     <div className="space-y-4">
@@ -19,7 +22,11 @@ export function KeyCountShell({
           {notice}
         </p>
       ) : null}
-      {children(setNotice)}
+      <MobileKeyItemCount
+        key={`${props.warehouseId}-${props.today.session?.status ?? "none"}`}
+        {...props}
+        onNotice={setNotice}
+      />
     </div>
   );
 }
