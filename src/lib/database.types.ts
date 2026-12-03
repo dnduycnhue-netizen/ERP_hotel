@@ -9896,6 +9896,10 @@ export type Database = {
         Returns: string[]
       }
       _extensions: { Args: Record<PropertyKey, never>; Returns: unknown[] }
+      _fnb_flash_range: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
       _generate_approval_steps: {
         Args: {
           p_doc_id: string
@@ -10832,6 +10836,10 @@ export type Database = {
         | { Args: { "": string }; Returns: string }
       findfuncs: { Args: { "": string }; Returns: string[] }
       finish: { Args: { exception_on_failure?: boolean }; Returns: string[] }
+      fnb_flash: {
+        Args: { p_date?: string; p_property: string }
+        Returns: Json
+      }
       format_type_string: { Args: { "": string }; Returns: string }
       has_perm: {
         Args: { p_perm: string; p_property: string; p_warehouse?: string }
@@ -11052,6 +11060,10 @@ export type Database = {
           p_property_id: string
           p_purpose?: string
         }
+        Returns: Json
+      }
+      menu_engineering: {
+        Args: { p_from: string; p_property: string; p_to: string }
         Returns: Json
       }
       meter_list: { Args: { p_property: string }; Returns: Json }
@@ -11337,6 +11349,10 @@ export type Database = {
       }
       pr_submit: {
         Args: { p_pr_id: string; p_property_id: string }
+        Returns: Json
+      }
+      price_variance: {
+        Args: { p_from: string; p_property: string; p_to: string }
         Returns: Json
       }
       property_dashboard_overview: {
