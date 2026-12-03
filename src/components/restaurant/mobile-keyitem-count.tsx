@@ -29,11 +29,14 @@ export function MobileKeyItemCount({
   warehouses,
   warehouseId,
   today,
+  onNotice,
 }: {
   propertyId: string;
   warehouses: KeyCountWarehouse[];
   warehouseId: string;
   today: KeyCountToday;
+  /** Nếu có, thông báo thành công đưa ra ngoài để còn lại sau khi màn đếm được dựng lại theo trạng thái phiếu. */
+  onNotice?: (message: string | null) => void;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -111,7 +114,8 @@ export function MobileKeyItemCount({
         setError(res.error);
         return;
       }
-      setNotice(res.data.message);
+      if (onNotice) onNotice(res.data.message);
+      else setNotice(res.data.message);
       router.refresh();
     });
   }

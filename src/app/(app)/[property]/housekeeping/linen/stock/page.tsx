@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmptyState } from "@/components/common/empty-state";
 import { ErrorState } from "@/components/common/error-state";
-import { formatNumber } from "@/components/common/money-text";
+import { formatNumber, formatNumberSigned } from "@/components/common/money-text";
 import { LinenCountVoid } from "@/components/linen/linen-count-void";
 import { LinenParEditor } from "@/components/linen/linen-par-editor";
 import { PageHeader } from "@/components/shell/page-header";
@@ -95,7 +95,7 @@ export default async function LinenStockPage({
                   <td className="px-3 py-2 text-right tabular-nums">{formatNumber(r.last_qty)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatNumber(r.shortfall)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatNumber(r.prev_qty)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{formatNumber(r.change)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{formatNumberSigned(r.change)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatNumber(r.reported_missing)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatNumber(r.reported_damaged)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatNumber(r.unexplained)}</td>
@@ -118,7 +118,6 @@ export default async function LinenStockPage({
 
       {parRes.data.items.length > 0 ? (
         <LinenParEditor
-          key={parRes.data.items.map((i) => `${i.item_id}=${i.par_qty}`).join(",")}
           propertyId={propertyId}
           items={parRes.data.items}
           editable={parRes.data.editable}

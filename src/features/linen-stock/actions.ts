@@ -16,8 +16,8 @@ function extractRpcCode(message: string): string | null {
 }
 
 const uuid = z.string().uuid();
-// Số lượng chuyển nguyên văn cho Postgres: số nguyên hoặc tối đa 4 chữ số thập phân.
-const qty = z.string().trim().regex(/^\d{1,7}([.,]\d{1,4})?$/);
+// Đồ vải đếm theo cái: chỉ nhận số nguyên không dấu chấm/phẩy ("1.000" từng bị đọc thành 1 — Muse PAR-02).
+const qty = z.string().trim().regex(/^\d{1,7}$/);
 
 async function rpc(fn: string, args: Record<string, unknown>) {
   const supabase = (await createClient()) as unknown as SupabaseClient;

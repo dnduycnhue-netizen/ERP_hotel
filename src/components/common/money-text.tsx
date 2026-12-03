@@ -40,6 +40,24 @@ export function formatNumber(
   }).format(parsed);
 }
 
+/** Như `formatNumber` nhưng số dương có dấu "+" (cột chênh lệch/thay đổi): +2, −6, 0. */
+export function formatNumberSigned(
+  value: number | string | null | undefined,
+): string {
+  const text = formatNumber(value);
+  const n = typeof value === "string" ? Number(value) : value;
+  return typeof n === "number" && Number.isFinite(n) && n > 0 ? `+${text}` : text;
+}
+
+/** Như `formatMoney` nhưng số dương có dấu "+". */
+export function formatMoneySigned(
+  amount: number | string | null | undefined,
+): string {
+  const text = formatMoney(amount);
+  const n = typeof amount === "string" ? Number(amount) : amount;
+  return typeof n === "number" && Number.isFinite(n) && n > 0 ? `+${text}` : text;
+}
+
 export function MoneyText({
   amount,
   className,
