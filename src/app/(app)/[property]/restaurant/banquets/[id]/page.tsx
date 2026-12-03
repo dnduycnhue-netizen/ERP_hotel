@@ -13,6 +13,9 @@ import {
 } from "@/features/restaurant/queries";
 import { vi } from "@/i18n/vi";
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function banquetDocStatus(status: string) {
   if (status === "new") return "new" as const;
   if (status === "confirmed") return "confirmed" as const;
@@ -34,6 +37,12 @@ export default async function BanquetDetailPage({
   params: Promise<{ property: string; id: string }>;
 }) {
   const { property: propertyId, id: banquetId } = await params;
+
+  // Id sai định dạng UUID (vd /banquets/abc) -> 404, đừng để query uuid
+  // lỗi rồi rơi vào trang lỗi chung (BEO-02).
+  if (!UUID_RE.test(banquetId)) {
+    notFound();
+  }
 
   const [res, recipesRes, hallsRes, perms] = await Promise.all([
     getBanquet(propertyId, banquetId),
