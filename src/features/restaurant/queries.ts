@@ -698,7 +698,9 @@ export async function getBanquet(
     qty: d.qty,
     unit_price: d.unit_price,
     note: d.note,
-  }));
+  }))
+    // Thứ tự cố định: theo mã món rồi tên (các dòng nhập cùng lúc có chung created_at nên không ổn định).
+    .sort((a, b) => a.recipe_code.localeCompare(b.recipe_code) || a.recipe_name.localeCompare(b.recipe_name));
   return {
     ok: true,
     data: {

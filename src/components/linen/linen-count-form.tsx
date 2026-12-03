@@ -6,12 +6,21 @@ import { Button } from "@/components/ui/button";
 import { submitLinenCountAction } from "@/features/linen-stock/actions";
 import type { LinenCountForm } from "@/features/linen-stock/types";
 import { vi } from "@/i18n/vi";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 /**
  * Form đếm tồn đồ vải MÙ: chỉ tên, đơn vị, ô nhập (để trống, không điền sẵn 0).
  * Không par, không số đếm lần trước. Luật (một lần mỗi ngày, mặt hàng hợp lệ) do RPC kiểm.
  */
-export function LinenCountFormView({ propertyId, form }: { propertyId: string; form: LinenCountForm }) {
+export function LinenCountFormView({
+  propertyId,
+  form,
+  uomNames,
+}: {
+  propertyId: string;
+  form: LinenCountForm;
+  uomNames: UomNames;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [qty, setQty] = useState<Record<string, string>>({});
@@ -58,7 +67,7 @@ export function LinenCountFormView({ propertyId, form }: { propertyId: string; f
         {form.items.map((i) => (
           <label key={i.item_id} className="space-y-1 text-base">
             <span className="block font-medium">
-              {i.name} ({i.uom})
+              {i.name} ({resolveUomName(uomNames, i.uom)})
             </span>
             <input
               type="text"
