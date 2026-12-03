@@ -38,6 +38,10 @@ Tạo bởi `report_build_daily(p_date)` lúc 07:30, lưu `report_snapshots`, g�
 | `AVT_DAILY` (P2) | Tổng lệch AvT ngày > 2.000.000đ/KS | red | Zalo | Không |
 | `OVER_CEILING_APPROVED` | PO duyệt vượt giá trần | warn | App, gộp bản tin | Không |
 | `PRICE_SPIKE` | Giá nhập > TB 7 ngày + 10% | warn | App | Không |
+| `STOCK_EXPIRY` (Q332) | Có lô còn tồn đã hết hạn (đỏ) hoặc còn ≤ 7 ngày (vàng); quét 07:45 mỗi ngày, tối đa 1 cảnh báo/ngày/KS | red/warn | App | Không |
+| `BUDGET_OVER` (Q332) | Khoản mục chi phí tháng này dùng ≥ 80% ngân sách (vàng) hoặc vượt (đỏ); mỗi khoản mục + tháng + mức chỉ cảnh báo 1 lần | warn/red | App | Không |
+| `LINEN_BELOW_PAR` (Q332) | Lần đếm đồ vải gần nhất có mặt hàng dưới par (đỏ khi thiếu ≥ 20% par); 1 lần/lần đếm | warn/red | App | Không |
+| `LINEN_UNEXPLAINED` (Q332) | Hao hụt đồ vải chưa giải thích ≥ 3% (vàng) / ≥ 10% (đỏ) số đếm trước; 1 lần/lần đếm | warn/red | App | Không |
 | `WASTE_LARGE` | Phiếu hủy > 1.000.000đ | warn | App | Không |
 | `MINIBAR_MISMATCH` | Đối soát minibar lệch ≠ 0 | red | App + bản tin | Không |
 | `ADVANCE_OVERDUE` | Tạm ứng quá 24h | warn | Email tuần + bản tin | Không |

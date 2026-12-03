@@ -9748,6 +9748,17 @@ export type Database = {
         Returns: boolean
       }
       _budget_month: { Args: { p_month: string }; Returns: string }
+      _budget_status_rows: {
+        Args: { p_month: string; p_property: string }
+        Returns: {
+          actual: number
+          budget: number
+          category_id: string
+          name: string
+          status: string
+          used_pct: number
+        }[]
+      }
       _build_daily_brief: {
         Args: { p_date: string; p_property_id: string }
         Returns: Json
@@ -9913,6 +9924,7 @@ export type Database = {
           uom: string
         }[]
       }
+      _linen_stock_items: { Args: { p_property: string }; Returns: Json }
       _maint_assignees: {
         Args: { p_property: string }
         Returns: {
@@ -11144,6 +11156,11 @@ export type Database = {
       }
       notification_worker: { Args: Record<PropertyKey, never>; Returns: Json }
       num_failed: { Args: Record<PropertyKey, never>; Returns: number }
+      ops_alerts_scan: {
+        Args: { p_date?: string; p_property: string }
+        Returns: Json
+      }
+      ops_alerts_scan_all: { Args: Record<PropertyKey, never>; Returns: Json }
       os_name: { Args: Record<PropertyKey, never>; Returns: string }
       pass:
         | { Args: Record<PropertyKey, never>; Returns: string }
