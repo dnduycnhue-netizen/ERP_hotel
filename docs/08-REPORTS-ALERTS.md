@@ -42,6 +42,7 @@ Tạo bởi `report_build_daily(p_date)` lúc 07:30, lưu `report_snapshots`, g�
 | `BUDGET_OVER` (Q332) | Khoản mục chi phí tháng này dùng ≥ 80% ngân sách (vàng) hoặc vượt (đỏ); mỗi khoản mục + tháng + mức chỉ cảnh báo 1 lần | warn/red | App | Không |
 | `LINEN_BELOW_PAR` (Q332) | Lần đếm đồ vải gần nhất có mặt hàng dưới par (đỏ khi thiếu ≥ 20% par); 1 lần/lần đếm | warn/red | App | Không |
 | `BREAKDOWN_YIELD_LOW` (Q339) | Biên bản pha lóc được duyệt có yield thực tế thấp hơn chuẩn trừ dung sai; tạo ngay khi duyệt | warn | App | Không |
+| `PRODUCTION_OVERUSE` (Q341) | Phiếu sản xuất lô được duyệt có giá trị nguyên liệu thực dùng vượt định mức quá dung sai; tạo ngay khi duyệt | warn | App | Không |
 | `LINEN_UNEXPLAINED` (Q332) | Hao hụt đồ vải chưa giải thích ≥ 3% (vàng) / ≥ 10% (đỏ) số đếm trước; 1 lần/lần đếm | warn/red | App | Không |
 | `WASTE_LARGE` | Phiếu hủy > 1.000.000đ | warn | App | Không |
 | `MINIBAR_MISMATCH` | Đối soát minibar lệch ≠ 0 | red | App + bản tin | Không |
