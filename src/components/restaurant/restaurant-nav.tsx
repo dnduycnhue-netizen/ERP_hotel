@@ -20,6 +20,10 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
   const canReviewSpirit = useCan("spirit.weigh.review");
   const canReviewKeyCount = useCan("keycount.review");
   const canViewAvt = useCan("avt.view");
+  const canRecordBreakdown = useCan("breakdown.record");
+  const canViewBreakdown = useCan("breakdown.view");
+  const canApproveBreakdown = useCan("breakdown.approve");
+  const canManageStandard = useCan("breakdown.standard.manage");
   const canRequestComp = useCan("restaurant.comp.request");
   const canApproveComp = useCan("restaurant.comp.approve");
 
@@ -96,6 +100,14 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
     });
   }
 
+  // Q339: tab "Pha lóc" (+ "Chuẩn yield" cho người xem/đặt chuẩn).
+  if (canRecordBreakdown || canViewBreakdown || canApproveBreakdown || canManageStandard) {
+    links.push({ href: `/${propertyId}/restaurant/breakdown`, label: vi.breakdown.nav });
+  }
+  if (canViewBreakdown || canApproveBreakdown || canManageStandard) {
+    links.push({ href: `/${propertyId}/restaurant/breakdown/standards`, label: vi.breakdown.standardsNav });
+  }
+
   if (links.length === 0) return null;
 
   return (
@@ -104,7 +116,9 @@ export function RestaurantNav({ propertyId }: { propertyId: string }) {
       className="flex flex-wrap gap-1 border-b pb-2 print:hidden"
     >
       {links.map((link) => {
-        const active = pathname.startsWith(link.href);
+        const active =
+          pathname.startsWith(link.href) &&
+          !(link.href.endsWith("/restaurant/breakdown") && pathname.includes("/restaurant/breakdown/standards"));
         return (
           <Link
             key={link.href}

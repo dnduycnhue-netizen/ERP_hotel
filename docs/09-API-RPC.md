@@ -328,6 +328,13 @@ Mã lỗi: `ERR_FORBIDDEN:<quyền>` (42501), `ERR_INVALID_VALUE`, `ERR_INVALID_
 | RPC | Tham số | Trả về / quyền |
 |---|---|---|
 | `avt_daily` | `p_property, p_date` (mặc định hôm qua) | `avt.view`: `{ ok, date, rows, totals{loss_value, gain_value, net_value, over_count, unknown_cost_count, lines} }` |
+| `breakdown_items` | `p_property` | `breakdown.record` hoặc xem: `{ ok, items[{item_id, code, name, uom}] }` (không lộ chuẩn yield) |
+| `breakdown_create` | `p_property, p_warehouse, p_raw_item, p_raw_qty, p_lines[{item_id, qty}], p_note` | `breakdown.record`: tạo biên bản `submitted`, chặn tổng thành phẩm > thô (`ERR_BREAKDOWN_MASS_EXCEEDED`), khác đơn vị (`ERR_BREAKDOWN_UOM`); trả `{ ok, id, doc_no, loss_qty }` |
+| `breakdown_approve` | `p_property, p_id, p_note` | `breakdown.approve`, SoD `SOD_YIELD`: ghi sổ `production_out` thô + `production_in` thành phẩm (giá vốn thô chia theo khối lượng thành phẩm), cảnh báo `BREAKDOWN_YIELD_LOW`; trả `{ ok, actual_pct, std_pct, alert, unit_cost }` |
+| `breakdown_reject` / `breakdown_reverse` | `p_property, p_id, p_reason` | `breakdown.approve`: từ chối biên bản chờ duyệt / đảo biên bản đã ghi sổ (bút toán đảo) |
+| `breakdown_list` / `breakdown_get` | `p_property, p_from, p_to, p_status` / `p_property, p_id` | người xem thấy tất cả + chênh lệch so với chuẩn; người lập chỉ thấy biên bản của mình, không thấy chuẩn |
+| `breakdown_standard_list` / `breakdown_standard_save` | `p_property` / `p_property, p_raw_item, p_tolerance, p_lines[{output_item_id, yield_pct}]` | xem / `breakdown.standard.manage`: thay toàn bộ chuẩn của một nguyên liệu thô (tổng ≤ 100%, cùng đơn vị) |
+| `breakdown_report` | `p_property, p_from, p_to` | `breakdown.view`: theo nguyên liệu thô — yield thực tế, chuẩn, chênh lệch điểm %, giá trị hao hụt |
 | `avt_trend` | `p_property, p_days` (1–60) | `avt.view`: `{ ok, days[{date, loss_value, gain_value, net_value, over_count, lines}] }` |
 
 Mã lỗi: `ERR_FORBIDDEN:avt.view` (42501), `ERR_INVALID_VALUE`.
