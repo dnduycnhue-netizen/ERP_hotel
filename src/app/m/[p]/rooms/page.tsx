@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ErrorState } from "@/components/common/error-state";
 import { RoomStatusBoard } from "@/components/housekeeping/room-status-board";
 import { getMyRooms } from "@/features/hk-assign/queries";
@@ -27,6 +28,8 @@ export default async function MobileRoomsPage({
     supabase.rpc("my_permissions", { p_property: propertyId }),
   ]);
   if (!res.ok) {
+    // Không có quyền xem bảng phòng: 404 như các khu khác, không lộ tên quyền.
+    if (!(myPerms.data ?? []).includes("room.status.view")) notFound();
     return <ErrorState description={res.error} />;
   }
   const canCountLinen = (myPerms.data ?? []).includes("linen.count");

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ErrorState } from "@/components/common/error-state";
 import { LinenCountFormView } from "@/components/linen/linen-count-form";
+import { getUomNames } from "@/lib/uom/server";
 import { getLinenCountForm } from "@/features/linen-stock/queries";
 import { vi } from "@/i18n/vi";
 
@@ -32,7 +33,7 @@ export default async function MobileLinenCountPage({
         <ArrowLeft className="size-5" aria-hidden />
         {vi.common.back}
       </Link>
-      <LinenCountFormView propertyId={propertyId} form={res.data} />
+      <LinenCountFormView propertyId={propertyId} form={res.data} uomNames={await getUomNames()} />
     </div>
   );
 }

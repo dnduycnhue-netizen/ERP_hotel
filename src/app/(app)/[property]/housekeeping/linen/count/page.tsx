@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ErrorState } from "@/components/common/error-state";
 import { LinenCountFormView } from "@/components/linen/linen-count-form";
+import { getUomNames } from "@/lib/uom/server";
 import { PageHeader } from "@/components/shell/page-header";
 import { getLinenCountForm } from "@/features/linen-stock/queries";
 import { vi } from "@/i18n/vi";
@@ -29,7 +30,7 @@ export default async function LinenCountPage({
       <Link href={`/${propertyId}/housekeeping/linen`} className="inline-block rounded-lg border px-3 py-2 text-sm hover:bg-muted">
         {vi.linen.title}
       </Link>
-      <LinenCountFormView propertyId={propertyId} form={res.data} />
+      <LinenCountFormView propertyId={propertyId} form={res.data} uomNames={await getUomNames()} />
     </div>
   );
 }
