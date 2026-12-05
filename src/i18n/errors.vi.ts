@@ -194,6 +194,7 @@ export const rpcErrorMessages: Record<string, string> = {
   ERR_BREAKDOWN_UOM:
     "Thành phẩm phải cùng đơn vị tính với nguyên liệu thô (ví dụ cùng là Kg).",
   ERR_BREAKDOWN_YIELD_OVER_100: "Tổng tỷ lệ yield chuẩn không được vượt 100%.",
+  ERR_LAUNDRY_NOT_FOUND: "Không tìm thấy mẻ giặt nội bộ.",
   ERR_GARBAGE_NOT_FOUND: "Không tìm thấy dòng nhật ký rác thải.",
   ERR_USALI_ALLOCATION_OVER_100: "Tổng tỷ lệ phân bổ của một bộ phận không được vượt 100%.",
   ERR_USALI_DEPARTMENT_UNKNOWN:
