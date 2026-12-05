@@ -36,14 +36,18 @@ export async function callExportRpc(
   from: string,
   to: string,
 ): Promise<ExportRpcResult> {
-  const caller = supabase.rpc.bind(supabase) as unknown as (
-    fn: string,
-    args: Record<string, unknown>,
-  ) => Promise<{
-    data: ExportPayload | null;
-    error: { message: string; code?: string } | null;
-  }>;
-  const { data, error } = await caller(fn, {
+  // Ép kiểu NGAY tại client (không `.bind` lên `supabase.rpc`): khi `database.types.ts` lớn, suy luận
+  // kiểu của `supabase.rpc.bind` vượt độ sâu (TS2589). Vẫn gọi như method để giữ `this`.
+  const client = supabase as unknown as {
+    rpc: (
+      fn: string,
+      args: Record<string, unknown>,
+    ) => PromiseLike<{
+      data: ExportPayload | null;
+      error: { message: string; code?: string } | null;
+    }>;
+  };
+  const { data, error } = await client.rpc(fn, {
     p_legal_entity_id: entityId,
     p_from: from,
     p_to: to,
@@ -85,14 +89,17 @@ export async function callJsonRpc(
   fn: string,
   args: Record<string, unknown>,
 ): Promise<JsonRpcResult> {
-  const caller = supabase.rpc.bind(supabase) as unknown as (
-    fn: string,
-    args: Record<string, unknown>,
-  ) => Promise<{
-    data: unknown;
-    error: { message: string; code?: string } | null;
-  }>;
-  const { data, error } = await caller(fn, args);
+  // Xem ghi chú ở `callExportRpc`: ép kiểu tại client, gọi như method (giữ `this`), tránh TS2589.
+  const client = supabase as unknown as {
+    rpc: (
+      fn: string,
+      args: Record<string, unknown>,
+    ) => PromiseLike<{
+      data: unknown;
+      error: { message: string; code?: string } | null;
+    }>;
+  };
+  const { data, error } = await client.rpc(fn, args);
   if (error) {
     const parsed = parseRpcError(error.message);
     return {
