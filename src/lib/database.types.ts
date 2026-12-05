@@ -12367,6 +12367,10 @@ export type Database = {
         }
         Returns: Json
       }
+      usali_report: {
+        Args: { p_month?: string; p_property: string }
+        Returns: Json
+      }
       user_has_perm: {
         Args: {
           p_perm: string
