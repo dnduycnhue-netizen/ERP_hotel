@@ -405,7 +405,7 @@ export async function getCountSheetItems(
 /** Quyền kiểm kê của người gọi tại 1 property. */
 export async function getCountPerms(propertyId: string): Promise<CountPerms> {
   const supabase = await createClient();
-  const caller = supabase.rpc.bind(supabase) as unknown as (
+  const caller = ((supabase as unknown) as { rpc: (...args: never[]) => unknown }).rpc.bind(supabase) as unknown as (
     fn: string,
     args: Record<string, unknown>,
   ) => Promise<{ data: string[] | null; error: { message: string } | null }>;

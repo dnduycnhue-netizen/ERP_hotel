@@ -28,7 +28,7 @@ export async function callMasterRpc<T>(
   fn: string,
   args: Record<string, unknown>,
 ): Promise<MasterActionResult<T>> {
-  const caller = supabase.rpc.bind(supabase) as unknown as (
+  const caller = ((supabase as unknown) as { rpc: (...args: never[]) => unknown }).rpc.bind(supabase) as unknown as (
     fn: string,
     args: Record<string, unknown>,
   ) => Promise<{

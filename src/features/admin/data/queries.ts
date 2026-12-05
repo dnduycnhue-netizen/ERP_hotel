@@ -111,7 +111,7 @@ export async function hasChainPerm(
   supabase: Client,
   perm: string,
 ): Promise<boolean> {
-  const caller = supabase.rpc.bind(supabase) as unknown as (
+  const caller = ((supabase as unknown) as { rpc: (...args: never[]) => unknown }).rpc.bind(supabase) as unknown as (
     fn: string,
     args: { p_property: string | null; p_perm: string },
   ) => Promise<{ data: boolean | null; error: unknown }>;

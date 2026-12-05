@@ -45,7 +45,7 @@ export async function importPosAction(
   }
   const supabase = await createClient();
   // `.bind` bắt buộc: tách method ra khỏi client làm mất `this` (lỗi ERROR755103700).
-  const caller = supabase.rpc.bind(supabase) as unknown as (
+  const caller = ((supabase as unknown) as { rpc: (...args: never[]) => unknown }).rpc.bind(supabase) as unknown as (
     fn: string,
     args: Record<string, unknown>,
   ) => Promise<{
