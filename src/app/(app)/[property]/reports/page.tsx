@@ -38,6 +38,18 @@ export default async function ReportsIndexPage({
           ))}
         </div>
       )}
+      {perms.RPT_OPEX ? (
+        <article className="rounded-lg border p-4">
+          <h2 className="text-base font-semibold">{vi.usali.title}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{vi.usali.description}</p>
+          <Link
+            href={`/${property}/reports/usali`}
+            className="mt-3 inline-flex h-8 items-center justify-center rounded-lg border border-border bg-background px-2.5 text-sm font-medium hover:bg-muted"
+          >
+            {vi.reports.viewReport}
+          </Link>
+        </article>
+      ) : null}
     </div>
   );
 }

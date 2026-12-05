@@ -1,0 +1,65 @@
+# Giao việc cho Muse — kiểm live Wave-2 + Q342/Q343/Q344 (05/12/2026)
+
+> Người giao: Claude Code (theo yêu cầu Duy). Làm **một mình, tuần tự**, chỉ **kiểm bằng trình duyệt**. Không sửa code, không tạo nhánh, không commit (trừ file báo cáo, để nguyên chưa commit).
+> Main đã deploy: `e2b2099`. Đọc trước: `AGENTS.md`, `docs/modules/M12-chain-compare.md`, `docs/modules/M06g-breakdown-yield.md`, `docs/modules/M06h-production-batches.md`.
+> Mật khẩu chung Duy dán riêng trong chat; không ghi vào file/log/báo cáo. Đăng nhập gõ tay cả hai ô.
+
+## Luật
+1. Chỉ giao diện web, tài khoản `uat.*`, khách sạn **TEST47**. Không SQL/CLI/RPC trực tiếp. Không đổi cấu hình, vai trò, quyền, khóa kỳ.
+2. Dữ liệu tạo thêm gắn ghi chú **"[GIẢ LẬP-Muse]"**. Không xóa dữ liệu có sẵn. Không bật quy tắc AVT_DAILY.
+3. Mỗi bước: **Đạt / Không đạt / Không kiểm được** + thông báo/số liệu nguyên văn. Không bịa. Kẹt > 20 phút → bỏ qua, ghi lý do.
+4. Không kiểm được 390px / in ấn trên cloud browser: ghi "Không kiểm được", đừng cố.
+5. Báo cáo: `docs/go-live/muse-report-wave2-verify.md` (bảng W–bước, lỗi mới có mức độ + bước tái hiện, dữ liệu test tạo ra, việc bỏ dở).
+
+## W1. Biến động giá nhập (Q335) — `/procurement/price-variance`
+1. Tài khoản có `stock.view_value` (thử `uat.gm`, `uat.cost_controller`, `uat.owner`): tab "Biến động giá" có trong khu Thu mua; trang có bảng 12 cột, dòng kỳ trước, lối tắt 30/90 ngày.
+2. `uat.storekeeper`, `uat.receiver`: **không** thấy tab; gõ thẳng URL → 404 chung, không lộ tên quyền.
+3. Ngày: `?from=2026-13-45` hoặc Từ > Đến hoặc > 365 ngày → về mặc định 30 ngày, không lỗi 500.
+4. Số liệu: chọn 2–3 mặt hàng, đối chiếu giá nhập với thẻ kho/phiếu nhận; % có dấu +/−, tiền dấu chấm + "đ".
+5. 4 trạng thái: khoảng rỗng ("Chưa có dữ liệu"), đang tải, có dữ liệu.
+
+## W2. Menu Engineering (Q336) + Flash cost F&B (Q337)
+Quyền `report.view.rpt_fnb_revenue`: thấy 2 tab "Menu Engineering", "Flash cost" ở khu Nhà hàng (thử `uat.gm`, `uat.owner`, `uat.cost_controller`; `uat.storekeeper`/`uat.receiver` → không thấy, URL trực tiếp 404).
+- **Menu Engineering** `/restaurant/menu-engineering`: mặc định 30 ngày, 4 thẻ tóm tắt, badge 5 loại (Ngôi sao/Bò cày/Câu đố/Chó/Chưa tính được), lọc `?class=`; `?class=abc` giữ toàn bộ; ngày sai → mặc định. Kiểm 2–3 món: số phần bán, giá bán, giá vốn/phần có hợp lý, phân loại đúng quy tắc (xem tooltip/ghi chú trang).
+- **Flash cost** `/restaurant/flash-cost`: mặc định hôm qua; khối "Ngày" và "Lũy kế tháng" mỗi khối 7 thẻ; bảng theo nguồn (chỉ nguồn có dữ liệu) và theo nhóm món ("Chưa phân nhóm" khi nhóm rỗng; buffet không vào nhóm). **Đối chiếu "chênh lệch AvT" với trang AvT hằng ngày cùng ngày** (phải khớp). Ngày sai → hôm qua.
+- Hai trang: số tiền/phần trăm không có chữ Anh/mã thô; không lỗi console.
+
+## W3. Sản xuất lô + Pha lóc — 9 bản sửa (W2-C)
+Theo `docs/go-live/muse-handoff-production.md` cho phần chưa kiểm; riêng 9 mục sửa:
+1. PRD-01/A2: `uat.chef` gõ `/restaurant/production/standards` và `/restaurant/breakdown/standards` → 404 chung (không lộ `production.view`/`breakdown.view`).
+2. PRD-02: lỗi theo trường ngay khi gõ (0, âm, sai định dạng, trùng dòng); nút Gửi chỉ bật khi hết lỗi; dung sai −5 và 150 → "Dung sai phải là số từ 0 đến 100…"; chuẩn yield tổng > 100 → báo **"Tổng tỷ lệ yield chuẩn không được vượt 100%."** (BKD-01, trước là lỗi chung).
+3. PRD-03: trang phiếu sản xuất (người có quyền xem chuẩn) có dòng "Dung sai: x%".
+4. PRD-05: phiếu Chờ duyệt có dòng dùng vượt kỳ vọng → dòng đỏ trước khi duyệt. Ghi nhận cả dương tính giả (dòng lệch trái chiều).
+5. PRD-06: sau lưu định mức/chuẩn yield, toast "Đã lưu…" còn thấy sau refresh; danh sách cập nhật ngay.
+6. PRD-07: nút Xóa định mức hỏi xác nhận **ngay trên trang** (không hộp thoại trình duyệt).
+7. PRD-08: Từ > Đến → "Từ ngày không được sau Đến ngày…", không gọi API.
+8. BKD-02: duyệt/từ chối/đảo xong, nút biến mất và trạng thái đổi ngay không cần tải lại.
+9. Trang chi tiết hai loại phiếu có dòng "Người lập: <tên>".
+
+## W4. Cảnh báo pha lóc / sản xuất lô (Q343) — quan trọng
+1. `uat.outlet_head` (hoặc người duyệt) duyệt phiếu pha lóc yield thấp hơn chuẩn − dung sai → mở chuông/`/alerts`: có `BREAKDOWN_YIELD_LOW`? Ghi **giờ duyệt và giờ cảnh báo xuất hiện** (trước đây trễ ~20 phút; tải lại `/alerts` mỗi 2 phút tối đa 30 phút, ghi lại thời điểm đầu tiên thấy).
+2. Tương tự phiếu sản xuất lô vượt định mức quá dung sai → `PRODUCTION_OVERUSE`.
+3. Người lập (`uat.chef`) có thấy các cảnh báo này không? (Mong đợi: **không**.) `uat.gm`, `uat.owner`, `uat.cost_controller`: có.
+4. Cảnh báo cũ của ca trước (13:59 và 16:34 ngày 03/12) nay có hiện cho gm không?
+
+## W5. So sánh chéo khách sạn (Q342) — `/{property}/chain-compare`
+1. Tài khoản có `chain.compare.view` (`uat.gm`, `uat.owner`, `uat.cost_controller`, `uat.internal_audit`): menu "So sánh khách sạn" trong nhóm Báo cáo; bảng 12 cột, dòng "Toàn bộ (N khách sạn)".
+2. Ghi **bao nhiêu khách sạn** mỗi tài khoản thấy (gm chỉ ở TEST47 → 1 dòng là đúng; owner có thể thấy nhiều).
+3. `uat.storekeeper`/`uat.receiver`/`uat.chef`: không thấy menu; URL trực tiếp → thông báo không đủ quyền tiếng Việt hoặc 404, không mã thô.
+4. Bộ lọc: mặc định đầu tháng → hôm qua; Từ > Đến, khoảng > 366 ngày → thông báo tiếng Việt, không 500.
+5. Số liệu TEST47: công suất = Σ phòng bán ÷ Σ phòng khả dụng (đối chiếu trang PMS hằng ngày); doanh thu F&B và % giá vốn khớp Flash cost cùng khoảng; cảnh báo đỏ chưa xử lý khớp số trên `/alerts` (cùng khách sạn).
+6. Ghi chú cuối bảng có đủ (khoảng ngày, tô đỏ, giá vốn, doanh thu chỉ tính món biết giá vốn).
+
+## W6. Ghi chú đếm tồn đồ vải (Q344) — `/housekeeping/linen/stock`
+Người có quyền đếm (`uat.hk_supervisor` hoặc `uat.hk_attendant`) nộp một lần đếm có ghi chú "[GIẢ LẬP-Muse] ghi chu dem" (nếu hôm nay đã đếm thì dùng phản hồi "đã đếm" và ghi "Không kiểm được"). Người xem tồn (gm/`uat.hk_supervisor`): dòng "Ghi chú lần đếm: …" hiện cùng dòng ngày/người đếm; lần đếm không ghi chú → không hiện dòng ghi chú. Người đếm "mù" vẫn không xem được báo cáo tồn.
+
+## W7. Các bản sửa nhỏ (W2-D/E)
+- **NEW-01**: đếm Key Items lệch vượt ngưỡng → thông báo hiện **đúng 1 lần** (toast/banner), đổi kho xóa thông báo.
+- **COMP-01**: Tặng món — mỗi thao tác (tạo, duyệt, từ chối, hủy) làm danh sách cập nhật ngay, cả desktop và mobile.
+- **RS-01 (SoD)**: 2 phòng Sạch — một phòng do chính người xem đặt Sạch (nút "Đã kiểm" **phải biến mất**), một phòng do người khác đặt (nút còn). Ghi nhận: attendant vẫn thấy "Báo hỏng" trên phòng Sạch (chưa sửa, chờ Duy quyết).
+- **Guard mobile**: tài khoản không có `keycount.perform` gõ `/m/<KS>/restaurant/key-count` → 404, không lộ tên quyền.
+- **BEO-02/03**: `/restaurant/banquets/abc` và `/abc/beo` → 404 chung; cột ngày danh sách tiệc dạng `10/12/2026 18:00–21:00`.
+- **AvT**: `/restaurant/avt?date=2026-13-45` → chuyển về `?date=<hôm qua>`; không tham số → hôm qua, không chuyển hướng.
+
+## Báo cáo
+Bảng W1–W7 theo bước; mục "Lỗi mới" (mức: chặn / sai số liệu / giao diện); "Quan sát"; dữ liệu test đã tạo (số phiếu); "Chuyển Claude Code" (chỉ lỗi DB/RPC/quyền); "Cần Duy quyết".
