@@ -33,6 +33,8 @@ export default async function ProcurementLayout({
     perms.has("service.accept") ||
     // Q290: người chỉ được xem điểm NCC vẫn phải vào được khu Thu mua.
     perms.has("supplier.score.view") ||
+    // Q335/W2-A: người chỉ được xem giá vẫn phải vào được khu Thu mua.
+    perms.has("stock.view_value") ||
     // Q293: người chỉ được xem/nhập/chọn báo giá vẫn phải vào được khu Thu mua.
     perms.has("quote.view") ||
     perms.has("quote.enter") ||
