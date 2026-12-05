@@ -3549,6 +3549,92 @@ export type Database = {
           },
         ]
       }
+      laundry_runs: {
+        Row: {
+          business_date: string
+          chemical_cost: number
+          created_at: string
+          created_by: string
+          cycles: number
+          energy_cost: number
+          id: string
+          legal_entity_id: string
+          load_type: string
+          note: string | null
+          org_id: string
+          property_id: string
+          status: string
+          updated_at: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+          weight_kg: number
+        }
+        ComputedFields: never
+        Insert: {
+          business_date: string
+          chemical_cost?: number
+          created_at?: string
+          created_by?: string
+          cycles?: number
+          energy_cost?: number
+          id?: string
+          legal_entity_id: string
+          load_type: string
+          note?: string | null
+          org_id: string
+          property_id: string
+          status?: string
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          weight_kg: number
+        }
+        Update: {
+          business_date?: string
+          chemical_cost?: number
+          created_at?: string
+          created_by?: string
+          cycles?: number
+          energy_cost?: number
+          id?: string
+          legal_entity_id?: string
+          load_type?: string
+          note?: string | null
+          org_id?: string
+          property_id?: string
+          status?: string
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          weight_kg?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "laundry_runs_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laundry_runs_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laundry_runs_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       legal_entities: {
         Row: {
           accounting_regime: string
@@ -11619,6 +11705,36 @@ export type Database = {
       }
       keyitem_count_void: {
         Args: { p_reason: string; p_session: string }
+        Returns: Json
+      }
+      laundry_list: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
+      laundry_record: {
+        Args: {
+          p_chemical_cost?: number
+          p_cycles?: number
+          p_date: string
+          p_energy_cost?: number
+          p_load_type: string
+          p_note?: string
+          p_property: string
+          p_weight_kg: number
+        }
+        Returns: Json
+      }
+      laundry_report: {
+        Args: {
+          p_external_price?: number
+          p_from: string
+          p_property: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      laundry_void: {
+        Args: { p_id: string; p_property: string; p_reason: string }
         Returns: Json
       }
       linen_cancel: {
