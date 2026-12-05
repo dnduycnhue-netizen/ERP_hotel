@@ -9452,6 +9452,58 @@ export type Database = {
         }
         Relationships: []
       }
+      usali_allocations: {
+        Row: {
+          created_at: string
+          id: string
+          org_id: string
+          pct: number
+          property_id: string
+          source_department: string
+          target_department: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          org_id: string
+          pct: number
+          property_id: string
+          source_department: string
+          target_department: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          org_id?: string
+          pct?: number
+          property_id?: string
+          source_department?: string
+          target_department?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usali_allocations_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "usali_allocations_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_permission_overrides: {
         Row: {
           created_at: string
@@ -12365,6 +12417,11 @@ export type Database = {
           p_shift?: string
           p_trolley_wh: string
         }
+        Returns: Json
+      }
+      usali_allocation_list: { Args: { p_property: string }; Returns: Json }
+      usali_allocation_save: {
+        Args: { p_lines: Json; p_property: string; p_source: string }
         Returns: Json
       }
       usali_report: {
