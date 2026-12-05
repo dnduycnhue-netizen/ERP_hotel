@@ -9566,6 +9566,104 @@ export type Database = {
           },
         ]
       }
+      uniform_issues: {
+        Row: {
+          created_at: string
+          created_by: string
+          deduction_amount: number | null
+          department: string | null
+          employee_code: string
+          employee_name: string
+          id: string
+          issued_date: string
+          item_name: string
+          legal_entity_id: string
+          note: string | null
+          org_id: string
+          property_id: string
+          qty: number
+          resolve_note: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          resolved_date: string | null
+          size: string | null
+          status: string
+          unit_value: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          deduction_amount?: number | null
+          department?: string | null
+          employee_code: string
+          employee_name: string
+          id?: string
+          issued_date: string
+          item_name: string
+          legal_entity_id: string
+          note?: string | null
+          org_id: string
+          property_id: string
+          qty: number
+          resolve_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          resolved_date?: string | null
+          size?: string | null
+          status?: string
+          unit_value?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          deduction_amount?: number | null
+          department?: string | null
+          employee_code?: string
+          employee_name?: string
+          id?: string
+          issued_date?: string
+          item_name?: string
+          legal_entity_id?: string
+          note?: string | null
+          org_id?: string
+          property_id?: string
+          qty?: number
+          resolve_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          resolved_date?: string | null
+          size?: string | null
+          status?: string
+          unit_value?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "uniform_issues_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "uniform_issues_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "uniform_issues_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       uom_aliases: {
         Row: {
           alias: string
@@ -12640,6 +12738,46 @@ export type Database = {
           p_shift?: string
           p_trolley_wh: string
         }
+        Returns: Json
+      }
+      uniform_issue: {
+        Args: {
+          p_date: string
+          p_department: string
+          p_employee_code: string
+          p_employee_name: string
+          p_item_name: string
+          p_note: string
+          p_property: string
+          p_qty: number
+          p_size: string
+          p_unit_value: number
+        }
+        Returns: Json
+      }
+      uniform_list: {
+        Args: { p_property: string; p_search?: string; p_status?: string }
+        Returns: Json
+      }
+      uniform_mark_lost: {
+        Args: {
+          p_deduction: number
+          p_id: string
+          p_property: string
+          p_reason: string
+        }
+        Returns: Json
+      }
+      uniform_report: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
+      uniform_return: {
+        Args: { p_id: string; p_note?: string; p_property: string }
+        Returns: Json
+      }
+      uniform_void: {
+        Args: { p_id: string; p_property: string; p_reason: string }
         Returns: Json
       }
       usali_allocation_list: { Args: { p_property: string }; Returns: Json }
