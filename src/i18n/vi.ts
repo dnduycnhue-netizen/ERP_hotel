@@ -3702,6 +3702,7 @@ export const vi = {
     statusNoCount: "Chưa đếm",
     empty: "Chưa có mặt hàng đồ vải nào trong danh mục.",
     lastCount: "Lần đếm gần nhất: {date}{by}",
+    lastCountNote: "Ghi chú lần đếm: {note}",
     noCount: "Chưa có lần đếm nào.",
     unexplainedNote: "Chưa giải thích = (đếm trước − đếm này) − (thiếu + hỏng khai báo khi nhận giặt giữa hai lần đếm). Số dương là hao hụt chưa khai báo; số âm là có thêm đồ vải (mua mới, tìm thấy) hoặc đếm sai. Mua mới chưa được ghi nhận trong hệ thống.",
     parTitle: "Mức par",

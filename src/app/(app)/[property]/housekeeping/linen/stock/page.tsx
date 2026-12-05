@@ -70,6 +70,11 @@ export default async function LinenStockPage({
               .replace("{by}", report.last_count_by ? ` — ${report.last_count_by}` : "")
           : vi.linenStock.noCount}
       </p>
+      {report.last_count_note ? (
+        <p className="whitespace-pre-line text-sm">
+          {vi.linenStock.lastCountNote.replace("{note}", report.last_count_note)}
+        </p>
+      ) : null}
 
       {report.items.length === 0 ? (
         <EmptyState description={vi.linenStock.empty} />
