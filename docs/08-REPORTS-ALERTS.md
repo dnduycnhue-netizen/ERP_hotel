@@ -12,6 +12,7 @@
 | `RPT_WASTE` | Hủy hàng | Theo lý do, outlet, người đề xuất; % doanh thu | `waste_reports` | Tuần |
 | `RPT_OPEX` | Chi phí vận hành theo khoản mục | Khoản mục × cost center × tháng; CPOR | moves + service + invoices | Tháng |
 | `RPT_MINIBAR` | Minibar | Doanh thu, giá vốn, lãi gộp từng món; đối soát thu; Lavie bán / Dasani cấp trên đêm phòng | minibar_* | Ngày / tháng |
+| (P3) Chi phí theo bộ phận USALI | Chi phí vận hành tháng gộp theo `cost_centers.usali_department`: tỷ trọng, tháng trước, CPOR, khoản mục lớn nhất (Q346, RPC `usali_report`, quyền `report.view.rpt_opex`, trang `/reports/usali`) | cùng nguồn `RPT_OPEX` | Tháng |
 | `RPT_AMENITY_CPOR` | Amenities | Tiêu hao, chi phí trên đêm phòng theo nhóm | trolley + pms | Tháng |
 | `RPT_DAILY_BRIEF` | Bản tin 8h | Tổng hợp cho chủ đầu tư (mục 2) | snapshot | Ngày |
 
