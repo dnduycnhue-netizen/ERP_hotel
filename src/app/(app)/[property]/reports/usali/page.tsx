@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { EmptyState } from "@/components/common/empty-state";
 import { ErrorState } from "@/components/common/error-state";
 import { formatMoney, formatNumber, formatNumberSigned } from "@/components/common/money-text";
@@ -25,7 +26,7 @@ export default async function UsaliPage({
   const sp = await searchParams;
   const res = await getUsaliReport(propertyId, validMonth(sp.month) ? sp.month : null);
   if (!res.ok) return <ErrorState description={res.error} />;
-  const { rows, totals, month, prev_month: prevMonth, rooms_sold: roomsSold } = res.data;
+  const { rows, totals, month, prev_month: prevMonth, rooms_sold: roomsSold, has_allocation: hasAlloc } = res.data;
 
   const th = "px-3 py-2 text-left font-medium";
   const thr = "px-3 py-2 text-right font-medium";
@@ -42,6 +43,9 @@ export default async function UsaliPage({
         <button type="submit" className="h-9 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
           {vi.usali.view}
         </button>
+        <Link className="ml-auto text-sm underline" href={`/${propertyId}/reports/usali/allocation`}>
+          {vi.usali.allocLink}
+        </Link>
       </form>
 
       {rows.length === 0 ? (
@@ -58,6 +62,14 @@ export default async function UsaliPage({
                   <th className={thr}>{vi.usali.colPrev.replace("{month}", prevMonth)}</th>
                   <th className={thr}>{vi.usali.colChange}</th>
                   <th className={thr}>{vi.usali.colCpor}</th>
+                  {hasAlloc ? (
+                    <>
+                      <th className={thr}>{vi.usali.colAllocOut}</th>
+                      <th className={thr}>{vi.usali.colAllocIn}</th>
+                      <th className={thr}>{vi.usali.colAfter}</th>
+                      <th className={thr}>{vi.usali.colAfterCpor}</th>
+                    </>
+                  ) : null}
                   <th className={th}>{vi.usali.colTopCategories}</th>
                 </tr>
               </thead>
@@ -70,6 +82,14 @@ export default async function UsaliPage({
                     <td className="px-3 py-2 text-right tabular-nums">{formatMoney(r.prev_cost)}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{pct(r.change_pct, true)}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{formatMoney(r.cpor)}</td>
+                    {hasAlloc ? (
+                      <>
+                        <td className="px-3 py-2 text-right tabular-nums">{formatMoney(r.allocated_out)}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{formatMoney(r.allocated_in)}</td>
+                        <td className="px-3 py-2 text-right font-medium tabular-nums">{formatMoney(r.after_cost)}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{formatMoney(r.after_cpor)}</td>
+                      </>
+                    ) : null}
                     <td className="px-3 py-2 text-xs">
                       {r.categories.length === 0
                         ? vi.common.noData
@@ -86,6 +106,7 @@ export default async function UsaliPage({
                   <td className="px-3 py-2 text-right tabular-nums">{formatMoney(totals.prev_cost)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{pct(totals.change_pct, true)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatMoney(totals.cpor)}</td>
+                  {hasAlloc ? <td className="px-3 py-2" colSpan={4} /> : null}
                   <td className="px-3 py-2" />
                 </tr>
               </tfoot>
@@ -94,6 +115,7 @@ export default async function UsaliPage({
           <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
             <li>{vi.usali.noteSource}</li>
             <li>{vi.usali.noteCpor.replace("{rooms}", formatNumber(roomsSold))}</li>
+            {hasAlloc ? <li>{vi.usali.allocNote}</li> : null}
             <li>{vi.usali.noteNoRevenue}</li>
           </ul>
         </>
