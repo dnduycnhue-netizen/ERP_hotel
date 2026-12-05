@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Trash2,
   Scale,
   BedDouble,
   Bell,
@@ -426,6 +427,15 @@ export const NAV_ITEMS: NavItem[] = [
     matchPrefix: (propertyId) => `/${propertyId}/chain-compare`,
     icon: Scale,
     visible: hasAny("chain.compare.view"),
+  },
+  {
+    key: "garbage",
+    group: "operations",
+    label: vi.garbage.nav,
+    href: (propertyId) => `/${propertyId}/garbage`,
+    matchPrefix: (propertyId) => `/${propertyId}/garbage`,
+    icon: Trash2,
+    visible: hasAny("garbage.record", "garbage.view"),
   },
   {
     key: "alerts",
