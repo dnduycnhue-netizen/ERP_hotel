@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { CompsBoard } from "@/components/restaurant/comps-board";
 import { ErrorState } from "@/components/common/error-state";
 import { listCompRecipes, listComps } from "@/features/comp/queries";
@@ -9,6 +10,9 @@ export default async function MobileCompsPage({
 }: {
   params: Promise<{ p: string }>;
 }) {
+  // Buộc render theo request (Q202/COMP-01): như trang văn phòng — không có
+  // dòng này, `router.refresh()` sau thao tác không tải lại danh sách.
+  await connection();
   const { p: propertyId } = await params;
   const [listRes, recipesRes] = await Promise.all([
     listComps(propertyId, null, null),
