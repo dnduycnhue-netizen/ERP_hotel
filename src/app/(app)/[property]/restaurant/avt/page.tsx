@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { EmptyState } from "@/components/common/empty-state";
 import { ErrorState } from "@/components/common/error-state";
 import { formatMoney, formatMoneySigned, formatNumber, formatNumberSigned } from "@/components/common/money-text";
@@ -42,6 +43,12 @@ export default async function AvtPage({
   const { property: propertyId } = await params;
   const sp = await searchParams;
   const yesterday = vnDate(-1);
+  // Tham số date sai (vd ?date=2026-13-45) thì rewrite URL về ngày mặc
+  // định (hôm qua) thay vì giữ tham số sai trên URL; không có tham số
+  // thì cứ mặc định hôm qua, không redirect.
+  if (sp.date !== undefined && !isValidDate(sp.date)) {
+    redirect(`/${propertyId}/restaurant/avt?date=${yesterday}`);
+  }
   const date = isValidDate(sp.date) ? sp.date! : yesterday;
   const [dayRes, trendRes, uomNames] = await Promise.all([
     getAvtDaily(propertyId, date),
