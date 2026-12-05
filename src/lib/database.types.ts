@@ -2389,6 +2389,89 @@ export type Database = {
           },
         ]
       }
+      garbage_logs: {
+        Row: {
+          business_date: string
+          category: string
+          collector: string | null
+          created_at: string
+          created_by: string
+          fee_amount: number
+          id: string
+          legal_entity_id: string
+          note: string | null
+          org_id: string
+          property_id: string
+          status: string
+          updated_at: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+          weight_kg: number
+        }
+        ComputedFields: never
+        Insert: {
+          business_date: string
+          category: string
+          collector?: string | null
+          created_at?: string
+          created_by?: string
+          fee_amount?: number
+          id?: string
+          legal_entity_id: string
+          note?: string | null
+          org_id: string
+          property_id: string
+          status?: string
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          weight_kg: number
+        }
+        Update: {
+          business_date?: string
+          category?: string
+          collector?: string | null
+          created_at?: string
+          created_by?: string
+          fee_amount?: number
+          id?: string
+          legal_entity_id?: string
+          note?: string | null
+          org_id?: string
+          property_id?: string
+          status?: string
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          weight_kg?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "garbage_logs_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "garbage_logs_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "garbage_logs_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       goods_receipt_lines: {
         Row: {
           accepted_qty_stock: number
@@ -11382,6 +11465,30 @@ export type Database = {
         Returns: Json
       }
       format_type_string: { Args: { "": string }; Returns: string }
+      garbage_list: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
+      garbage_record: {
+        Args: {
+          p_category: string
+          p_collector?: string
+          p_date: string
+          p_fee?: number
+          p_note?: string
+          p_property: string
+          p_weight_kg: number
+        }
+        Returns: Json
+      }
+      garbage_report: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
+      garbage_void: {
+        Args: { p_id: string; p_property: string; p_reason: string }
+        Returns: Json
+      }
       has_perm: {
         Args: { p_perm: string; p_property: string; p_warehouse?: string }
         Returns: boolean
