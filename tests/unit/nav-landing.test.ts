@@ -18,6 +18,21 @@ describe("procurementLandingPath", () => {
   it("chỉ có báo giá → báo giá", () => {
     expect(procurementLandingPath(P, new Set(["quote.view"]))).toBe("/p1/procurement/quotes");
   });
+  it("chỉ có xem giá → biến động giá", () => {
+    expect(procurementLandingPath(P, new Set(["stock.view_value"]))).toBe(
+      "/p1/procurement/price-variance",
+    );
+  });
+  it("vừa xem điểm NCC vừa xem giá → vẫn chấm điểm NCC", () => {
+    expect(
+      procurementLandingPath(P, new Set(["supplier.score.view", "stock.view_value"])),
+    ).toBe("/p1/procurement/supplier-scores");
+  });
+  it("vừa có quyền PR/PO vừa xem giá → vẫn yêu cầu mua", () => {
+    expect(procurementLandingPath(P, new Set(["po.view", "stock.view_value"]))).toBe(
+      "/p1/procurement/pr",
+    );
+  });
 });
 
 describe("inventoryLandingPath (menu Kho đi thẳng, bỏ hop /inventory)", () => {

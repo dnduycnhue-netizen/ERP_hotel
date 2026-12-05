@@ -120,8 +120,13 @@ export function MobileKeyItemCount({
         setError(res.error);
         return;
       }
-      if (onNotice) onNotice(res.data.message);
-      else setNotice(res.data.message);
+      // Chỉ giữ thông báo ra ngoài khi nộp xong hẳn (NEW-01): bước chuyển
+      // sang "đếm lại" / "chọn lý do" đã có khung vàng theo trạng thái phiếu
+      // sau khi tải lại — đưa thêm thông báo đó ra ngoài làm nó hiện 2 lần.
+      if (res.data.status === "submitted") {
+        if (onNotice) onNotice(res.data.message);
+        else setNotice(res.data.message);
+      }
       router.refresh();
     });
   }

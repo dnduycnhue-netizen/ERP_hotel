@@ -14,6 +14,8 @@ export function ProcurementNav({ propertyId }: { propertyId: string }) {
   // Q293: cả hai hook gọi vô điều kiện rồi mới OR (rules-of-hooks).
   const canViewQuotes = useCan("quote.view");
   const canEnterQuotes = useCan("quote.enter");
+  // Q335/W2-A: tab "Biến động giá" chỉ hiện khi có quyền xem giá (quy tắc 10).
+  const canViewPrice = useCan("stock.view_value");
 
   const links = [
     { href: `/${propertyId}/procurement/pr`, label: vi.procurement.nav.pr },
@@ -41,6 +43,15 @@ export function ProcurementNav({ propertyId }: { propertyId: string }) {
           {
             href: `/${propertyId}/procurement/supplier-scores`,
             label: vi.supplierScore.nav,
+          },
+        ]
+      : []),
+    // Q335/W2-A: tab "Biến động giá" chỉ hiện khi có quyền xem giá.
+    ...(canViewPrice
+      ? [
+          {
+            href: `/${propertyId}/procurement/price-variance`,
+            label: vi.priceVariance.nav,
           },
         ]
       : []),

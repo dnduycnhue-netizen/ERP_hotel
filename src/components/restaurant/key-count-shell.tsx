@@ -15,6 +15,15 @@ import {
  */
 export function KeyCountScreen(props: Omit<MobileKeyItemCountProps, "onNotice">) {
   const [notice, setNotice] = useState<string | null>(null);
+  // Đổi kho thì bỏ thông báo của kho cũ — nếu không, "Đã nộp..." của kho A
+  // còn treo phía trên form của kho B (khung ngoài không dựng lại theo kho).
+  // Đồng bộ state từ props trong lúc render (mẫu PermissionsProvider),
+  // không qua effect.
+  const [seenWarehouse, setSeenWarehouse] = useState(props.warehouseId);
+  if (seenWarehouse !== props.warehouseId) {
+    setSeenWarehouse(props.warehouseId);
+    setNotice(null);
+  }
   return (
     <div className="space-y-4">
       {notice ? (

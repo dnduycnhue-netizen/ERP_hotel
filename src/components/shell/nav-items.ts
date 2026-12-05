@@ -136,6 +136,9 @@ export function procurementLandingPath(
     return `${base}/pr`;
   }
   if (permissions.has("supplier.score.view")) return `${base}/supplier-scores`;
+  // Q335/W2-A: người chỉ xem giá đáp xuống trang Biến động giá (sau điểm
+  // NCC để không đổi điểm đáp của người vừa xem điểm NCC vừa xem giá).
+  if (permissions.has("stock.view_value")) return `${base}/price-variance`;
   return `${base}/quotes`;
 }
 
@@ -205,6 +208,8 @@ export const NAV_ITEMS: NavItem[] = [
       "quote.view",
       "quote.enter",
       "quote.select",
+      // Q335/W2-A: người chỉ xem giá vẫn thấy mục Thu mua.
+      "stock.view_value",
     ),
   },
   {
@@ -285,6 +290,8 @@ export const NAV_ITEMS: NavItem[] = [
       "spirit.weigh.review",
       "keycount.review",
       "avt.view",
+      // Q336/Q337: người chỉ xem báo cáo F&B vẫn thấy mục Nhà hàng.
+      "report.view.rpt_fnb_revenue",
       "restaurant.comp.request",
       "restaurant.comp.approve",
     ),

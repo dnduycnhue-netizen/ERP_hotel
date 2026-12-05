@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ErrorState } from "@/components/common/error-state";
 import { DocStatusBadge } from "@/components/common/doc-status-badge";
 import { formatMoney } from "@/components/common/money-text";
+import { formatBeoTime } from "@/components/restaurant/beo-sheet";
+import { formatDateVn } from "@/features/export/hub";
 import {
   getRestaurantPerms,
   listBanquets,
@@ -164,7 +166,9 @@ export default async function BanquetsPage({
                     </Link>
                   </td>
                   <td className="px-3 py-2">
-                    {b.event_date} {b.start_time}–{b.end_time}
+                    {formatDateVn(b.event_date) ?? b.event_date}{" "}
+                    {formatBeoTime(b.start_time) ?? b.start_time}–
+                    {formatBeoTime(b.end_time) ?? b.end_time}
                   </td>
                   <td className="px-3 py-2">{b.customer_name}</td>
                   <td className="px-3 py-2">{b.hall}</td>
