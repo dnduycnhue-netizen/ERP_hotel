@@ -22,6 +22,8 @@ export type LinenStockReport = {
   last_count_date: string | null;
   last_count_id: string | null;
   last_count_by: string | null;
+  /** Ghi chú của lần đếm gần nhất (Q344); null khi không có. */
+  last_count_note: string | null;
   can_void: boolean;
   items: LinenStockRow[];
 };

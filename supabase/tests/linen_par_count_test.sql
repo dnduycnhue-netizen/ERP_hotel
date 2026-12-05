@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(48);
+select plan(50);
 insert into public.organizations (id, name) values ('f0331000-0000-4000-8000-000000000001', 'Q331 Org');
 insert into public.legal_entities (id, org_id, code, name) values ('f0331000-0000-4000-8000-000000000101', 'f0331000-0000-4000-8000-000000000001', 'Q331', 'Entity Q331');
 insert into public.properties (id, org_id, legal_entity_id, code, name, sod_profile) values ('f0331000-0000-4000-8000-000000000201', 'f0331000-0000-4000-8000-000000000001', 'f0331000-0000-4000-8000-000000000101', 'P3311', 'Property Q331', 'with_cc');
@@ -73,7 +73,7 @@ select throws_ok($$select public.linen_count_submit('f0331000-0000-4000-8000-000
 select throws_ok($$select public.linen_count_submit('f0331000-0000-4000-8000-000000000201', '[{"item_id":"f0331000-0000-4000-8000-000000000501","qty":-1}]'::jsonb)$$, 'P0001', 'ERR_INVALID_VALUE', 'so dem am: sai');
 select throws_ok($$select public.linen_count_submit('f0331000-0000-4000-8000-000000000201', '[{"item_id":"f0331000-0000-4000-8000-0000000009ff","qty":1}]'::jsonb)$$, 'P0001', 'ERR_ITEM_NOT_FOUND', 'mat hang la: khong dem');
 select throws_ok($$select public.linen_count_submit('f0331000-0000-4000-8000-000000000201', '[{"item_id":"f0331000-0000-4000-8000-000000000501","qty":1},{"item_id":"f0331000-0000-4000-8000-000000000501","qty":2}]'::jsonb)$$, 'P0001', 'ERR_INVALID_VALUE', 'trung mat hang: sai');
-select is((public.linen_count_submit('f0331000-0000-4000-8000-000000000201', '[{"item_id":"f0331000-0000-4000-8000-000000000501","qty":80},{"item_id":"f0331000-0000-4000-8000-000000000502","qty":45}]'::jsonb))->>'lines', '2', 'nop ket qua dem 2 dong');
+select is((public.linen_count_submit('f0331000-0000-4000-8000-000000000201', '[{"item_id":"f0331000-0000-4000-8000-000000000501","qty":80},{"item_id":"f0331000-0000-4000-8000-000000000502","qty":45}]'::jsonb, 'Dem sau khi giat xong'))->>'lines', '2', 'nop ket qua dem 2 dong');
 select throws_ok($$select public.linen_count_submit('f0331000-0000-4000-8000-000000000201', '[{"item_id":"f0331000-0000-4000-8000-000000000501","qty":80}]'::jsonb)$$, 'P0001', 'ERR_LINEN_COUNT_EXISTS', 'da dem hom nay: khong dem lan 2');
 select is((public.linen_count_form('f0331000-0000-4000-8000-000000000201'))->>'done_today', 'true', 'da dem hom nay');
 set local role authenticated;
@@ -89,6 +89,8 @@ select is(((select r from jsonb_array_elements((public.linen_stock_report('f0331
 select is(((select r from jsonb_array_elements((public.linen_stock_report('f0331000-0000-4000-8000-000000000201'))->'items') r where r->>'code' = 'KHAN'))->>'status', 'below_par', 'khan: status = below_par');
 select is(((select r from jsonb_array_elements((public.linen_stock_report('f0331000-0000-4000-8000-000000000201'))->'items') r where r->>'code' = 'GA'))->>'unexplained', '-5.0000', 'ga: tang 5 nen chua giai thich = -5 (mua them / tim thay)');
 select is(((select r from jsonb_array_elements((public.linen_stock_report('f0331000-0000-4000-8000-000000000201'))->'items') r where r->>'code' = 'GA'))->>'shortfall', '5.0000', 'ga: thieu 5 so voi par');
+select is((public.linen_stock_report('f0331000-0000-4000-8000-000000000201'))->>'last_count_note', 'Dem sau khi giat xong', 'bao cao ton tra ghi chu lan dem gan nhat (LC-01)');
+select ok((public.linen_stock_report('f0331000-0000-4000-8000-000000000201')) ? 'last_count_note', 'bao cao ton luon co truong last_count_note');
 select is((public.linen_stock_report('f0331000-0000-4000-8000-000000000201'))->>'last_count_date', ((now() at time zone 'Asia/Ho_Chi_Minh')::date)::text, 'ngay dem gan nhat la hom nay');
 select set_config('request.jwt.claims', '{"sub":"f0331000-0000-4000-8000-000000002563","role":"authenticated"}', true);
 select throws_ok($$select public.linen_count_void((select id from public.linen_counts where property_id = 'f0331000-0000-4000-8000-000000000201' and business_date = (now() at time zone 'Asia/Ho_Chi_Minh')::date and status = 'submitted'), 'ngan')$$, 'P0001', 'ERR_INVALID_VALUE', 'huy khong du ly do: sai');
