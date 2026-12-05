@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Trash2,
+  WashingMachine,
   Scale,
   BedDouble,
   Bell,
@@ -427,6 +428,15 @@ export const NAV_ITEMS: NavItem[] = [
     matchPrefix: (propertyId) => `/${propertyId}/chain-compare`,
     icon: Scale,
     visible: hasAny("chain.compare.view"),
+  },
+  {
+    key: "laundry-runs",
+    group: "housekeeping",
+    label: vi.laundry.nav,
+    href: (propertyId) => `/${propertyId}/laundry`,
+    matchPrefix: (propertyId) => `/${propertyId}/laundry`,
+    icon: WashingMachine,
+    visible: hasAny("laundry.record", "laundry.view"),
   },
   {
     key: "garbage",
