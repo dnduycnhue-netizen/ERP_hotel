@@ -8,6 +8,8 @@ import { getExpiryReport } from "@/features/expiry/queries";
 import { EXPIRY_DAY_OPTIONS, type ExpiryRow } from "@/features/expiry/types";
 import { vi } from "@/i18n/vi";
 import { cn } from "@/lib/utils";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 
 function daysLabel(row: ExpiryRow): string {
   if (row.days_left < 0) return vi.expiry.expiredAgo.replace("{n}", String(-row.days_left));
@@ -27,6 +29,7 @@ export default async function ExpiryPage({
   searchParams: Promise<{ days?: string; warehouse?: string }>;
 }) {
   const { property: propertyId } = await params;
+  const uomNames = await getUomNames();
   const sp = await searchParams;
   const requested = Number(sp.days);
   const days = (EXPIRY_DAY_OPTIONS as readonly number[]).includes(requested) ? requested : 30;
@@ -51,7 +54,7 @@ export default async function ExpiryPage({
         {
           warehouseId: r.warehouse_id,
           itemId: r.item_id,
-          label: `${r.warehouse_name} — ${r.item_code} ${r.item_name} (${r.uom})`,
+          label: `${r.warehouse_name} — ${r.item_code} ${r.item_name} (${resolveUomName(uomNames, r.uom)})`,
         },
       ]),
     ).values(),
@@ -128,7 +131,7 @@ export default async function ExpiryPage({
                   <td className="px-3 py-2 tabular-nums">{r.expiry_date}</td>
                   <td className="px-3 py-2">{daysLabel(r)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">
-                    {formatNumber(r.qty)} {r.uom}
+                    {formatNumber(r.qty)} {resolveUomName(uomNames, r.uom)}
                   </td>
                   <td className="px-3 py-2">
                     <span

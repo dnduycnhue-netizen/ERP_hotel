@@ -3,6 +3,8 @@ import { ErrorState } from "@/components/common/error-state";
 import { PageHeader } from "@/components/shell/page-header";
 import { getReceipt } from "@/features/receiving/queries";
 import { vi } from "@/i18n/vi";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 
 /**
  * Chi tiết phiếu nhận trên desktop — chỉ xem, cho người có `receiving.view`
@@ -16,6 +18,7 @@ export default async function ReceiptDetailPage({
   params: Promise<{ property: string; grId: string }>;
 }) {
   const { property: propertyId, grId } = await params;
+  const uomNames = await getUomNames();
   const res = await getReceipt(grId);
   if (!res.ok) {
     return <ErrorState description={res.error} />;
@@ -63,7 +66,7 @@ export default async function ReceiptDetailPage({
               <tr key={line.id} className="border-t">
                 <td className="px-3 py-3">{line.item_name}</td>
                 <td className="px-3 py-3 text-right">
-                  {line.net_qty} {line.uom}
+                  {line.net_qty} {resolveUomName(uomNames, line.uom)}
                 </td>
                 <td className="px-3 py-3 text-right">
                   {line.accepted_qty_stock}

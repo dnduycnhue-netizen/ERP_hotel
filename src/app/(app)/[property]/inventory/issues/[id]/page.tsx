@@ -7,6 +7,8 @@ import { getPurposeIssueAction } from "@/features/inventory/actions";
 import { vi } from "@/i18n/vi";
 import { PageHeader } from "@/components/shell/page-header";
 import { StockDocActions } from "@/components/inventory/stock-doc-actions";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 
 /** Chi tiết xuất mục đích (T-031) — chỉ xem. Giá vốn chỉ hiện khi RPC trả (có stock.view_value). */
 export default async function PurposeIssueDetailPage({
@@ -15,6 +17,7 @@ export default async function PurposeIssueDetailPage({
   params: Promise<{ property: string; id: string }>;
 }) {
   const { property: propertyId, id } = await params;
+  const uomNames = await getUomNames();
   const res = await getPurposeIssueAction(id);
 
   if (!res.ok) {
@@ -151,7 +154,7 @@ export default async function PurposeIssueDetailPage({
                   <td className="px-3 py-3 font-medium align-middle">
                     {line.item_name}
                   </td>
-                  <td className="px-3 py-3 align-middle">{line.uom}</td>
+                  <td className="px-3 py-3 align-middle">{resolveUomName(uomNames, line.uom)}</td>
                   <td className="px-3 py-3 text-right align-middle">
                     {formatNumber(line.qty)}
                   </td>

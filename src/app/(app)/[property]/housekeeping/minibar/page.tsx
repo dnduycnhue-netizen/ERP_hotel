@@ -14,6 +14,8 @@ import {
 } from "@/features/minibar/queries";
 import { vi } from "@/i18n/vi";
 import { PageHeader } from "@/components/shell/page-header";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 
 /**
  * Màn văn phòng — minibar buồng phòng (T-035): tồn từng phòng, bổ
@@ -26,6 +28,7 @@ export default async function HousekeepingMinibarPage({
   params: Promise<{ property: string }>;
 }) {
   const { property: propertyId } = await params;
+  const uomNames = await getUomNames();
   const today = new Date().toLocaleDateString("en-CA", {
     timeZone: "Asia/Ho_Chi_Minh",
   });
@@ -102,7 +105,7 @@ export default async function HousekeepingMinibarPage({
                         {row.item_code ? ` (${row.item_code})` : ""}
                       </span>
                       <span className="tabular-nums">
-                        {formatNumber(row.qty)} {row.stock_uom ?? ""}
+                        {formatNumber(row.qty)} {row.stock_uom ? resolveUomName(uomNames, row.stock_uom) : ""}
                       </span>
                     </li>
                   ))}
