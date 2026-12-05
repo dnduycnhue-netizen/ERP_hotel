@@ -51,6 +51,7 @@ export default async function BreakdownDetailPage({
       ) : null}
       {doc.note ? <p className="text-sm">{vi.breakdown.note}: {doc.note}</p> : null}
       {doc.decision_note ? <p className="text-sm">{vi.breakdown.decisionNote}: {doc.decision_note}</p> : null}
+      <p className="text-sm text-muted-foreground">{vi.breakdown.colBy}: {doc.created_by_name ?? vi.common.noData}</p>
 
       <div className="overflow-x-auto rounded-lg border">
         <table className="w-full text-sm">

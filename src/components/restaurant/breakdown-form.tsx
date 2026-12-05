@@ -13,6 +13,11 @@ type Line = { itemId: string; qty: string };
 
 const inputCls = "h-10 w-full rounded-lg border border-border bg-background px-2.5 text-base";
 
+// Khớp regex số lượng ở server action (tối đa 10 số nguyên, 4 số lẻ); 0 và số âm không hợp lệ.
+const QTY_RE = /^\d{1,10}([.,]\d{1,4})?$/;
+const toNum = (s: string) => Number(s.replace(",", "."));
+const isPosQty = (s: string) => QTY_RE.test(s.trim()) && Number.isFinite(toNum(s)) && toNum(s) > 0;
+
 /** Lập biên bản pha lóc: khai thô + thành phẩm; hao hụt = thô − Σ thành phẩm (chỉ hiển thị, Postgres kiểm lại). */
 export function BreakdownForm({
   propertyId,
@@ -38,16 +43,27 @@ export function BreakdownForm({
   const raw = items.find((i) => i.item_id === rawItemId);
   const uomLabel = raw ? resolveUomName(uomNames, raw.uom) : "";
   const outputs = items.filter((i) => i.item_id !== rawItemId && (!raw || i.uom === raw.uom));
-  const toNum = (s: string) => Number(s.replace(",", "."));
   const outTotal = lines.reduce((a, l) => a + (Number.isFinite(toNum(l.qty)) ? toNum(l.qty) : 0), 0);
   const rawNum = toNum(rawQty);
   const over = Number.isFinite(rawNum) && rawNum > 0 && outTotal > rawNum;
   const loss = Number.isFinite(rawNum) && rawNum > 0 ? rawNum - outTotal : null;
+  // Lỗi theo trường, tính live từ dữ liệu đang nhập: hiện ngay khi nhập sai, chỉ đúng
+  // trường, tự biến mất khi sửa đúng (Q339 C3); không phụ thuộc state lỗi của server.
+  const rawQtyError = rawQty !== "" && !isPosQty(rawQty) ? vi.breakdown.invalidRawQty : null;
+  const lineErrors = lines.map((l, i) => {
+    if (l.itemId !== "" && lines.some((m, j) => j !== i && m.itemId === l.itemId)) {
+      return vi.breakdown.duplicateOutput;
+    }
+    if (l.qty !== "" && !isPosQty(l.qty)) return vi.breakdown.invalidOutputQty;
+    return null;
+  });
+  const hasFieldErrors = rawQtyError !== null || lineErrors.some((e) => e !== null);
   const ready =
-    !pending && warehouseId !== "" && rawItemId !== "" && rawQty !== "" && !over &&
+    !pending && !hasFieldErrors && warehouseId !== "" && rawItemId !== "" && rawQty !== "" && !over &&
     lines.length > 0 && lines.every((l) => l.itemId !== "" && l.qty !== "");
 
   function setLine(i: number, patch: Partial<Line>) {
+    setError(null);
     setLines((cur) => cur.map((l, k) => (k === i ? { ...l, ...patch } : l)));
   }
 
@@ -86,6 +102,7 @@ export function BreakdownForm({
             className={inputCls}
             value={rawItemId}
             onChange={(e) => {
+              setError(null);
               setRawItemId(e.target.value);
               setLines([{ itemId: "", qty: "" }]);
             }}
@@ -98,41 +115,45 @@ export function BreakdownForm({
         </label>
         <label className="space-y-1 text-sm">
           <span className="block font-medium">{vi.breakdown.rawQty}{uomLabel ? ` (${uomLabel})` : ""}</span>
-          <input className={inputCls} inputMode="decimal" value={rawQty} onChange={(e) => setRawQty(e.target.value)} />
+          <input className={inputCls} inputMode="decimal" value={rawQty} onChange={(e) => { setError(null); setRawQty(e.target.value); }} />
+          {rawQtyError ? <span className="block text-sm text-destructive">{rawQtyError}</span> : null}
         </label>
       </div>
 
       <div className="space-y-2">
         <p className="text-sm font-medium">{vi.breakdown.outputs}</p>
         {lines.map((l, i) => (
-          <div key={i} className="grid gap-2 md:grid-cols-[1fr_10rem_auto]">
-            <select
-              aria-label={vi.breakdown.outputItem}
-              className={inputCls}
-              value={l.itemId}
-              onChange={(e) => setLine(i, { itemId: e.target.value })}
-            >
-              <option value="">{vi.breakdown.chooseItem}</option>
-              {outputs.map((o) => (
-                <option key={o.item_id} value={o.item_id}>{o.name}</option>
-              ))}
-            </select>
-            <input
-              aria-label={vi.breakdown.outputQty}
-              className={inputCls}
-              inputMode="decimal"
-              placeholder={uomLabel}
-              value={l.qty}
-              onChange={(e) => setLine(i, { qty: e.target.value })}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              disabled={lines.length === 1}
-              onClick={() => setLines((cur) => cur.filter((_, k) => k !== i))}
-            >
-              {vi.breakdown.removeOutput}
-            </Button>
+          <div key={i} className="space-y-1">
+            <div className="grid gap-2 md:grid-cols-[1fr_10rem_auto]">
+              <select
+                aria-label={vi.breakdown.outputItem}
+                className={inputCls}
+                value={l.itemId}
+                onChange={(e) => setLine(i, { itemId: e.target.value })}
+              >
+                <option value="">{vi.breakdown.chooseItem}</option>
+                {outputs.map((o) => (
+                  <option key={o.item_id} value={o.item_id}>{o.name}</option>
+                ))}
+              </select>
+              <input
+                aria-label={vi.breakdown.outputQty}
+                className={inputCls}
+                inputMode="decimal"
+                placeholder={uomLabel}
+                value={l.qty}
+                onChange={(e) => setLine(i, { qty: e.target.value })}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={lines.length === 1}
+                onClick={() => setLines((cur) => cur.filter((_, k) => k !== i))}
+              >
+                {vi.breakdown.removeOutput}
+              </Button>
+            </div>
+            {lineErrors[i] ? <p className="text-sm text-destructive">{lineErrors[i]}</p> : null}
           </div>
         ))}
         <Button type="button" variant="outline" onClick={() => setLines((cur) => [...cur, { itemId: "", qty: "" }])}>

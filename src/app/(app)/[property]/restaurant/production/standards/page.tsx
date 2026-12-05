@@ -24,7 +24,7 @@ export default async function ProductionStandardsPage({ params }: { params: Prom
       {outputs.length === 0 ? <EmptyState description={vi.production.standardsEmpty} /> : null}
       {outputs.map((o) => (
         <ProductionStandardEditor
-          key={`${o.output_item_id}-${o.tolerance_pct}-${o.inputs.map((i) => i.qty_per_unit).join(",")}`}
+          key={o.output_item_id}
           propertyId={propertyId}
           output={o}
           items={itemsRes.data}

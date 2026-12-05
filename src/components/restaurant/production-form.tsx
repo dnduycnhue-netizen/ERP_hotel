@@ -12,6 +12,11 @@ type Line = { itemId: string; qty: string };
 
 const inputCls = "h-10 w-full rounded-lg border border-border bg-background px-2.5 text-base";
 
+// Khớp regex số lượng ở server action (tối đa 10 số nguyên, 4 số lẻ); 0 và số âm không hợp lệ.
+const QTY_RE = /^\d{1,10}([.,]\d{1,4})?$/;
+const toNum = (s: string) => Number(s.replace(",", "."));
+const isPosQty = (s: string) => QTY_RE.test(s.trim()) && Number.isFinite(toNum(s)) && toNum(s) > 0;
+
 /** Lập phiếu sản xuất lô: nguyên liệu đã dùng + số lượng bán thành phẩm thu được. */
 export function ProductionForm({
   propertyId,
@@ -40,11 +45,24 @@ export function ProductionForm({
     const it = items.find((i) => i.item_id === id);
     return it ? resolveUomName(uomNames, it.uom) : "";
   };
+  // Lỗi theo trường, tính live từ dữ liệu đang nhập (PRD-02): hiện ngay khi nhập sai,
+  // chỉ đúng trường, không biến mất khi bấm gửi (không phụ thuộc state lỗi của server).
+  const outputQtyError =
+    outputQty !== "" && !isPosQty(outputQty) ? vi.production.invalidOutputQty : null;
+  const lineErrors = lines.map((l, i) => {
+    if (l.itemId !== "" && lines.some((m, j) => j !== i && m.itemId === l.itemId)) {
+      return vi.production.duplicateInput;
+    }
+    if (l.qty !== "" && !isPosQty(l.qty)) return vi.production.invalidInputQty;
+    return null;
+  });
+  const hasFieldErrors = outputQtyError !== null || lineErrors.some((e) => e !== null);
   const ready =
-    !pending && warehouseId !== "" && outputItemId !== "" && outputQty !== "" &&
+    !pending && !hasFieldErrors && warehouseId !== "" && outputItemId !== "" && outputQty !== "" &&
     lines.every((l) => l.itemId !== "" && l.qty !== "");
 
   function setLine(i: number, patch: Partial<Line>) {
+    setError(null);
     setLines((cur) => cur.map((l, k) => (k === i ? { ...l, ...patch } : l)));
   }
 
@@ -88,24 +106,28 @@ export function ProductionForm({
         </label>
         <label className="space-y-1 text-sm">
           <span className="block font-medium">{vi.production.outputQty}{out ? ` (${resolveUomName(uomNames, out.uom)})` : ""}</span>
-          <input className={inputCls} inputMode="decimal" value={outputQty} onChange={(e) => setOutputQty(e.target.value)} />
+          <input className={inputCls} inputMode="decimal" value={outputQty} onChange={(e) => { setError(null); setOutputQty(e.target.value); }} />
+          {outputQtyError ? <span className="block text-sm text-destructive">{outputQtyError}</span> : null}
         </label>
       </div>
 
       <div className="space-y-2">
         <p className="text-sm font-medium">{vi.production.inputs}</p>
         {lines.map((l, i) => (
-          <div key={i} className="grid gap-2 md:grid-cols-[1fr_10rem_auto]">
-            <select aria-label={vi.production.inputItem} className={inputCls} value={l.itemId} onChange={(e) => setLine(i, { itemId: e.target.value })}>
-              <option value="">{vi.production.chooseItem}</option>
-              {inputs.map((o) => (
-                <option key={o.item_id} value={o.item_id}>{o.name}</option>
-              ))}
-            </select>
-            <input aria-label={vi.production.inputQty} className={inputCls} inputMode="decimal" placeholder={uomOf(l.itemId)} value={l.qty} onChange={(e) => setLine(i, { qty: e.target.value })} />
-            <Button type="button" variant="outline" disabled={lines.length === 1} onClick={() => setLines((cur) => cur.filter((_, k) => k !== i))}>
-              {vi.production.removeInput}
-            </Button>
+          <div key={i} className="space-y-1">
+            <div className="grid gap-2 md:grid-cols-[1fr_10rem_auto]">
+              <select aria-label={vi.production.inputItem} className={inputCls} value={l.itemId} onChange={(e) => setLine(i, { itemId: e.target.value })}>
+                <option value="">{vi.production.chooseItem}</option>
+                {inputs.map((o) => (
+                  <option key={o.item_id} value={o.item_id}>{o.name}</option>
+                ))}
+              </select>
+              <input aria-label={vi.production.inputQty} className={inputCls} inputMode="decimal" placeholder={uomOf(l.itemId)} value={l.qty} onChange={(e) => setLine(i, { qty: e.target.value })} />
+              <Button type="button" variant="outline" disabled={lines.length === 1} onClick={() => setLines((cur) => cur.filter((_, k) => k !== i))}>
+                {vi.production.removeInput}
+              </Button>
+            </div>
+            {lineErrors[i] ? <p className="text-sm text-destructive">{lineErrors[i]}</p> : null}
           </div>
         ))}
         <Button type="button" variant="outline" onClick={() => setLines((cur) => [...cur, { itemId: "", qty: "" }])}>
