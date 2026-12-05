@@ -3,6 +3,8 @@ import { ErrorState } from "@/components/common/error-state";
 import { formatMoney, formatNumber } from "@/components/common/money-text";
 import { getKitchenToday } from "@/features/restaurant/queries";
 import { vi } from "@/i18n/vi";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 
 function vnToday(): string {
   return new Date().toLocaleDateString("en-CA", {
@@ -25,6 +27,7 @@ export default async function KitchenPage({
   searchParams: Promise<{ date?: string }>;
 }) {
   const { property: propertyId } = await params;
+  const uomNames = await getUomNames();
   const sp = await searchParams;
   const date = sp.date ?? vnToday();
 
@@ -243,7 +246,7 @@ export default async function KitchenPage({
                       {p.item_code}
                     </td>
                     <td className="px-3 py-2">{p.item_name}</td>
-                    <td className="px-3 py-2">{p.uom}</td>
+                    <td className="px-3 py-2">{resolveUomName(uomNames, p.uom)}</td>
                     <td className="px-3 py-2 text-right tabular-nums">
                       {formatNumber(p.total_qty)}
                     </td>

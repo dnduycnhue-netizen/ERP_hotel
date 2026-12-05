@@ -8,6 +8,8 @@ import { getRequisitionAction } from "@/features/inventory/actions";
 import { vi } from "@/i18n/vi";
 import { PageHeader } from "@/components/shell/page-header";
 import { StockDocActions } from "@/components/inventory/stock-doc-actions";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 
 /** Chi tiết phiếu lĩnh (T-031) — chỉ xem, không sửa (chứng từ đã posted chỉ được reverse). */
 export default async function RequisitionDetailPage({
@@ -16,6 +18,7 @@ export default async function RequisitionDetailPage({
   params: Promise<{ property: string; id: string }>;
 }) {
   const { property: propertyId, id } = await params;
+  const uomNames = await getUomNames();
   const me = await getAuthenticatedUserId(await createClient());
   const res = await getRequisitionAction(id);
 
@@ -135,7 +138,7 @@ export default async function RequisitionDetailPage({
                   <td className="px-3 py-3 font-medium align-middle">
                     {line.item_name}
                   </td>
-                  <td className="px-3 py-3 align-middle">{line.uom}</td>
+                  <td className="px-3 py-3 align-middle">{resolveUomName(uomNames, line.uom)}</td>
                   <td className="px-3 py-3 text-right align-middle">
                     {formatNumber(line.qty)}
                   </td>

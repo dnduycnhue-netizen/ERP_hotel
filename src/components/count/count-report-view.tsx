@@ -21,6 +21,7 @@ import type {
 } from "@/features/count/queries";
 import { vi } from "@/i18n/vi";
 import { PageHeader } from "@/components/shell/page-header";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 import { cn } from "@/lib/utils";
 import { CountExportButton } from "./count-export-button";
 import { formatQty, formatYmd, interpolate } from "./count-utils";
@@ -104,6 +105,7 @@ export function CountReportView({
   canViewVariance,
   canViewValue,
   propertyId,
+  uomNames = {},
 }: {
   count: CountRow;
   result: CountResultRow[];
@@ -115,6 +117,7 @@ export function CountReportView({
   canViewVariance: boolean;
   canViewValue: boolean;
   propertyId: string;
+  uomNames?: UomNames;
 }) {
   const router = useRouter();
   const counterNames = new Map(counters.map((c) => [c.id, c.full_name]));
@@ -314,7 +317,7 @@ export function CountReportView({
                     {row.item_code}
                   </td>
                   <td className="px-3 py-3 align-middle">{row.item_name}</td>
-                  <td className="px-3 py-3 align-middle">{row.stock_uom}</td>
+                  <td className="px-3 py-3 align-middle">{resolveUomName(uomNames, row.stock_uom)}</td>
                   <td className="px-3 py-3 text-right tabular-nums align-middle">
                     {row.counted_qty_1 === null
                       ? vi.common.noData
@@ -423,7 +426,7 @@ export function CountReportView({
                   {line.variance_qty === null
                     ? vi.common.noData
                     : formatQty(line.variance_qty)}{" "}
-                  {line.stock_uom}
+                  {resolveUomName(uomNames, line.stock_uom)}
                 </p>
                 <label className="flex flex-col gap-1.5 text-sm font-medium">
                   {vi.count.reasonCode} *

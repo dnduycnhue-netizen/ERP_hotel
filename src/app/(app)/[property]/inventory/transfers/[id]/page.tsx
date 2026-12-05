@@ -7,6 +7,8 @@ import { getTransferAction } from "@/features/inventory/actions";
 import { vi } from "@/i18n/vi";
 import { PageHeader } from "@/components/shell/page-header";
 import { StockDocActions } from "@/components/inventory/stock-doc-actions";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 
 /** Chi tiết điều chuyển (T-031) — chỉ xem. */
 export default async function TransferDetailPage({
@@ -15,6 +17,7 @@ export default async function TransferDetailPage({
   params: Promise<{ property: string; id: string }>;
 }) {
   const { property: propertyId, id } = await params;
+  const uomNames = await getUomNames();
   const res = await getTransferAction(id);
 
   if (!res.ok) {
@@ -120,7 +123,7 @@ export default async function TransferDetailPage({
                   <td className="px-3 py-3 font-medium align-middle">
                     {line.item_name}
                   </td>
-                  <td className="px-3 py-3 align-middle">{line.uom}</td>
+                  <td className="px-3 py-3 align-middle">{resolveUomName(uomNames, line.uom)}</td>
                   <td className="px-3 py-3 text-right align-middle">
                     {formatNumber(line.qty)}
                   </td>

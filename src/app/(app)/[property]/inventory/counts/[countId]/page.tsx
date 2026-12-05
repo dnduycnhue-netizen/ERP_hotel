@@ -7,6 +7,7 @@ import {
   getCountResult,
   listCounters,
 } from "@/features/count/queries";
+import { getUomNames } from "@/lib/uom/server";
 
 /**
  * Chi tiết đợt kiểm kê + biên bản chênh lệch (T-033): bảng v_count_result
@@ -20,6 +21,7 @@ export default async function CountDetailPage({
 }) {
   const { property: propertyId, countId } = await params;
 
+  const uomNames = await getUomNames();
   const [countRes, resultRes, adjustmentRes, perms] = await Promise.all([
     getCount(countId),
     getCountResult(countId),
@@ -45,6 +47,7 @@ export default async function CountDetailPage({
 
   return (
     <CountReportView
+      uomNames={uomNames}
       count={count}
       result={resultRes.data}
       adjustment={adjustmentRes.data}

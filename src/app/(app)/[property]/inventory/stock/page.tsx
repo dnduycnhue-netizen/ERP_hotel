@@ -10,6 +10,8 @@ import {
 } from "@/features/inventory/actions";
 import { vi } from "@/i18n/vi";
 import { PageHeader } from "@/components/shell/page-header";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 
 /**
  * Tồn kho theo kho + mặt hàng (T-031).
@@ -24,6 +26,7 @@ export default async function StockPage({
   searchParams: Promise<{ warehouse?: string; search?: string; page?: string }>;
 }) {
   const { property: propertyId } = await params;
+  const uomNames = await getUomNames();
   const sp = await searchParams;
   const search = sp.search ?? "";
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
@@ -167,7 +170,7 @@ export default async function StockPage({
                       {row.item_name}
                     </Link>
                   </td>
-                  <td className="px-3 py-3 align-middle">{row.stock_uom}</td>
+                  <td className="px-3 py-3 align-middle">{resolveUomName(uomNames, row.stock_uom)}</td>
                   <td className="px-3 py-3 text-right align-middle">
                     {row.lot_count === 0 ? "—" : row.lot_count}
                   </td>

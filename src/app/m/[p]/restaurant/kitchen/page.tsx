@@ -2,6 +2,8 @@ import { ErrorState } from "@/components/common/error-state";
 import { formatMoney, formatNumber } from "@/components/common/money-text";
 import { getKitchenToday } from "@/features/restaurant/queries";
 import { vi } from "@/i18n/vi";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 
 function vnToday(): string {
   return new Date().toLocaleDateString("en-CA", {
@@ -28,6 +30,7 @@ export default async function MobileKitchenPage({
   searchParams: Promise<{ date?: string }>;
 }) {
   const { p: propertyId } = await params;
+  const uomNames = await getUomNames();
   const sp = await searchParams;
   const date = sp.date ?? vnToday();
 
@@ -175,7 +178,7 @@ export default async function MobileKitchenPage({
                 <span>
                   <span className="block font-medium">{p.item_name}</span>
                   <span className="block font-mono text-sm text-muted-foreground">
-                    {p.item_code} · {p.uom}
+                    {p.item_code} · {resolveUomName(uomNames, p.uom)}
                   </span>
                 </span>
                 <span className="shrink-0 font-semibold tabular-nums">

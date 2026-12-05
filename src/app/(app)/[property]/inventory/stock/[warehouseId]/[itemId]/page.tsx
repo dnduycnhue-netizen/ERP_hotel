@@ -5,6 +5,8 @@ import { MoneyText, formatNumber } from "@/components/common/money-text";
 import { getStockCardAction } from "@/features/inventory/actions";
 import { vi } from "@/i18n/vi";
 import { PageHeader } from "@/components/shell/page-header";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 
 /**
  * Thẻ kho của 1 mặt hàng tại 1 kho (T-031).
@@ -20,6 +22,7 @@ export default async function StockCardPage({
   searchParams: Promise<{ from?: string; to?: string }>;
 }) {
   const { property: propertyId, warehouseId, itemId } = await params;
+  const uomNames = await getUomNames();
   const sp = await searchParams;
   const from = sp.from ?? "";
   const to = sp.to ?? "";
@@ -109,7 +112,7 @@ export default async function StockCardPage({
         description={
           <>
             {card.item.code} — {card.item.name} · {card.warehouse.name} ·{" "}
-            {card.item.stock_uom}
+            {resolveUomName(uomNames, card.item.stock_uom)}
           </>
         }
       />

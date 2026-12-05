@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/shell/page-header";
 import { getLinenBatch } from "@/features/linen/queries";
 import { vi } from "@/i18n/vi";
 import { createClient } from "@/lib/supabase/server";
+import { resolveUomName } from "@/lib/uom/names";
+import { getUomNames } from "@/lib/uom/server";
 
 const when = (iso: string): string =>
   new Date(iso).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
@@ -18,6 +20,7 @@ export default async function LinenDetailPage({
   params: Promise<{ property: string; batchId: string }>;
 }) {
   const { property: propertyId, batchId } = await params;
+  const uomNames = await getUomNames();
   const res = await getLinenBatch(batchId);
   if (!res.ok) {
     if (res.error === vi.linen.detail.notFound) notFound();
@@ -71,7 +74,7 @@ export default async function LinenDetailPage({
             <tbody>
               {b.lines.map((l) => (
                 <tr key={l.itemId} className="border-t">
-                  <td className="px-3 py-2.5">{l.name} ({l.uom})</td>
+                  <td className="px-3 py-2.5">{l.name} ({resolveUomName(uomNames, l.uom)})</td>
                   <td className="px-3 py-2.5">{fmt(l.qtySent)}</td>
                   <td className="px-3 py-2.5">{l.qtyGood === null ? "—" : fmt(l.qtyGood)}</td>
                   <td className="px-3 py-2.5">{l.qtyDamaged === null ? "—" : fmt(l.qtyDamaged)}</td>
