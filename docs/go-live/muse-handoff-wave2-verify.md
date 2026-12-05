@@ -61,5 +61,14 @@ Người có quyền đếm (`uat.hk_supervisor` hoặc `uat.hk_attendant`) nộ
 - **BEO-02/03**: `/restaurant/banquets/abc` và `/abc/beo` → 404 chung; cột ngày danh sách tiệc dạng `10/12/2026 18:00–21:00`.
 - **AvT**: `/restaurant/avt?date=2026-13-45` → chuyển về `?date=<hôm qua>`; không tham số → hôm qua, không chuyển hướng.
 
+## W8. Các chức năng mới sau Wave-2 (Q346–Q350) — kiểm nhanh mỗi trang
+Với mỗi trang: tài khoản có quyền thấy menu và dùng được; tài khoản không có quyền gõ URL → 404 chung (không lộ tên quyền); 4 trạng thái (đang tải/rỗng/lỗi/có dữ liệu); lỗi nhập hiện tiếng Việt, không mã `ERR_*` thô; số liệu khớp phép tính tay.
+1. **Chi phí theo bộ phận USALI** `/reports/usali` (Q346; `uat.gm`, `uat.cost_controller`, `uat.chief_accountant`): bảng bộ phận, tỷ trọng, tháng trước, CPOR; trung tâm chi phí chưa gán bộ phận nằm ở dòng "Chưa gán bộ phận"; đổi tháng; tháng chưa có dữ liệu → rỗng.
+2. **Quy tắc phân bổ** `/reports/usali/allocation` (Q347; người có `usali.allocation.manage` như `uat.chief_accountant`/`uat.cost_controller`): đặt A&G → Rooms 50% + F&B 30% rồi xem `/reports/usali` có cột "Sau phân bổ" và **tổng không đổi**; thử tổng > 100%, trùng bộ phận đích, bộ phận nguồn cũng là đích (chuỗi) → thông báo tiếng Việt; xóa quy tắc có ô xác nhận **trên trang**; người chỉ xem không có nút Lưu. (Nếu chưa có bộ phận USALI nào ở trung tâm chi phí: ghi "Không kiểm được" và ghi thông báo hiển thị.)
+3. **Rác thải** `/garbage` (Q348; ghi: `uat.chef`, `uat.storekeeper`, `uat.engineer`; xem: `uat.gm`): ghi 1 dòng mỗi loại; khối lượng 0/âm/chữ, ngày tương lai, lùi > 7 ngày → báo lỗi; người ghi chỉ thấy dòng của mình, `uat.gm` thấy tất cả + báo cáo (kg trên đêm phòng bán cần PMS hằng ngày); hủy dòng cần lý do ≥ 3 ký tự, người ghi khác không hủy được dòng của người khác (trừ `uat.gm`).
+4. **Giặt nội bộ** `/laundry` (Q349; ghi: `uat.hk_supervisor`; xem: `uat.gm`): ghi mẻ giặt (kg, lượt 1–99, hóa chất, năng lượng); báo cáo giá/kg đúng = (hóa chất + năng lượng) ÷ kg; nhập "giá giặt ngoài" → thông báo tiết kiệm/tốn hơn đúng dấu; mẻ hủy không tính vào tổng.
+5. **Đồng phục** `/uniform` (Q350; cấp: `uat.hk_supervisor`/`uat.storekeeper`; quản lý: `uat.gm`): cấp cho 1 nhân viên 2 món (mã nhân viên gõ thường → hiện chữ hoa); "Nhận lại" có ô xác nhận trên trang; `uat.gm` "Đánh dấu mất" với khoản trừ lớn hơn SL × giá trị → bị chặn bằng thông báo tiếng Việt, khoản trừ hợp lệ → trạng thái "Mất / hỏng"; báo cáo "đang giữ" khớp phiếu còn "Đang giữ"; người cấp khác không thấy/không hủy phiếu của người cấp A.
+Ghi vào báo cáo thêm: danh sách dữ liệu test đã tạo của W8 (để Claude Code dọn) và các câu hỏi/quan sát.
+
 ## Báo cáo
 Bảng W1–W7 theo bước; mục "Lỗi mới" (mức: chặn / sai số liệu / giao diện); "Quan sát"; dữ liệu test đã tạo (số phiếu); "Chuyển Claude Code" (chỉ lỗi DB/RPC/quyền); "Cần Duy quyết".

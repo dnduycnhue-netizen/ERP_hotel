@@ -430,6 +430,15 @@ export const NAV_ITEMS: NavItem[] = [
     visible: hasAny("chain.compare.view"),
   },
   {
+    key: "uniform",
+    group: "housekeeping",
+    label: vi.uniform.nav,
+    href: (propertyId) => `/${propertyId}/uniform`,
+    matchPrefix: (propertyId) => `/${propertyId}/uniform`,
+    icon: Shirt,
+    visible: hasAny("uniform.issue", "uniform.view"),
+  },
+  {
     key: "laundry-runs",
     group: "housekeeping",
     label: vi.laundry.nav,
