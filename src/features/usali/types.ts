@@ -10,6 +10,10 @@ export type UsaliRow = {
   prev_cost: number;
   change_pct: number | null;
   cpor: number | null;
+  allocated_out: number;
+  allocated_in: number;
+  after_cost: number;
+  after_cpor: number | null;
   categories: UsaliCategory[];
 };
 
@@ -18,8 +22,20 @@ export type UsaliReport = {
   prev_month: string;
   rooms_sold: number;
   prev_rooms_sold: number;
+  has_allocation: boolean;
   rows: UsaliRow[];
   totals: { total_cost: number; prev_cost: number; change_pct: number | null; cpor: number | null };
 };
 
 export type UsaliResult<T> = { ok: true; data: T } | { ok: false; error: string };
+
+export type UsaliAllocationSource = {
+  source_department: string;
+  targets: Array<{ target_department: string; pct: number }>;
+};
+
+export type UsaliAllocationList = {
+  editable: boolean;
+  departments: string[];
+  sources: UsaliAllocationSource[];
+};

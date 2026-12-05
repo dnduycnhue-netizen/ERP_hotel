@@ -194,6 +194,11 @@ export const rpcErrorMessages: Record<string, string> = {
   ERR_BREAKDOWN_UOM:
     "Thành phẩm phải cùng đơn vị tính với nguyên liệu thô (ví dụ cùng là Kg).",
   ERR_BREAKDOWN_YIELD_OVER_100: "Tổng tỷ lệ yield chuẩn không được vượt 100%.",
+  ERR_USALI_ALLOCATION_OVER_100: "Tổng tỷ lệ phân bổ của một bộ phận không được vượt 100%.",
+  ERR_USALI_DEPARTMENT_UNKNOWN:
+    "Bộ phận USALI không tồn tại. Hãy gán bộ phận USALI cho trung tâm chi phí trong Danh mục trước.",
+  ERR_USALI_ALLOCATION_CHAIN:
+    "Chỉ phân bổ một cấp: bộ phận nhận chi phí không được đồng thời là bộ phận phân bổ đi nơi khác (và ngược lại).",
   ERR_SOD_YIELD:
     "Bạn không được duyệt biên bản pha lóc do chính mình lập. Nhờ người khác duyệt.",
   ERR_SOD_PRODUCTION:
