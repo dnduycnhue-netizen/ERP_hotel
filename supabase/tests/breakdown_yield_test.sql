@@ -58,7 +58,7 @@ select throws_ok($$select public.breakdown_create('f0339000-0000-4000-8000-00000
 insert into tt select 'd1', (public.breakdown_create('f0339000-0000-4000-8000-000000000201', 'f0339000-0000-4000-8000-000000000301', 'f0339000-0000-4000-8000-000000000501', 10, '[{"item_id":"f0339000-0000-4000-8000-000000000502","qty":5},{"item_id":"f0339000-0000-4000-8000-000000000503","qty":2}]'::jsonb, null))->>'id';
 select is((select loss_qty from public.breakdown_docs where id = (select v::uuid from tt where k = 'd1')), 3.0000::numeric, 'hao hut = 10 - 7 = 3');
 select is((select status from public.breakdown_docs where id = (select v::uuid from tt where k = 'd1')), 'submitted', 'moi lap: cho duyet, chua ghi so');
-select is((select count(*)::int from public.stock_moves where source_doc_type = 'breakdown'), 0, 'chua duyet: khong co but toan kho');
+select is((select count(*)::int from (select * from public.stock_moves where property_id = 'f0339000-0000-4000-8000-000000000201') as stock_moves where source_doc_type = 'breakdown'), 0, 'chua duyet: khong co but toan kho');
 select throws_ok($$select public.breakdown_approve('f0339000-0000-4000-8000-000000000201', (select v::uuid from tt where k = 'd1'))$$, '42501', 'ERR_FORBIDDEN:breakdown.approve', 'nguoi lap khong duyet duoc');
 select ok(((public.breakdown_get('f0339000-0000-4000-8000-000000000201', (select v::uuid from tt where k = 'd1')))->'doc'->>'std_pct') is null, 'nguoi lap khong thay chuan yield (mu)');
 select ok(((public.breakdown_get('f0339000-0000-4000-8000-000000000201', (select v::uuid from tt where k = 'd1')))->'lines'->0->>'expected_qty') is null, 'nguoi lap khong thay so luong ky vong tung dong');

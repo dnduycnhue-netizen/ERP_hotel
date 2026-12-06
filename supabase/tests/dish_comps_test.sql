@@ -52,30 +52,30 @@ select throws_ok($$select public.comp_list('e0314000-0000-4000-8000-000000000201
 -- Bartender ghi comp
 select set_config('request.jwt.claims', '{"sub":"e0314000-0000-4000-8000-000000002561","role":"authenticated"}', true);
 select is((select (public.comp_request('e0314000-0000-4000-8000-000000000201', 'e0314000-0000-4000-8000-000000000701', 3, 'vip', 'Khach VIP'))->>'ok'), 'true', 'ghi comp hop le');
-select is((select value_amount from public.dish_comps where recipe_id = 'e0314000-0000-4000-8000-000000000701' order by requested_at limit 1), 150000.00::numeric, 'gia tri = 3 x 50.000');
+select is((select value_amount from (select * from public.dish_comps where property_id = 'e0314000-0000-4000-8000-000000000201') as dish_comps where recipe_id = 'e0314000-0000-4000-8000-000000000701' order by requested_at limit 1), 150000.00::numeric, 'gia tri = 3 x 50.000');
 select throws_ok($$select public.comp_request('e0314000-0000-4000-8000-000000000201', 'e0314000-0000-4000-8000-000000000701', 0, 'vip')$$, 'P0001', 'ERR_INVALID_VALUE', 'so luong 0 bi chan');
 select throws_ok($$select public.comp_request('e0314000-0000-4000-8000-000000000201', 'e0314000-0000-4000-8000-000000000701', 1, 'other')$$, 'P0001', 'ERR_INVALID_VALUE', 'ly do Khac can ghi chu');
 select throws_ok($$select public.comp_request('e0314000-0000-4000-8000-000000000201', 'e0314000-0000-4000-8000-000000000701', 1, 'vip', null, (now() at time zone 'Asia/Ho_Chi_Minh')::date + 1)$$, 'P0001', 'ERR_INVALID_VALUE', 'khong ghi ngay tuong lai');
 select throws_ok($$select public.comp_request('e0314000-0000-4000-8000-000000000201', 'e0314000-0000-4000-8000-000000000701', 1, 'vip', null, (now() at time zone 'Asia/Ho_Chi_Minh')::date - 3)$$, 'P0001', 'ERR_INVALID_VALUE', 'khong lui qua 2 ngay');
 select throws_ok($$select public.comp_request('e0314000-0000-4000-8000-000000000201', 'e0314000-0000-4000-8000-000000000703', 1, 'vip')$$, 'P0001', 'ERR_INVALID_VALUE', 'mon ngung ban bi chan');
-select throws_ok($$select public.comp_decide((select id from public.dish_comps limit 1), true)$$, '42501', 'ERR_FORBIDDEN:restaurant.comp.approve', 'nguoi ghi khong co quyen duyet');
+select throws_ok($$select public.comp_decide((select id from (select * from public.dish_comps where property_id = 'e0314000-0000-4000-8000-000000000201') as dish_comps limit 1), true)$$, '42501', 'ERR_FORBIDDEN:restaurant.comp.approve', 'nguoi ghi khong co quyen duyet');
 
 -- Quan ly duyet / tu choi
 select set_config('request.jwt.claims', '{"sub":"e0314000-0000-4000-8000-000000002562","role":"authenticated"}', true);
-select throws_ok($$select public.comp_decide((select id from public.dish_comps order by requested_at limit 1), false)$$, 'P0001', 'ERR_INVALID_VALUE', 'tu choi can ly do >= 5 ky tu');
-select is((public.comp_decide((select id from public.dish_comps order by requested_at limit 1), true))->>'status', 'approved', 'quan ly duyet comp');
-select throws_ok($$select public.comp_decide((select id from public.dish_comps order by requested_at limit 1), true)$$, 'P0001', 'ERR_INVALID_STATUS', 'khong duyet hai lan');
+select throws_ok($$select public.comp_decide((select id from (select * from public.dish_comps where property_id = 'e0314000-0000-4000-8000-000000000201') as dish_comps order by requested_at limit 1), false)$$, 'P0001', 'ERR_INVALID_VALUE', 'tu choi can ly do >= 5 ky tu');
+select is((public.comp_decide((select id from (select * from public.dish_comps where property_id = 'e0314000-0000-4000-8000-000000000201') as dish_comps order by requested_at limit 1), true))->>'status', 'approved', 'quan ly duyet comp');
+select throws_ok($$select public.comp_decide((select id from (select * from public.dish_comps where property_id = 'e0314000-0000-4000-8000-000000000201') as dish_comps order by requested_at limit 1), true)$$, 'P0001', 'ERR_INVALID_STATUS', 'khong duyet hai lan');
 select is((public.comp_list('e0314000-0000-4000-8000-000000000201', null, null)->'totals'->>'approved_value')::numeric, 150000::numeric, 'tong gia tri tang da duyet');
 
 -- SoD: nguoi ghi khong tu duyet
 select set_config('request.jwt.claims', '{"sub":"e0314000-0000-4000-8000-000000002563","role":"authenticated"}', true);
 select public.comp_request('e0314000-0000-4000-8000-000000000201', 'e0314000-0000-4000-8000-000000000701', 1, 'tasting');
-select throws_ok($$select public.comp_decide((select id from public.dish_comps where requested_by = 'e0314000-0000-4000-8000-000000002563' limit 1), true)$$, 'P0001', 'ERR_SOD_COMP_APPROVE', 'SoD: nguoi ghi khong tu duyet');
-select is((public.comp_cancel((select id from public.dish_comps where requested_by = 'e0314000-0000-4000-8000-000000002563' limit 1)))->>'ok', 'true', 'nguoi ghi huy comp cua minh khi con cho duyet');
+select throws_ok($$select public.comp_decide((select id from (select * from public.dish_comps where property_id = 'e0314000-0000-4000-8000-000000000201') as dish_comps where requested_by = 'e0314000-0000-4000-8000-000000002563' limit 1), true)$$, 'P0001', 'ERR_SOD_COMP_APPROVE', 'SoD: nguoi ghi khong tu duyet');
+select is((public.comp_cancel((select id from (select * from public.dish_comps where property_id = 'e0314000-0000-4000-8000-000000000201') as dish_comps where requested_by = 'e0314000-0000-4000-8000-000000002563' limit 1)))->>'ok', 'true', 'nguoi ghi huy comp cua minh khi con cho duyet');
 
 -- Bartender khong huy comp da duyet
 select set_config('request.jwt.claims', '{"sub":"e0314000-0000-4000-8000-000000002561","role":"authenticated"}', true);
-select throws_ok($$select public.comp_cancel((select id from public.dish_comps where status = 'approved' limit 1))$$, 'P0001', 'ERR_INVALID_STATUS', 'khong huy comp da duyet');
+select throws_ok($$select public.comp_cancel((select id from (select * from public.dish_comps where property_id = 'e0314000-0000-4000-8000-000000000201') as dish_comps where status = 'approved' limit 1))$$, 'P0001', 'ERR_INVALID_STATUS', 'khong huy comp da duyet');
 
 -- Tich hop can ruou: comp da duyet hom nay = 3 + 10 phan x 40 ml = 520 ml ly thuyet
 insert into public.spirit_weigh_sessions (id, org_id, legal_entity_id, property_id, warehouse_id, business_date, status, is_baseline, submitted_at, submitted_by) values
@@ -83,7 +83,7 @@ insert into public.spirit_weigh_sessions (id, org_id, legal_entity_id, property_
 insert into public.spirit_weigh_lines (org_id, session_id, item_id, sealed_count, counted_ml) values ('e0314000-0000-4000-8000-000000000001', 'e0314000-0000-4000-8000-000000000901', 'e0314000-0000-4000-8000-000000000501', 1, 700);
 select public.comp_request('e0314000-0000-4000-8000-000000000201', 'e0314000-0000-4000-8000-000000000701', 10, 'marketing');
 select set_config('request.jwt.claims', '{"sub":"e0314000-0000-4000-8000-000000002562","role":"authenticated"}', true);
-select public.comp_decide((select id from public.dish_comps where qty = 10 limit 1), true);
+select public.comp_decide((select id from (select * from public.dish_comps where property_id = 'e0314000-0000-4000-8000-000000000201') as dish_comps where qty = 10 limit 1), true);
 select set_config('request.jwt.claims', '{"sub":"e0314000-0000-4000-8000-000000002561","role":"authenticated"}', true);
 select public.spirit_weigh_open('e0314000-0000-4000-8000-000000000201', 'e0314000-0000-4000-8000-000000000301');
 select public.spirit_weigh_save_line((select id from public.spirit_weigh_sessions where warehouse_id = 'e0314000-0000-4000-8000-000000000301' and business_date = (now() at time zone 'Asia/Ho_Chi_Minh')::date), 'e0314000-0000-4000-8000-000000000501', 0, array[(450 + 180 * 0.95)::numeric]);
@@ -93,7 +93,7 @@ select is((select theoretical_ml from public.spirit_weigh_lines where session_id
 -- RLS
 select set_config('request.jwt.claims', '{"sub":"e0314000-0000-4000-8000-000000002564","role":"authenticated"}', true);
 set local role authenticated;
-select is((select count(*)::int from public.dish_comps), 0, 'khong co quyen khong SELECT duoc bang comp');
+select is((select count(*)::int from (select * from public.dish_comps where property_id = 'e0314000-0000-4000-8000-000000000201') as dish_comps), 0, 'khong co quyen khong SELECT duoc bang comp');
 reset role;
 
 select * from finish();

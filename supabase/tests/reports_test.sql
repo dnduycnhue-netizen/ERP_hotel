@@ -176,7 +176,7 @@ insert into public.ap_ledger (id, org_id, legal_entity_id, property_id, supplier
 -- Tam ung: ADV1 qua han (han 11-08), ADV2 chua qua han (han 11-20).
 insert into public.advances (id, org_id, legal_entity_id, property_id, employee_id, doc_no, amount, purpose, status, due_settle_at) values
   ('d0440000-0000-4000-8000-000000000a21', 'd0440000-0000-4000-8000-000000000001', 'd0440000-0000-4000-8000-000000000101', 'd0440000-0000-4000-8000-000000000201', 'd0440000-0000-4000-8000-000000000a03', 'ADV-044-001', 2000000, 'Đi chợ', 'disbursed', '2026-11-08 10:00:00+07'),
-  ('d0440000-0000-4000-8000-000000000a22', 'd0440000-0000-4000-8000-000000000001', 'd0440000-0000-4000-8000-000000000101', 'd0440000-0000-4000-8000-000000000201', 'd0440000-0000-4000-8000-000000000a05', 'ADV-044-002', 1000000, 'Mua đồ dùng', 'approved', '2026-11-20 10:00:00+07');
+  ('d0440000-0000-4000-8000-000000000a22', 'd0440000-0000-4000-8000-000000000001', 'd0440000-0000-4000-8000-000000000101', 'd0440000-0000-4000-8000-000000000201', 'd0440000-0000-4000-8000-000000000a05', 'ADV-044-002', 1000000, 'Mua đồ dùng', 'approved', now() + interval '10 days');
 
 -- Huy hang posted 11-09: het han THIT 5kg 300.000; vo GAO 10kg 100.000.
 insert into public.waste_reports (id, org_id, legal_entity_id, property_id, warehouse_id, doc_no, business_date, status, reason_code, proposed_by) values

@@ -52,6 +52,8 @@ insert into public.outlets (id, property_id, outlet_type_id, code, name) values
 insert into public.warehouses (id, property_id, code, name, kind, outlet_id) values
   ('d0320000-0000-4000-8000-000000000301', 'd0320000-0000-4000-8000-000000000201', 'WH_MAIN', 'Kho chính', 'main', null),
   ('d0320000-0000-4000-8000-000000000302', 'd0320000-0000-4000-8000-000000000201', 'WH_KIT', 'Kho bếp', 'outlet', 'd0320000-0000-4000-8000-000000000802');
+-- Kiem ke thang 11/2026 chi doi kho DA TON TAI trong thang (created_at); co dinh de test khong het han theo thoi gian.
+update public.warehouses set created_at = timestamptz '2026-01-01' where property_id::text like 'd0320000-%';
 
 insert into public.cost_centers (id, org_id, code, name) values
   ('d0320000-0000-4000-8000-000000000901', 'd0320000-0000-4000-8000-000000000001', 'FB', 'F&B');

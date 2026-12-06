@@ -92,7 +92,7 @@ select public.spirit_weigh_save_line((select id from public.spirit_weigh_session
 select public.spirit_weigh_submit((select id from public.spirit_weigh_sessions where warehouse_id = 'e0310000-0000-4000-8000-000000000303' and business_date = (now() at time zone 'Asia/Ho_Chi_Minh')::date));
 select public.spirit_weigh_save_line((select id from public.spirit_weigh_sessions where warehouse_id = 'e0310000-0000-4000-8000-000000000303' and business_date = (now() at time zone 'Asia/Ho_Chi_Minh')::date), 'e0310000-0000-4000-8000-000000000501', 0, array[760]::numeric[]);
 select is((public.spirit_weigh_submit((select id from public.spirit_weigh_sessions where warehouse_id = 'e0310000-0000-4000-8000-000000000303' and business_date = (now() at time zone 'Asia/Ho_Chi_Minh')::date)))->>'status', 'submitted', 'BAR3: nop sau lan can lai thu hai');
-select is((select count(*)::int from public.alerts where code = 'SPIRIT_VARIANCE'), 1, 'BAR3: co dung 1 canh bao SPIRIT_VARIANCE (BAR1/BAR2 khong co)');
+select is((select count(*)::int from (select * from public.alerts where property_id = 'e0310000-0000-4000-8000-000000000201') as alerts where code = 'SPIRIT_VARIANCE'), 1, 'BAR3: co dung 1 canh bao SPIRIT_VARIANCE (BAR1/BAR2 khong co)');
 
 -- Quan ly xem va huy
 select set_config('request.jwt.claims', '{"sub":"e0310000-0000-4000-8000-000000002562","role":"authenticated"}', true);
