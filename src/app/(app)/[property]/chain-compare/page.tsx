@@ -67,6 +67,9 @@ export default async function ChainComparePage({
         <button type="submit" className="h-9 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
           {vi.chainCompare.view}
         </button>
+        <a className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted" href={`/api/export/mgmt/chain?from=${res.data.from}&to=${res.data.to}`}>
+          {vi.mgmtExport.button}
+        </a>
       </form>
 
       {rows.length === 0 ? (

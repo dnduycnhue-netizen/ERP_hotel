@@ -4745,6 +4745,18 @@ export const vi = {
     timeInvalid: "Giờ không hợp lệ.",
     uomNotSelected: "Chưa chọn đơn vị tính.",
   },
+  mgmtExport: {
+    button: "Xuất Excel",
+    exportedAt: "Thời điểm xuất",
+    code: "Mã",
+    uom: "Đơn vị",
+    price: "Giá trần",
+    warnings: "Cảnh báo",
+    usaliSheet: "Chi phí bộ phận",
+    invalidParams: "Tham số xuất không hợp lệ. Mở lại trang báo cáo rồi bấm Xuất Excel.",
+    chainSheet: "So sánh khách sạn",
+    failed: "Không tạo được tệp Excel. Vui lòng thử lại.",
+  },
   mrp: {
     title: "Đề xuất nhu cầu vật tư",
     nav: "Nhu cầu vật tư",

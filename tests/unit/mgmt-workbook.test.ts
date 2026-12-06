@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { read, utils } from "xlsx";
+import { buildChainWorkbook, buildMrpWorkbook, buildUsaliWorkbook } from "@/features/export/mgmtWorkbook";
+import type { ChainCompareReport } from "@/features/chain-compare/types";
+import type { MrpPlan } from "@/features/mrp/types";
+import type { UsaliReport } from "@/features/usali/types";
+
+function rows(buffer: Buffer, index = 0): unknown[][] {
+  const book = read(buffer, { type: "buffer" });
+  return utils.sheet_to_json<unknown[]>(book.Sheets[book.SheetNames[index]], { header: 1, raw: true });
+}
+
+const plan: MrpPlan = {
+  from: "2026-12-06", to: "2026-12-12", days: 7, safety_pct: 0, history_days: 28,
+  items: [{ item_id: "i1", code: "BOT", name: "=1+1", uom: "kg", need: 5, safety: 0, on_hand: 2, expired: 0, incoming: 1, shortfall: 2, price: null, est_value: null }],
+  recipes: [{ recipe_code: "BANH", recipe_name: "Bánh", banquet: 20, buffet: 10, sales: 70, total: 100 }],
+  recipes_without_version: [], unconvertible: [], tentative_banquets: 1, est_shortfall_value: 0, unpriced_short_items: 1,
+};
+
+describe("buildMrpWorkbook (Q352)", () => {
+  it("ghi số thành số Excel thật, tên đơn vị tiếng Việt, ô thiếu giá để trống, chuỗi không thành công thức", () => {
+    const buffer = buildMrpWorkbook(plan, { kg: "Kilôgam" }, "06/12/2026");
+    const data = rows(buffer).find((r) => r[0] === "BOT");
+    expect(data).toBeDefined();
+    expect(data?.[1]).toBe("=1+1");
+    expect(data?.[2]).toBe("Kilôgam");
+    expect(data?.[3]).toBe(5);
+    expect(data?.[7]).toBe(2);
+    expect(data?.[8] ?? null).toBeNull();
+    const book = read(buffer, { type: "buffer", cellFormula: true });
+    const sheet = book.Sheets[book.SheetNames[0]];
+    expect(Object.values(sheet).some((c) => typeof c === "object" && c !== null && "f" in c)).toBe(false);
+    expect(book.SheetNames).toHaveLength(3); // nguyên liệu, món, cảnh báo (có tiệc chưa xác nhận)
+  });
+});
+
+describe("buildUsaliWorkbook (Q352)", () => {
+  const report: UsaliReport = {
+    month: "2026-12", prev_month: "2026-11", rooms_sold: 0, prev_rooms_sold: 0, has_allocation: false,
+    rows: [{ department: "", total_cost: 100000, share_pct: 100, prev_cost: 0, change_pct: null, cpor: null, allocated_out: 0, allocated_in: 0, after_cost: 100000, after_cpor: null, categories: [] }],
+    totals: { total_cost: 100000, prev_cost: 0, change_pct: null, cpor: null },
+  };
+  it("có dòng chưa gán bộ phận, dòng tổng, và chỉ thêm cột phân bổ khi có quy tắc", () => {
+    const plain = rows(buildUsaliWorkbook(report, "x"));
+    const header = plain.find((r) => r[0] === "Bộ phận");
+    expect(header).toHaveLength(6);
+    expect(plain.some((r) => r[0] === "Chưa gán bộ phận" && r[1] === 100000)).toBe(true);
+    expect(plain.some((r) => r[0] === "Toàn khách sạn")).toBe(true);
+    const withAlloc = rows(buildUsaliWorkbook({ ...report, has_allocation: true }, "x"));
+    expect(withAlloc.find((r) => r[0] === "Bộ phận")).toHaveLength(10);
+  });
+});
+
+describe("buildChainWorkbook (Q352)", () => {
+  const base = { rooms_available: 100, rooms_sold: 70, occupancy_pct: 70, fnb_revenue: 0, fnb_cost: 0, fnb_cost_pct: null, fnb_est_actual_pct: null, purchase: 5000, waste: 0, waste_pct_of_fnb: null, purchase_per_room_sold: 71, red_alerts_unacked: 2 };
+  const report: ChainCompareReport = {
+    from: "2026-12-01", to: "2026-12-05",
+    rows: [{ ...base, property_id: "p1", code: "KS1", name: "Khách sạn Một", avt_net: -100, fnb_unknown_lines: 0 }],
+    totals: { ...base, properties: 1 },
+  };
+  it("mỗi khách sạn một dòng cộng dòng tổng, số âm giữ nguyên dấu", () => {
+    const data = rows(buildChainWorkbook(report, "x"));
+    const one = data.find((r) => r[0] === "Khách sạn Một (KS1)");
+    expect(one?.[6]).toBe(-100);
+    expect(data.some((r) => String(r[0]).startsWith("Toàn bộ (1"))).toBe(true);
+  });
+});

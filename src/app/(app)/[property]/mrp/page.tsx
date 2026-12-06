@@ -50,6 +50,9 @@ export default async function MrpPage({
         <button type="submit" className="h-9 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
           {vi.mrp.view}
         </button>
+        <a className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted" href={`/api/export/mgmt/mrp?property=${propertyId}&days=${days}&safety=${safety}`}>
+          {vi.mgmtExport.button}
+        </a>
       </form>
 
       <div className="grid gap-3 sm:grid-cols-3">
