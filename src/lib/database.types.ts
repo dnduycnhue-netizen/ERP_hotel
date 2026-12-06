@@ -12015,6 +12015,10 @@ export type Database = {
         Args: { p_module: string; p_property_id: string }
         Returns: boolean
       }
+      mrp_plan: {
+        Args: { p_days?: number; p_property: string; p_safety_pct?: number }
+        Returns: Json
+      }
       my_permissions: { Args: { p_property: string }; Returns: string[] }
       my_property_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_warehouse_ids: { Args: { p_property: string }; Returns: string[] }
