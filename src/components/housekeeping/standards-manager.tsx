@@ -20,6 +20,7 @@ import type {
   StandardItemRow,
 } from "@/features/housekeeping/queries";
 import type { RoomCleanType } from "@/features/housekeeping/schemas";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 const CLEAN_TYPES: RoomCleanType[] = ["checkout", "stayover", "vip", "child"];
 
@@ -45,12 +46,15 @@ export function StandardsManager({
   roomTypes,
   items,
   canManage,
+  uomNames = {},
 }: {
   propertyId: string;
   standards: RoomSetupStandardRow[];
   roomTypes: RoomTypeRow[];
   items: StandardItemRow[];
   canManage: boolean;
+  /** Mã đơn vị → tên tiếng Việt (Q353). */
+  uomNames?: UomNames;
 }) {
   const router = useRouter();
 
@@ -163,7 +167,7 @@ export function StandardsManager({
       key: "qty",
       header: vi.housekeeping.qty,
       align: "right",
-      cell: (row) => `${row.qty}${row.stock_uom ? ` ${row.stock_uom}` : ""}`,
+      cell: (row) => `${row.qty}${row.stock_uom ? ` ${resolveUomName(uomNames, row.stock_uom)}` : ""}`,
     },
     {
       key: "per_guest",
@@ -371,7 +375,7 @@ export function StandardsManager({
                 >
                   {items.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.code} — {item.name} ({item.stock_uom})
+                      {item.code} — {item.name} ({resolveUomName(uomNames, item.stock_uom)})
                     </option>
                   ))}
                 </select>

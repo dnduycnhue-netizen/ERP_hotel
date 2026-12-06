@@ -4755,6 +4755,7 @@ export const vi = {
     usaliSheet: "Chi phí bộ phận",
     invalidParams: "Tham số xuất không hợp lệ. Mở lại trang báo cáo rồi bấm Xuất Excel.",
     chainSheet: "So sánh khách sạn",
+    truncated: "Chỉ gồm 500 phiếu mới nhất; hãy lọc theo trạng thái hoặc nhân viên để xuất đủ.",
     failed: "Không tạo được tệp Excel. Vui lòng thử lại.",
   },
   mrp: {

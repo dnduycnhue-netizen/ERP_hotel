@@ -14,6 +14,7 @@ import { vi } from "@/i18n/vi";
 import { enqueueOfflineJob } from "@/lib/offline/db";
 import { useOfflineSync } from "@/lib/offline/use-offline-sync";
 import { cn } from "@/lib/utils";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 /** Giá đang hiệu lực hôm nay của 1 món (valid_from mới nhất, còn hạn). */
 function priceToday(prices: MinibarPriceRow[], itemId: string): number | null {
@@ -59,11 +60,14 @@ export function MobileCheckForm({
   check,
   items,
   prices,
+  uomNames = {},
 }: {
   propertyId: string;
   check: MinibarCheckRow;
   items: MinibarItemRow[];
   prices: MinibarPriceRow[];
+  /** Mã đơn vị → tên tiếng Việt (Q353). */
+  uomNames?: UomNames;
 }) {
   const router = useRouter();
   const { online } = useOfflineSync({
@@ -230,7 +234,7 @@ export function MobileCheckForm({
                   {item.name} ({item.code})
                 </p>
                 <p className="text-base text-muted-foreground">
-                  {item.stock_uom}
+                  {resolveUomName(uomNames, item.stock_uom ?? "")}
                   {price !== null ? (
                     <>
                       {" · "}

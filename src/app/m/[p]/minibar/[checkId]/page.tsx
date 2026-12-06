@@ -1,3 +1,4 @@
+import { getUomNames } from "@/lib/uom/server";
 import { notFound } from "next/navigation";
 import { ErrorState } from "@/components/common/error-state";
 import { FrontdeskCheckDetail } from "@/components/minibar/frontdesk-check-detail";
@@ -20,6 +21,7 @@ export default async function MobileMinibarDetailPage({
   params: Promise<{ p: string; checkId: string }>;
 }) {
   const { p: propertyId, checkId } = await params;
+  const uomNames = await getUomNames();
 
   const perms = await getMinibarPerms(propertyId);
   if (!perms.canCheck) {
@@ -38,6 +40,7 @@ export default async function MobileMinibarDetailPage({
   if (check.checked_by !== null) {
     return (
       <FrontdeskCheckDetail
+        uomNames={uomNames}
         propertyId={propertyId}
         detail={detailRes.data}
         perms={perms}
@@ -58,6 +61,7 @@ export default async function MobileMinibarDetailPage({
 
   return (
     <MobileCheckForm
+      uomNames={uomNames}
       propertyId={propertyId}
       check={check}
       items={itemsRes.data}

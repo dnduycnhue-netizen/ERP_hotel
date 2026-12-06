@@ -1,6 +1,9 @@
 import { utils, write, type WorkSheet } from "xlsx";
 import type { ChainCompareReport } from "@/features/chain-compare/types";
+import type { GarbageList, GarbageReport } from "@/features/garbage/types";
+import type { LaundryList, LaundryReport } from "@/features/laundry-runs/types";
 import type { MrpPlan } from "@/features/mrp/types";
+import type { UniformList, UniformReport } from "@/features/uniform/types";
 import type { UsaliReport } from "@/features/usali/types";
 import { vi } from "@/i18n/vi";
 import { resolveUomName, type UomNames } from "@/lib/uom/names";
@@ -162,4 +165,110 @@ export function buildChainWorkbook(report: ChainCompareReport, exportedAt: strin
     num(s.waste_pct_of_fnb), num(s.red_alerts_unacked),
   ]);
   return toBuffer([[vi.mgmtExport.chainSheet, buildSheet(t.title, meta, columns, rows)]]);
+}
+
+/** Nhật ký rác thải: dòng nhật ký (người chỉ có quyền ghi: chỉ dòng của mình) + sheet theo loại khi có quyền xem báo cáo. */
+export function buildGarbageWorkbook(list: GarbageList, report: GarbageReport | null, range: string, exportedAt: string): Buffer {
+  const t = vi.garbage;
+  const meta = [range, `${vi.mgmtExport.exportedAt}: ${exportedAt}`];
+  const sheets: Array<[string, WorkSheet]> = [
+    [t.listAll, buildSheet(t.title, meta, [
+      { label: t.colDate, format: "text" },
+      { label: t.category, format: "text" },
+      { label: t.colWeight, format: "qty" },
+      { label: t.colFee, format: "money" },
+      { label: t.collector, format: "text" },
+      { label: t.colBy, format: "text" },
+      { label: t.colStatus, format: "text" },
+      { label: t.note, format: "text" },
+    ], list.rows.map((r) => [
+      r.business_date, t.categories[r.category], num(r.weight_kg), num(r.fee_amount), r.collector ?? "", r.created_by_name ?? "",
+      r.status === "voided" ? `${t.statusVoided}: ${r.void_reason ?? ""}` : t.statusActive, r.note ?? "",
+    ]))],
+  ];
+  if (report) {
+    sheets.push([t.reportTitle, buildSheet(t.reportTitle, meta, [
+      { label: t.category, format: "text" },
+      { label: t.colEntries, format: "int" },
+      { label: t.colWeight, format: "qty" },
+      { label: `${t.colShare} (%)`, format: "pct" },
+      { label: t.colFee, format: "money" },
+    ], [
+      ...report.by_category.map((c) => [t.categories[c.category], num(c.entries), num(c.weight_kg), num(c.share_pct), num(c.fee_amount)]),
+      [t.totalWeight, null, num(report.totals.weight_kg), null, num(report.totals.fee_amount)],
+    ])]);
+  }
+  return toBuffer(sheets);
+}
+
+/** Giặt nội bộ: mẻ giặt + sheet theo loại khi có quyền xem báo cáo. Mẻ đã hủy ghi rõ trạng thái, không nằm trong tổng. */
+export function buildLaundryWorkbook(list: LaundryList, report: LaundryReport | null, range: string, exportedAt: string): Buffer {
+  const t = vi.laundry;
+  const meta = [range, `${vi.mgmtExport.exportedAt}: ${exportedAt}`];
+  const sheets: Array<[string, WorkSheet]> = [
+    [t.listAll, buildSheet(t.title, meta, [
+      { label: t.colDate, format: "text" },
+      { label: t.loadType, format: "text" },
+      { label: t.colWeight, format: "qty" },
+      { label: t.cycles, format: "int" },
+      { label: t.chemical, format: "money" },
+      { label: t.energy, format: "money" },
+      { label: t.colBy, format: "text" },
+      { label: t.colStatus, format: "text" },
+      { label: t.note, format: "text" },
+    ], list.rows.map((r) => [
+      r.business_date, t.types[r.load_type], num(r.weight_kg), num(r.cycles), num(r.chemical_cost), num(r.energy_cost),
+      r.created_by_name ?? "", r.status === "voided" ? `${t.statusVoided}: ${r.void_reason ?? ""}` : t.statusActive, r.note ?? "",
+    ]))],
+  ];
+  if (report) {
+    sheets.push([t.reportTitle, buildSheet(t.reportTitle, [...meta, t.noteCost], [
+      { label: t.loadType, format: "text" },
+      { label: t.colRuns, format: "int" },
+      { label: t.colWeight, format: "qty" },
+      { label: t.colCost, format: "money" },
+      { label: t.colCostPerKg, format: "money" },
+    ], [
+      ...report.by_type.map((c) => [t.types[c.load_type], num(c.runs), num(c.weight_kg), num(c.cost), num(c.cost_per_kg)]),
+      [t.totalCost, null, num(report.totals.weight_kg), num(report.totals.cost), num(report.totals.cost_per_kg)],
+    ])]);
+  }
+  return toBuffer(sheets);
+}
+
+/** Sổ đồng phục: phiếu cấp (tối đa 500 dòng mới nhất, như trên trang) + đang giữ theo nhân viên khi có quyền xem báo cáo. */
+export function buildUniformWorkbook(list: UniformList, report: UniformReport | null, exportedAt: string): Buffer {
+  const t = vi.uniform;
+  const status = { issued: t.statusIssued, returned: t.statusReturned, lost: t.statusLost, voided: t.statusVoided };
+  const meta = [`${vi.mgmtExport.exportedAt}: ${exportedAt}`, ...(list.rows.length >= 500 ? [vi.mgmtExport.truncated] : [])];
+  const sheets: Array<[string, WorkSheet]> = [
+    [t.listAll, buildSheet(t.title, meta, [
+      { label: t.colIssued, format: "text" },
+      { label: t.employeeCode, format: "text" },
+      { label: t.employeeName, format: "text" },
+      { label: t.department, format: "text" },
+      { label: t.itemName, format: "text" },
+      { label: t.size, format: "text" },
+      { label: t.qty, format: "int" },
+      { label: t.unitValue, format: "money" },
+      { label: t.colStatus, format: "text" },
+      { label: t.deduction, format: "money" },
+      { label: t.note, format: "text" },
+    ], list.rows.map((r) => [
+      r.issued_date, r.employee_code, r.employee_name, r.department ?? "", r.item_name, r.size ?? "", num(r.qty), num(r.unit_value),
+      status[r.status], num(r.deduction_amount), r.resolve_note ?? r.note ?? "",
+    ]))],
+  ];
+  if (report) {
+    sheets.push([t.holdingQty, buildSheet(t.holdingQty, meta, [
+      { label: t.employeeCode, format: "text" },
+      { label: t.employeeName, format: "text" },
+      { label: t.department, format: "text" },
+      { label: t.qty, format: "int" },
+      { label: t.colValue, format: "money" },
+      { label: t.colOldest, format: "text" },
+      { label: t.colDaysHeld, format: "int" },
+    ], report.holding.map((h) => [h.employee_code, h.employee_name, h.department ?? "", num(h.qty), num(h.value), h.oldest_issued, num(h.days_held)]))]);
+  }
+  return toBuffer(sheets);
 }

@@ -23,6 +23,7 @@ import {
   normalizeSearch,
 } from "./count-utils";
 import { MobileCountLineForm } from "./mobile-count-line-form";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 const RECORDABLE_STATUSES = ["open", "counting", "recount"] as const;
 
@@ -45,6 +46,7 @@ export function MobileCountWorkspace({
   canPerform,
   canViewVariance,
   propertyId,
+  uomNames = {},
 }: {
   count: CountRow;
   sheet: CountSheetRow[];
@@ -58,6 +60,8 @@ export function MobileCountWorkspace({
   canPerform: boolean;
   canViewVariance: boolean;
   propertyId: string;
+  /** Mã đơn vị → tên tiếng Việt (Q353). */
+  uomNames?: UomNames;
 }) {
   const router = useRouter();
   // Gộp các lần refresh: hàng đợi offline đồng bộ N dòng đếm sẽ gọi
@@ -399,12 +403,12 @@ export function MobileCountWorkspace({
                       {line.item_code} — {line.item_name}
                     </span>
                     <span className="block text-base text-muted-foreground">
-                      {vi.inventory.stockUom}: {line.stock_uom}
+                      {vi.inventory.stockUom}: {resolveUomName(uomNames, line.stock_uom)}
                       {line.has_counted && line.my_counted_qty !== null ? (
                         <>
                           {" · "}
                           {vi.count.lineCounted}:{" "}
-                          {formatQty(line.my_counted_qty)} {line.stock_uom}
+                          {formatQty(line.my_counted_qty)} {resolveUomName(uomNames, line.stock_uom)}
                         </>
                       ) : null}
                     </span>
@@ -435,6 +439,7 @@ export function MobileCountWorkspace({
                 {selected && item ? (
                   <div className="border-t p-3">
                     <MobileCountLineForm
+                      uomNames={uomNames}
                       line={line}
                       item={item}
                       countId={count.id}

@@ -19,6 +19,7 @@ import type {
 } from "@/features/minibar/queries";
 import { vi } from "@/i18n/vi";
 import { PageHeader } from "@/components/shell/page-header";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 function statusLabel(status: MinibarCheckStatus): string {
   switch (status) {
@@ -46,10 +47,13 @@ export function FrontdeskCheckDetail({
   propertyId,
   detail,
   perms,
+  uomNames = {},
 }: {
   propertyId: string;
   detail: MinibarCheckDetail;
   perms: MinibarPerms;
+  /** Mã đơn vị → tên tiếng Việt (Q353). */
+  uomNames?: UomNames;
 }) {
   const router = useRouter();
   const { check, lines } = detail;
@@ -162,7 +166,7 @@ export function FrontdeskCheckDetail({
                     ) : null}
                   </td>
                   <td className="py-3 pr-3 text-right tabular-nums align-middle">
-                    {formatNumber(line.missing_qty)} {line.stock_uom ?? ""}
+                    {formatNumber(line.missing_qty)} {resolveUomName(uomNames, line.stock_uom ?? "")}
                   </td>
                   <td className="py-3 pr-3 text-right align-middle">
                     <MoneyText amount={line.unit_price} />

@@ -1,3 +1,4 @@
+import { getUomNames } from "@/lib/uom/server";
 import { notFound } from "next/navigation";
 import { ErrorState } from "@/components/common/error-state";
 import { StandardsManager } from "@/components/housekeeping/standards-manager";
@@ -15,6 +16,7 @@ export default async function StandardsPage({
   params: Promise<{ property: string }>;
 }) {
   const { property: propertyId } = await params;
+  const uomNames = await getUomNames();
 
   const perms = await getHousekeepingPerms(propertyId);
   if (!perms.canManageStandard && !perms.canOperateTrolley) {
@@ -35,6 +37,7 @@ export default async function StandardsPage({
 
   return (
     <StandardsManager
+      uomNames={uomNames}
       propertyId={propertyId}
       standards={standardsRes.data}
       roomTypes={roomTypes}
