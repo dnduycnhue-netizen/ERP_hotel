@@ -257,7 +257,7 @@ select ok(
   '_decide_approval emits OVER_CEILING_APPROVED'
 );
 select ok(
-  pg_get_functiondef('public.receiving_post(uuid, text)'::regprocedure) like '%_check_price_spike%',
+  pg_get_functiondef('public.receiving_post(uuid, text, text)'::regprocedure) like '%_check_price_spike%',
   'receiving_post calls _check_price_spike'
 );
 select ok(

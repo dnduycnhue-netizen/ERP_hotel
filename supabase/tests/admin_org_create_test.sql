@@ -166,8 +166,8 @@ select is(
     join public.organizations o on o.id = r.org_id
     where o.name = 'Tap Corp'
   ),
-  24::bigint,
-  'new organization is seeded with 24 system roles (17 sample + 7 compact)'
+  25::bigint,
+  'new organization is seeded with 25 system roles (18 sample + 7 compact)'
 );
 
 -- 11. sys_admin của tổ chức mới có quyền tạo tổ chức.
@@ -427,8 +427,8 @@ select is(
     join public.organizations o on o.id = r.org_id
     where o.name = 'Tap Corp 2'
   ),
-  24::bigint,
-  'second organization is seeded with 24 system roles'
+  25::bigint,
+  'second organization is seeded with 25 system roles'
 );
 
 select ok(num_failed() = 0, 'all preceding pgTAP assertions passed');

@@ -42,7 +42,7 @@ select throws_ok($$select public.maintenance_report('e0320000-0000-4000-8000-000
 select is((public.maintenance_report('e0320000-0000-4000-8000-000000000201', 'Máy lạnh phòng 101 không mát', 'Nóng suốt đêm', 'room', 'e0320000-0000-4000-8000-000000000401', null, 'high'))->>'ok', 'true', 'bao su co phong');
 select ok((select doc_no from public.maintenance_tickets where title = 'Máy lạnh phòng 101 không mát') like 'MNT-%', 'ma phieu co tien to MNT');
 select is((public.maintenance_report('e0320000-0000-4000-8000-000000000201', 'Vòi nước sảnh rò', null, 'area', null, 'Sảnh lễ tân', 'urgent'))->>'ok', 'true', 'bao su co khu vuc khan');
-select is((select count(*)::int from public.alerts where code = 'MAINTENANCE_URGENT'), 1, 'su co khan co dung 1 canh bao');
+select is((select count(*)::int from (select * from public.alerts where property_id = 'e0320000-0000-4000-8000-000000000201') as alerts where code = 'MAINTENANCE_URGENT'), 1, 'su co khan co dung 1 canh bao');
 select is((public.maintenance_report('e0320000-0000-4000-8000-000000000201', 'Đèn hành lang tầng 2', null, 'area', null, 'Hành lang tầng 2'))->>'ok', 'true', 'bao su co thuong');
 select throws_ok($$select public.maintenance_claim((select id from public.maintenance_tickets where title = 'Máy lạnh phòng 101 không mát'))$$, '42501', 'ERR_FORBIDDEN:maintenance.work', 'nguoi bao khong nhan viec');
 

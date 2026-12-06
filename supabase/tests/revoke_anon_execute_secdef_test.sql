@@ -15,18 +15,18 @@ select is(
   'no SECURITY DEFINER function in public is executable by anon');
 
 select ok(
-  not has_function_privilege('anon', 'public.receiving_post(uuid,text)'::regprocedure, 'execute'),
+  not has_function_privilege('anon', 'public.receiving_post(uuid,text,text)'::regprocedure, 'execute'),
   'anon cannot execute receiving_post');
 
 select ok(
   not exists (
     select 1 from pg_proc p, aclexplode(p.proacl) a
-    where p.oid = 'public.receiving_post(uuid,text)'::regprocedure
+    where p.oid = 'public.receiving_post(uuid,text,text)'::regprocedure
       and a.grantee = 0 and a.privilege_type = 'EXECUTE'),
   'PUBLIC no longer holds EXECUTE on receiving_post');
 
 select ok(
-  has_function_privilege('authenticated', 'public.receiving_post(uuid,text)'::regprocedure, 'execute'),
+  has_function_privilege('authenticated', 'public.receiving_post(uuid,text,text)'::regprocedure, 'execute'),
   'authenticated can still execute receiving_post');
 
 select ok(

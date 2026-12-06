@@ -19,6 +19,8 @@ insert into public.properties (id, org_id, legal_entity_id, code, name, sod_prof
 insert into public.warehouses (id, property_id, code, name, kind, outlet_id) values
   ('c1000000-0000-4000-8000-000000000301', 'c1000000-0000-4000-8000-000000000201', 'WH_MAIN', 'Kho chính', 'main', null),
   ('c1000000-0000-4000-8000-000000000302', 'c1000000-0000-4000-8000-000000000201', 'WH_KIT', 'Kho bếp', 'main', null);
+-- Kiem ke thang 11/2026 chi doi kho DA TON TAI trong thang (created_at); co dinh de test khong het han theo thoi gian.
+update public.warehouses set created_at = timestamptz '2026-01-01' where property_id::text like 'c1000000-%';
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data)
 values

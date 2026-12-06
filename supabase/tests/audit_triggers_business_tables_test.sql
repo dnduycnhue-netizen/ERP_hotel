@@ -163,7 +163,8 @@ select is(
 -- §2: purpose_issues — purpose_issue_save_draft (INSERT).
 -- ---------------------------------------------------------------------------
 select public._a7d_as('a7d00000-0000-4000-8000-000000000a01');
-insert into a7d_num values ('pi_before', (select count(*) from public.audit_log where table_name = 'purpose_issues'));
+-- dem theo row_id cua phieu moi nen moc truoc luon la 0 (khong dem toan bang: du lieu that lam lech)
+insert into a7d_num values ('pi_before', 0);
 insert into a7d_resp values ('pi', public.purpose_issue_save_draft(jsonb_build_object(
   'property_id', 'a7d00000-0000-4000-8000-000000000201',
   'warehouse_id', 'a7d00000-0000-4000-8000-000000000301',
@@ -192,7 +193,7 @@ select is(
 -- ---------------------------------------------------------------------------
 -- §3: requisitions — requisition_save_draft (INSERT).
 -- ---------------------------------------------------------------------------
-insert into a7d_num values ('req_before', (select count(*) from public.audit_log where table_name = 'requisitions'));
+insert into a7d_num values ('req_before', 0);
 insert into a7d_resp values ('req', public.requisition_save_draft(jsonb_build_object(
   'property_id', 'a7d00000-0000-4000-8000-000000000201',
   'outlet_id', 'a7d00000-0000-4000-8000-000000000802',
@@ -220,7 +221,7 @@ select is(
 -- ---------------------------------------------------------------------------
 -- §4: stock_counts — count_open monthly_full (INSERT).
 -- ---------------------------------------------------------------------------
-insert into a7d_num values ('cnt_before', (select count(*) from public.audit_log where table_name = 'stock_counts'));
+insert into a7d_num values ('cnt_before', 0);
 insert into a7d_resp values ('cnt', public.count_open(
   'a7d00000-0000-4000-8000-000000000301', 'monthly_full', '2026-11-09', null,
   array['a7d00000-0000-4000-8000-000000000a01', 'a7d00000-0000-4000-8000-000000000a02']::uuid[],
@@ -246,7 +247,7 @@ select is(
 -- ---------------------------------------------------------------------------
 -- §5: transfers — transfer_save_draft (INSERT).
 -- ---------------------------------------------------------------------------
-insert into a7d_num values ('trf_before', (select count(*) from public.audit_log where table_name = 'transfers'));
+insert into a7d_num values ('trf_before', 0);
 insert into a7d_resp values ('trf', public.transfer_save_draft(jsonb_build_object(
   'property_id', 'a7d00000-0000-4000-8000-000000000201',
   'from_warehouse_id', 'a7d00000-0000-4000-8000-000000000301',
