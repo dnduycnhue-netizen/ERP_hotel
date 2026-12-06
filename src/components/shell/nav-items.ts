@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  ListChecks,
   Trash2,
   WashingMachine,
   Scale,
@@ -446,6 +447,15 @@ export const NAV_ITEMS: NavItem[] = [
     matchPrefix: (propertyId) => `/${propertyId}/laundry`,
     icon: WashingMachine,
     visible: hasAny("laundry.record", "laundry.view"),
+  },
+  {
+    key: "mrp",
+    group: "operations",
+    label: vi.mrp.nav,
+    href: (propertyId) => `/${propertyId}/mrp`,
+    matchPrefix: (propertyId) => `/${propertyId}/mrp`,
+    icon: ListChecks,
+    visible: hasAny("mrp.view"),
   },
   {
     key: "garbage",
