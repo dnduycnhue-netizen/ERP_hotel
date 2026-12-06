@@ -1,7 +1,8 @@
-# Giao việc cho Muse — kiểm live Wave-2 + Q342/Q343/Q344 (05/12/2026)
+# Giao việc cho Muse — kiểm live các chức năng mới: Wave-2 + Q342–Q351 (06/12/2026)
 
 > Người giao: Claude Code (theo yêu cầu Duy). Làm **một mình, tuần tự**, chỉ **kiểm bằng trình duyệt**. Không sửa code, không tạo nhánh, không commit (trừ file báo cáo, để nguyên chưa commit).
-> Main đã deploy: `e2b2099`. Đọc trước: `AGENTS.md`, `docs/modules/M12-chain-compare.md`, `docs/modules/M06g-breakdown-yield.md`, `docs/modules/M06h-production-batches.md`.
+> Main đã deploy: `7d7f1be` (https://erp-hotelhoian.vercel.app). Đọc trước: `AGENTS.md`, `docs/modules/M12-chain-compare.md`, `docs/modules/M06g-breakdown-yield.md`, `docs/modules/M06h-production-batches.md`; các mục Q342–Q351 trong `CHANGELOG.md` và `docs/OPEN-QUESTIONS.md`.
+> **Chưa trang nào trong danh sách này được thao tác thật trên giao diện** (mới qua test cơ sở dữ liệu, lint, typecheck, build).
 > Mật khẩu chung Duy dán riêng trong chat; không ghi vào file/log/báo cáo. Đăng nhập gõ tay cả hai ô.
 
 ## Luật
@@ -10,6 +11,19 @@
 3. Mỗi bước: **Đạt / Không đạt / Không kiểm được** + thông báo/số liệu nguyên văn. Không bịa. Kẹt > 20 phút → bỏ qua, ghi lý do.
 4. Không kiểm được 390px / in ấn trên cloud browser: ghi "Không kiểm được", đừng cố.
 5. Báo cáo: `docs/go-live/muse-report-wave2-verify.md` (bảng W–bước, lỗi mới có mức độ + bước tái hiện, dữ liệu test tạo ra, việc bỏ dở).
+6. Quyền kỳ vọng dưới đây lấy theo vai trò mẫu; tài khoản `uat.*` có thể giữ thêm vai trò gộp. Nếu một tài khoản thấy được trang mà prompt nói không được: **ghi lại tài khoản và những gì thấy**, đừng tự kết luận là lỗi (Claude Code sẽ đối chiếu bảng quyền). Tài khoản không tồn tại/không đăng nhập được → "Không kiểm được".
+
+## Thứ tự làm (nếu không đủ thời gian, làm từ trên xuống)
+1. **Chặn dùng được hay không:** mở mỗi trang mới một lần bằng `uat.gm` — trang nào lỗi/trắng/500 ghi ngay vào đầu báo cáo (đợt này từng có lỗi build do sinh lại types).
+2. **Tiền và kiểm soát:** W4, W3, W5, W8.5 (đồng phục), W8.2 (phân bổ).
+3. **Báo cáo:** W1, W2, W8.1, W8.6 (nhu cầu vật tư).
+4. **Còn lại:** W6, W7, W8.3, W8.4, W9.
+
+## Chuẩn bị dữ liệu (chỉ qua giao diện, gắn "[GIẢ LẬP-Muse]")
+- **PMS hằng ngày:** vài ngày có số phòng bán (cần cho CPOR, kg/đêm phòng, công suất ở so sánh chéo). Chỉ nhập ngày đang còn trống, không sửa ngày đã có.
+- **Nhu cầu vật tư:** tạo 1 tiệc **đã xác nhận** trong 3 ngày tới với 1 món có công thức đang hiệu lực, và 1 tiệc để trạng thái mới (để thấy cảnh báo "chưa xác nhận").
+- **Bộ phận USALI** nằm ở trung tâm chi phí trong Danh mục: nếu chưa gán, **không tự gán** (đó là cấu hình) — ghi "Không kiểm được" cho phần cần nó.
+- **Tồn kho cho W3/W4:** TEST47 còn sốt kho tộ CB001 ~20 kg, cải ngọt ~5,85, ba chỉ ~13,94 (xem trang Tồn kho trước khi lập phiếu). Phiếu PRD-0005 đang "Chờ duyệt" là cố ý, đừng đụng.
 
 ## W1. Biến động giá nhập (Q335) — `/procurement/price-variance`
 1. Tài khoản có `stock.view_value` (thử `uat.gm`, `uat.cost_controller`, `uat.owner`): tab "Biến động giá" có trong khu Thu mua; trang có bảng 12 cột, dòng kỳ trước, lối tắt 30/90 ngày.
@@ -61,7 +75,7 @@ Người có quyền đếm (`uat.hk_supervisor` hoặc `uat.hk_attendant`) nộ
 - **BEO-02/03**: `/restaurant/banquets/abc` và `/abc/beo` → 404 chung; cột ngày danh sách tiệc dạng `10/12/2026 18:00–21:00`.
 - **AvT**: `/restaurant/avt?date=2026-13-45` → chuyển về `?date=<hôm qua>`; không tham số → hôm qua, không chuyển hướng.
 
-## W8. Các chức năng mới sau Wave-2 (Q346–Q350) — kiểm nhanh mỗi trang
+## W8. Các chức năng mới sau Wave-2 (Q346–Q351) — kiểm mỗi trang
 Với mỗi trang: tài khoản có quyền thấy menu và dùng được; tài khoản không có quyền gõ URL → 404 chung (không lộ tên quyền); 4 trạng thái (đang tải/rỗng/lỗi/có dữ liệu); lỗi nhập hiện tiếng Việt, không mã `ERR_*` thô; số liệu khớp phép tính tay.
 1. **Chi phí theo bộ phận USALI** `/reports/usali` (Q346; `uat.gm`, `uat.cost_controller`, `uat.chief_accountant`): bảng bộ phận, tỷ trọng, tháng trước, CPOR; trung tâm chi phí chưa gán bộ phận nằm ở dòng "Chưa gán bộ phận"; đổi tháng; tháng chưa có dữ liệu → rỗng.
 2. **Quy tắc phân bổ** `/reports/usali/allocation` (Q347; người có `usali.allocation.manage` như `uat.chief_accountant`/`uat.cost_controller`): đặt A&G → Rooms 50% + F&B 30% rồi xem `/reports/usali` có cột "Sau phân bổ" và **tổng không đổi**; thử tổng > 100%, trùng bộ phận đích, bộ phận nguồn cũng là đích (chuỗi) → thông báo tiếng Việt; xóa quy tắc có ô xác nhận **trên trang**; người chỉ xem không có nút Lưu. (Nếu chưa có bộ phận USALI nào ở trung tâm chi phí: ghi "Không kiểm được" và ghi thông báo hiển thị.)
@@ -71,5 +85,11 @@ Với mỗi trang: tài khoản có quyền thấy menu và dùng được; tài
 6. **Nhu cầu vật tư** `/mrp` (Q351; `uat.purchaser`, `uat.cost_controller`, `uat.gm`): đổi 1/3/7/14/30 ngày và tồn an toàn %; đối chiếu 2 nguyên liệu bằng tay (nhu cầu theo công thức, tồn trang Tồn kho, đơn mua chưa nhận); tiệc chưa xác nhận có cảnh báo; `uat.receiver`/`uat.storekeeper` → 404.
 Ghi vào báo cáo thêm: danh sách dữ liệu test đã tạo của W8 (để Claude Code dọn) và các câu hỏi/quan sát.
 
+## W10. Xuất Excel (Q352) — làm sau khi Claude Code báo đã deploy
+Trên `/mrp`, `/reports/usali`, `/chain-compare` bấm "Xuất Excel": tải được tệp .xlsx (nếu trình duyệt cloud không mở được tệp thì ghi "Không kiểm được" phần nội dung); tên tệp tiếng Việt không dấu; số khớp bảng trên trang. Tài khoản thiếu quyền gõ thẳng `/api/export/mgmt/chain?from=2026-12-01&to=2026-12-05` → thông báo tiếng Việt (403), không có tệp.
+
+## W9. Tên đơn vị tiếng Việt (Q345)
+Các trang sau phải hiện **tên** đơn vị trong danh mục (vd "Kilôgam", "Cái"), không còn mã thô `kg`/`cai`: Tồn kho (danh sách, theo kho, thẻ kho), Hạn dùng, chi tiết phiếu nhận / lĩnh / điều chuyển / xuất mục đích, báo cáo kiểm kê, chi tiết đợt đồ vải, minibar buồng phòng, màn Bếp (desktop và mobile). Bảng xe đẩy và biểu mẫu đếm mobile **chưa sửa** — nếu còn mã thô ở đó thì ghi vào "Quan sát". Ghi các trang khác còn mã thô. Tên đơn vị nhúng trong tên mặt hàng (vd "sữa đặc (1 kg)") không phải lỗi.
+
 ## Báo cáo
-Bảng W1–W7 theo bước; mục "Lỗi mới" (mức: chặn / sai số liệu / giao diện); "Quan sát"; dữ liệu test đã tạo (số phiếu); "Chuyển Claude Code" (chỉ lỗi DB/RPC/quyền); "Cần Duy quyết".
+Đầu báo cáo: bảng "mỗi trang mới mở được/không". Sau đó bảng W1–W9 theo bước; mục "Lỗi mới" (mức: chặn / sai số liệu / giao diện); "Quan sát"; dữ liệu test đã tạo (số phiếu); "Chuyển Claude Code" (chỉ lỗi DB/RPC/quyền); "Cần Duy quyết".

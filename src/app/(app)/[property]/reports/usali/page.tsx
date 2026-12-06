@@ -43,6 +43,9 @@ export default async function UsaliPage({
         <button type="submit" className="h-9 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
           {vi.usali.view}
         </button>
+        <a className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted" href={`/api/export/mgmt/usali?property=${propertyId}&month=${month}`}>
+          {vi.mgmtExport.button}
+        </a>
         <Link className="ml-auto text-sm underline" href={`/${propertyId}/reports/usali/allocation`}>
           {vi.usali.allocLink}
         </Link>
