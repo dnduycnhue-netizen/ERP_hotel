@@ -1,3 +1,4 @@
+import { getUomNames } from "@/lib/uom/server";
 import { notFound } from "next/navigation";
 import { ErrorState } from "@/components/common/error-state";
 import { MobileTrolleyWorkspace } from "@/components/trolley/mobile-trolley-workspace";
@@ -18,6 +19,7 @@ export default async function MobileTrolleyShiftPage({
   params: Promise<{ p: string; shiftId: string }>;
 }) {
   const { p: propertyId, shiftId } = await params;
+  const uomNames = await getUomNames();
 
   const perms = await getTrolleyPerms(propertyId);
   if (!perms.canOperate) {
@@ -46,6 +48,7 @@ export default async function MobileTrolleyShiftPage({
 
   return (
     <MobileTrolleyWorkspace
+      uomNames={uomNames}
       detail={detail}
       parItems={parRes.data}
       rooms={roomsRes.data}

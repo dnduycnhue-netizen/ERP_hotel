@@ -9,11 +9,12 @@ import type {
   TrolleyCountLine,
 } from "@/features/trolley/queries";
 import { vi } from "@/i18n/vi";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 type CountRow = TrolleyCountLine & { id: string };
 type ConsumptionRow = TrolleyConsumptionRow & { id: string };
 
-const countColumns: DataTableColumn<CountRow>[] = [
+const countColumns = (uomNames: UomNames): DataTableColumn<CountRow>[] => [
   {
     key: "item_code",
     header: vi.minibar.itemCode,
@@ -28,7 +29,7 @@ const countColumns: DataTableColumn<CountRow>[] = [
     key: "qty",
     header: vi.trolley.countedQty,
     align: "right",
-    cell: (row) => `${row.qty}${row.stock_uom ? ` ${row.stock_uom}` : ""}`,
+    cell: (row) => `${row.qty}${row.stock_uom ? ` ${resolveUomName(uomNames, row.stock_uom)}` : ""}`,
   },
 ];
 
@@ -76,10 +77,10 @@ const consumptionColumns: DataTableColumn<ConsumptionRow>[] = [
  * Component làm React nổ lỗi serialize ("Functions cannot be passed
  * directly to Client Components") và trang sập hoàn toàn.
  */
-export function ShiftCountTable({ rows }: { rows: CountRow[] }) {
+export function ShiftCountTable({ rows, uomNames = {} }: { rows: CountRow[]; uomNames?: UomNames }) {
   return (
     <DataTable
-      columns={countColumns}
+      columns={countColumns(uomNames)}
       rows={rows}
       emptyTitle={vi.trolley.shiftsEmpty}
     />

@@ -70,6 +70,9 @@ export default async function LaundryPage({
         <button type="submit" className="h-9 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
           {vi.laundry.view}
         </button>
+        <a className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted" href={`/api/export/mgmt/laundry?property=${propertyId}&from=${from}&to=${to}`}>
+          {vi.mgmtExport.button}
+        </a>
       </form>
 
       {report ? (

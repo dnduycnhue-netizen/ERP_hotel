@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ErrorState } from "@/components/common/error-state";
 import { DocStatusBadge } from "@/components/common/doc-status-badge";
 import { EmptyState } from "@/components/common/empty-state";
+import { getUomNames } from "@/lib/uom/server";
 import { vi } from "@/i18n/vi";
 import { PageHeader } from "@/components/shell/page-header";
 import { shiftLabel } from "@/components/trolley/trolley-utils";
@@ -27,6 +28,7 @@ export default async function TrolleyShiftDetailPage({
   params: Promise<{ property: string; shiftId: string }>;
 }) {
   const { property: propertyId, shiftId } = await params;
+  const uomNames = await getUomNames();
 
   const perms = await getTrolleyPerms(propertyId);
   if (!perms.canOperate && !perms.canManageStandard) {
@@ -124,6 +126,7 @@ export default async function TrolleyShiftDetailPage({
           {vi.housekeeping.openingCounts}
         </h2>
         <ShiftCountTable
+          uomNames={uomNames}
           rows={detail.opening_counts.map((line) => ({
             ...line,
             id: line.item_id,
@@ -139,6 +142,7 @@ export default async function TrolleyShiftDetailPage({
           <EmptyState title={vi.housekeeping.notClosedYet} />
         ) : (
           <ShiftCountTable
+            uomNames={uomNames}
             rows={detail.closing_counts.map((line) => ({
               ...line,
               id: line.item_id,

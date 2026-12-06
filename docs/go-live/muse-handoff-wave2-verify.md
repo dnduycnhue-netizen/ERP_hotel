@@ -88,6 +88,9 @@ Ghi vào báo cáo thêm: danh sách dữ liệu test đã tạo của W8 (để
 ## W10. Xuất Excel (Q352) — làm sau khi Claude Code báo đã deploy
 Trên `/mrp`, `/reports/usali`, `/chain-compare` bấm "Xuất Excel": tải được tệp .xlsx (nếu trình duyệt cloud không mở được tệp thì ghi "Không kiểm được" phần nội dung); tên tệp tiếng Việt không dấu; số khớp bảng trên trang. Tài khoản thiếu quyền gõ thẳng `/api/export/mgmt/chain?from=2026-12-01&to=2026-12-05` → thông báo tiếng Việt (403), không có tệp.
 
+## W11. Xuất Excel nhật ký + đơn vị còn lại (Q353) — sau khi đã deploy
+`/garbage`, `/laundry`, `/uniform` có nút "Xuất Excel": `uat.gm` nhận cả sheet báo cáo; người chỉ ghi/cấp chỉ nhận dòng của mình và không có sheet báo cáo. Tên đơn vị tiếng Việt nay phải hiện cả ở bảng xe đẩy, đếm kiểm kê mobile, xe đẩy mobile, minibar (mobile và lễ tân), định mức phòng (thay cho ghi chú "chưa sửa" ở W9).
+
 ## W9. Tên đơn vị tiếng Việt (Q345)
 Các trang sau phải hiện **tên** đơn vị trong danh mục (vd "Kilôgam", "Cái"), không còn mã thô `kg`/`cai`: Tồn kho (danh sách, theo kho, thẻ kho), Hạn dùng, chi tiết phiếu nhận / lĩnh / điều chuyển / xuất mục đích, báo cáo kiểm kê, chi tiết đợt đồ vải, minibar buồng phòng, màn Bếp (desktop và mobile). Bảng xe đẩy và biểu mẫu đếm mobile **chưa sửa** — nếu còn mã thô ở đó thì ghi vào "Quan sát". Ghi các trang khác còn mã thô. Tên đơn vị nhúng trong tên mặt hàng (vd "sữa đặc (1 kg)") không phải lỗi.
 

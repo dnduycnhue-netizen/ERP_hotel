@@ -1,3 +1,4 @@
+import { getUomNames } from "@/lib/uom/server";
 import { ErrorState } from "@/components/common/error-state";
 import { MobileCountWorkspace } from "@/components/count/mobile-count-workspace";
 import {
@@ -21,6 +22,7 @@ export default async function MobileCountWorkspacePage({
   params: Promise<{ p: string; countId: string }>;
 }) {
   const { p: propertyId, countId } = await params;
+  const uomNames = await getUomNames();
   const supabase = await createClient();
   const user = await getAuthenticatedUser(supabase);
 
@@ -52,6 +54,7 @@ export default async function MobileCountWorkspacePage({
 
   return (
     <MobileCountWorkspace
+      uomNames={uomNames}
       count={count}
       sheet={sheet}
       items={items}

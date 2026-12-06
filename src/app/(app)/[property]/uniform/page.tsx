@@ -124,6 +124,9 @@ export default async function UniformPage({
         <button type="submit" className="h-9 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
           {vi.uniform.view}
         </button>
+        <a className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted" href={`/api/export/mgmt/uniform?property=${propertyId}${status ? `&status=${status}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`}>
+          {vi.mgmtExport.button}
+        </a>
       </form>
 
       <section className="space-y-2">

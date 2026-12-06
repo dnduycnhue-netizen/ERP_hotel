@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { useCan } from "@/lib/permissions/permissions-provider";
 import type { TrolleyCleanType } from "@/features/trolley/schemas";
 import { shiftLabel } from "./trolley-utils";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 const CLEAN_TYPE_OPTIONS: Array<{ value: TrolleyCleanType; label: string }> = [
   { value: "checkout", label: vi.trolley.cleanTypeOptions.checkout },
@@ -61,11 +62,14 @@ export function MobileTrolleyWorkspace({
   parItems,
   rooms,
   propertyId,
+  uomNames = {},
 }: {
   detail: TrolleyShiftDetail;
   parItems: TrolleyParRow[];
   rooms: TrolleyRoomRow[];
   propertyId: string;
+  /** Mã đơn vị → tên tiếng Việt (Q353). */
+  uomNames?: UomNames;
 }) {
   const router = useRouter();
   const { online } = useOfflineSync();
@@ -317,7 +321,7 @@ export function MobileTrolleyWorkspace({
                     {c.item_code} — {c.item_name}
                   </span>
                   <span className="font-medium">
-                    {formatQty(c.qty)} {c.stock_uom}
+                    {formatQty(c.qty)} {resolveUomName(uomNames, c.stock_uom ?? "")}
                   </span>
                 </li>
               ))}
@@ -494,15 +498,15 @@ export function MobileTrolleyWorkspace({
                   </span>
                   <span className="text-muted-foreground">
                     {vi.trolley.openingQty}: {formatQty(c.opening_qty)}{" "}
-                    {c.stock_uom} · {vi.trolley.receivedQty}:{" "}
-                    {formatQty(c.received_qty)} {c.stock_uom} ·{" "}
+                    {resolveUomName(uomNames, c.stock_uom ?? "")} · {vi.trolley.receivedQty}:{" "}
+                    {formatQty(c.received_qty)} {resolveUomName(uomNames, c.stock_uom ?? "")} ·{" "}
                     {vi.trolley.closingQty}: {formatQty(c.closing_qty)}{" "}
-                    {c.stock_uom}
+                    {resolveUomName(uomNames, c.stock_uom ?? "")}
                   </span>
                   <span>
                     {vi.trolley.consumedQty}:{" "}
                     <strong>
-                      {formatQty(c.consumed_qty)} {c.stock_uom}
+                      {formatQty(c.consumed_qty)} {resolveUomName(uomNames, c.stock_uom ?? "")}
                     </strong>
                   </span>
                 </li>
@@ -530,7 +534,7 @@ export function MobileTrolleyWorkspace({
                       {c.item_code} — {c.item_name}
                     </span>
                     <span className="font-medium">
-                      +{formatQty(c.surplus_qty)} {c.stock_uom}
+                      +{formatQty(c.surplus_qty)} {resolveUomName(uomNames, c.stock_uom ?? "")}
                     </span>
                   </li>
                 ))}

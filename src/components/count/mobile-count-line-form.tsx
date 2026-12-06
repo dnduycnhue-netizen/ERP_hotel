@@ -16,6 +16,7 @@ import {
   interpolate,
   parseDecimal,
 } from "./count-utils";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 type DetailEntry = { qty: number; uom: string };
 
@@ -75,6 +76,7 @@ export function MobileCountLineForm({
   onSaved,
   onQueued,
   onClose,
+  uomNames = {},
 }: {
   line: CountSheetRow;
   item: CountItemDetail;
@@ -85,6 +87,8 @@ export function MobileCountLineForm({
   /** Ghi dòng lúc offline: xếp hàng chờ đồng bộ thay vì gọi server. */
   onQueued: () => void;
   onClose: () => void;
+  /** Mã đơn vị → tên tiếng Việt (Q353). */
+  uomNames?: UomNames;
 }) {
   const canBottle =
     item.tare_g !== null && item.density_g_ml !== null && item.density_g_ml > 0;
@@ -244,7 +248,7 @@ export function MobileCountLineForm({
       <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
         <p className="text-sm font-medium">{vi.count.savedCount}</p>
         <p className="text-sm text-muted-foreground">
-          {vi.count.countedQty}: {formatQty(saved.countedQty)} {item.stock_uom}{" "}
+          {vi.count.countedQty}: {formatQty(saved.countedQty)} {resolveUomName(uomNames, item.stock_uom)}{" "}
           · {interpolate(vi.count.round, { round: saved.round })}
         </p>
         <Button onClick={onClose}>{vi.common.close}</Button>
@@ -276,12 +280,12 @@ export function MobileCountLineForm({
             {item.code} — {item.name}
           </p>
           <p className="text-sm text-muted-foreground">
-            {vi.inventory.stockUom}: {item.stock_uom}
+            {vi.inventory.stockUom}: {resolveUomName(uomNames, item.stock_uom)}
             {line.has_counted && line.my_counted_qty !== null ? (
               <>
                 {" · "}
                 {vi.count.lineCounted}: {formatQty(line.my_counted_qty)}{" "}
-                {item.stock_uom}
+                {resolveUomName(uomNames, item.stock_uom)}
               </>
             ) : null}
           </p>
@@ -349,7 +353,7 @@ export function MobileCountLineForm({
               >
                 {uomOptions.map((uom) => (
                   <option key={uom} value={uom}>
-                    {uom}
+                    {resolveUomName(uomNames, uom)}
                   </option>
                 ))}
               </select>

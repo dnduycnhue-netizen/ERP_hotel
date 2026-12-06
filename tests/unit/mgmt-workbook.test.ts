@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { read, utils } from "xlsx";
-import { buildChainWorkbook, buildMrpWorkbook, buildUsaliWorkbook } from "@/features/export/mgmtWorkbook";
+import { buildChainWorkbook, buildGarbageWorkbook, buildMrpWorkbook, buildUsaliWorkbook } from "@/features/export/mgmtWorkbook";
+import type { GarbageList } from "@/features/garbage/types";
 import type { ChainCompareReport } from "@/features/chain-compare/types";
 import type { MrpPlan } from "@/features/mrp/types";
 import type { UsaliReport } from "@/features/usali/types";
@@ -63,5 +64,19 @@ describe("buildChainWorkbook (Q352)", () => {
     const one = data.find((r) => r[0] === "Khách sạn Một (KS1)");
     expect(one?.[6]).toBe(-100);
     expect(data.some((r) => String(r[0]).startsWith("Toàn bộ (1"))).toBe(true);
+  });
+});
+
+describe("buildGarbageWorkbook (Q353)", () => {
+  const list: GarbageList = {
+    can_record: true, can_see_all: false, can_void_any: false, me: "u1",
+    rows: [{ id: "g1", business_date: "2026-12-06", category: "food", weight_kg: 12.5, fee_amount: 0, collector: null, note: null, status: "voided", void_reason: "Ghi nhầm", created_by: "u1", created_by_name: "A", created_at: "x" }],
+  };
+  it("người chỉ có quyền ghi: chỉ có sheet nhật ký; dòng hủy ghi rõ lý do", () => {
+    const buffer = buildGarbageWorkbook(list, null, "x", "y");
+    expect(read(buffer, { type: "buffer" }).SheetNames).toHaveLength(1);
+    const row = rows(buffer).find((r) => r[0] === "2026-12-06");
+    expect(row?.[2]).toBe(12.5);
+    expect(row?.[6]).toBe("Đã hủy: Ghi nhầm");
   });
 });
