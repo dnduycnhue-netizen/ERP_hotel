@@ -1,6 +1,6 @@
 # M13 — Điều chuyển hàng giữa khách sạn (liên pháp nhân) — ĐẶC TẢ ĐỀ XUẤT (Q358)
 
-> Trạng thái: **chờ Duy duyệt, chưa viết mã**. Soạn 07/12/2026 theo lựa chọn của Duy ("Điều chuyển hàng giữa khách sạn"). Mỗi khách sạn là một pháp nhân riêng (AGENTS.md §1), nên chuyển hàng giữa hai khách sạn **là giao dịch giữa hai pháp nhân**, không chỉ là chuyển kho. Các mục **[GIẢ ĐỊNH]** là chỗ tôi tự chọn để có thể làm tiếp; sai chỗ nào xin sửa trước khi code. Câu hỏi mở ở mục 9.
+> Trạng thái: **ĐÃ DỰNG (Q359) theo đúng các giả định mặc định dưới đây** — Duy chưa trả lời 8 câu ở mục 9 nên toàn bộ [GIẢ ĐỊNH] đang có hiệu lực; đổi giả định = sửa nhỏ. **Chưa làm:** thanh toán/bù trừ nội bộ (`interco_settlement`), cảnh báo `INTERCO_STALE`, xuất Excel công nợ, màn nhận trên điện thoại/offline, markup cấu hình (cột `markup_pct` có sẵn, mặc định 0). (Trước đó: chờ Duy duyệt.) Soạn 07/12/2026 theo lựa chọn của Duy ("Điều chuyển hàng giữa khách sạn"). Mỗi khách sạn là một pháp nhân riêng (AGENTS.md §1), nên chuyển hàng giữa hai khách sạn **là giao dịch giữa hai pháp nhân**, không chỉ là chuyển kho. Các mục **[GIẢ ĐỊNH]** là chỗ tôi tự chọn để có thể làm tiếp; sai chỗ nào xin sửa trước khi code. Câu hỏi mở ở mục 9.
 
 ## 1. Vì sao hiện chưa làm được
 `transfer_save_draft` (T-030) chặn chuyển kho giữa hai khách sạn khác pháp nhân vì `_post_move` tính tồn và giá vốn theo pháp nhân của kho (Q27). Cần định nghĩa: giá chuyển, ai sở hữu hàng đang đi đường, và công nợ giữa hai pháp nhân.
@@ -41,6 +41,7 @@ Mỗi chứng từ nhận sinh hai dòng đối ứng: phải thu của pháp nh
 Khu Kho → "Điều chuyển liên khách sạn": danh sách (đi/đến), form lập, chi tiết, màn nhận mù (di động, dùng được offline như nhận hàng), báo cáo "Công nợ nội bộ" và "Hàng đang đi đường" (quá 3 ngày → cảnh báo `INTERCO_STALE` vàng). Xuất Excel công nợ nội bộ cho kế toán (dùng cơ chế xuất quản trị Q352).
 
 ## 9. Câu hỏi cần Duy quyết (trước khi code)
+(Mặc định đang áp dụng; Duy chỉnh khi trả lời.)
 1. **Hóa đơn/VAT:** chuyển hàng giữa hai pháp nhân độc lập thường phải có hóa đơn GTGT hoặc chứng từ điều chuyển theo quy định. Hệ thống chỉ ghi nhận và xuất Excel (hóa đơn đầu ra do PMS/POS/MISA lo, PRD §4). Đồng ý không phát hành hóa đơn trong hệ thống?
 2. **Giá chuyển:** giá vốn bình quân (markup 0) hay có phụ trội mặc định?
 3. **Người chịu hao hụt trên đường:** pháp nhân đi (giả định) hay pháp nhân nhận?

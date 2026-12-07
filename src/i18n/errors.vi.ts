@@ -194,6 +194,11 @@ export const rpcErrorMessages: Record<string, string> = {
   ERR_BREAKDOWN_UOM:
     "Thành phẩm phải cùng đơn vị tính với nguyên liệu thô (ví dụ cùng là Kg).",
   ERR_BREAKDOWN_YIELD_OVER_100: "Tổng tỷ lệ yield chuẩn không được vượt 100%.",
+  ERR_INTERCO_NOT_FOUND: "Không tìm thấy phiếu chuyển hàng liên khách sạn.",
+  ERR_INTERCO_SAME_ENTITY: "Hai kho cùng một pháp nhân: hãy dùng điều chuyển thường trong khách sạn.",
+  ERR_INTERCO_OTHER_ORG: "Khách sạn nhận không thuộc cùng tổ chức nên không chuyển hàng được.",
+  ERR_INTERCO_OVER_RECEIVED: "Số nhận một dòng vượt số đã gửi. Hãy đếm lại.",
+  ERR_SOD_INTERCO_SEND: "Bạn không được duyệt phiếu chuyển hàng do chính mình lập. Nhờ người khác duyệt.",
   ERR_UNIFORM_NOT_FOUND: "Không tìm thấy phiếu cấp đồng phục.",
   ERR_UNIFORM_DEDUCTION_OVER: "Khoản trừ không được vượt giá trị đền bù của phiếu (số lượng nhân giá trị mỗi cái).",
   ERR_LAUNDRY_NOT_FOUND: "Không tìm thấy mẻ giặt nội bộ.",
