@@ -1,0 +1,22 @@
+-- Q357 pgTAP: cap quyen cho gm / cost_controller (stock.view_value, restaurant.view, report.view.rpt_opex); vai tro dem mu khong doi.
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+select plan(14);
+select is((select count(*) from public.roles r join public.role_permissions rp on rp.role_id = r.id where r.is_system and r.code = 'gm' and rp.permission_code = 'stock.view_value'), (select count(*) from public.roles r where r.is_system and r.code = 'gm'), 'gm xem duoc gia tri ton');
+select is((select count(*) from public.roles r join public.role_permissions rp on rp.role_id = r.id where r.is_system and r.code = 'cost_controller' and rp.permission_code = 'stock.view_value'), (select count(*) from public.roles r where r.is_system and r.code = 'cost_controller'), 'cost_controller xem duoc gia tri ton');
+select is((select count(*) from public.roles r join public.role_permissions rp on rp.role_id = r.id where r.is_system and r.code = 'cost_controller' and rp.permission_code = 'restaurant.view'), (select count(*) from public.roles r where r.is_system and r.code = 'cost_controller'), 'cost_controller xem duoc nha hang');
+select is((select count(*) from public.roles r join public.role_permissions rp on rp.role_id = r.id where r.is_system and r.code = 'cost_controller' and rp.permission_code = 'report.view.rpt_opex'), (select count(*) from public.roles r where r.is_system and r.code = 'cost_controller'), 'cost_controller xem duoc bao cao chi phi van hanh');
+select ok((select count(*) from public.roles r where r.is_system and r.code = 'gm') >= 1 and (select count(*) from public.roles r where r.is_system and r.code = 'cost_controller') >= 1, 'co vai tro gm va cost_controller he thong de cap');
+select is((select count(*) from public.roles r join public.role_permissions rp on rp.role_id = r.id where r.is_system and r.code = 'receiver' and rp.permission_code = 'stock.view_value'), 0::bigint, 'receiver van KHONG xem gia tri ton (nguyen tac mu)');
+select is((select count(*) from public.roles r join public.role_permissions rp on rp.role_id = r.id where r.is_system and r.code = 'storekeeper' and rp.permission_code = 'stock.view_value'), 0::bigint, 'storekeeper van KHONG xem gia tri ton (nguyen tac mu)');
+select is((select count(*) from public.roles r join public.role_permissions rp on rp.role_id = r.id where r.is_system and r.code = 'hk_attendant' and rp.permission_code = 'stock.view_value'), 0::bigint, 'hk_attendant van KHONG xem gia tri ton (nguyen tac mu)');
+select is((select count(*) from public.roles r join public.role_permissions rp on rp.role_id = r.id where r.is_system and r.code = 'chef' and rp.permission_code = 'stock.view_value'), 0::bigint, 'chef van KHONG xem gia tri ton (nguyen tac mu)');
+select is((select count(*) from public.roles r join public.role_permissions rp on rp.role_id = r.id where r.is_system and r.code = 'front_desk' and rp.permission_code = 'stock.view_value'), 0::bigint, 'front_desk van KHONG xem gia tri ton (nguyen tac mu)');
+select is((select count(*) from public.roles r join public.role_permissions rp on rp.role_id = r.id where r.is_system and r.code = 'bartender' and rp.permission_code = 'stock.view_value'), 0::bigint, 'bartender van KHONG xem gia tri ton (nguyen tac mu)');
+select is((select count(*) from public.roles r join public.role_permissions rp on rp.role_id = r.id where r.is_system and r.code = 'hk_supervisor' and rp.permission_code = 'stock.view_value'), 0::bigint, 'hk_supervisor van KHONG xem gia tri ton (nguyen tac mu)');
+insert into public.role_permissions (role_id, permission_code) select r.id, 'stock.view_value' from public.roles r where r.is_system and r.code = 'gm' on conflict do nothing;
+select is((select count(*) from public.roles r join public.role_permissions rp on rp.role_id = r.id where r.is_system and r.code = 'gm' and rp.permission_code = 'stock.view_value'), (select count(*) from public.roles r where r.is_system and r.code = 'gm'), 'chay lai khong nhan doi quyen');
+select ok((select count(*) from public.role_permissions where permission_code in ('stock.view_value','restaurant.view','report.view.rpt_opex')) > 0, 'quyen ton tai trong danh muc');
+select * from finish();
+rollback;
