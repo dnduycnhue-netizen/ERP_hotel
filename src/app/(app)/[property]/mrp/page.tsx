@@ -1,9 +1,11 @@
 import { EmptyState } from "@/components/common/empty-state";
 import { ErrorState } from "@/components/common/error-state";
 import { formatMoney, formatNumber } from "@/components/common/money-text";
+import { MrpCreatePr } from "@/components/mrp/mrp-create-pr";
 import { PageHeader } from "@/components/shell/page-header";
 import { getMrpPlan } from "@/features/mrp/queries";
 import { vi } from "@/i18n/vi";
+import { createClient } from "@/lib/supabase/server";
 import { resolveUomName } from "@/lib/uom/names";
 import { getUomNames } from "@/lib/uom/server";
 
@@ -22,7 +24,13 @@ export default async function MrpPage({
   const days = DAYS.includes(Number(sp.days)) ? Number(sp.days) : 7;
   const safety = sp.safety && /^\d{1,3}([.,]\d{1,2})?$/.test(sp.safety.trim()) ? sp.safety.trim().replace(",", ".") : "0";
 
-  const [res, uomNames] = await Promise.all([getMrpPlan(propertyId, days, safety), getUomNames()]);
+  const supabase = await createClient();
+  const [res, uomNames, myPerms] = await Promise.all([
+    getMrpPlan(propertyId, days, safety),
+    getUomNames(),
+    supabase.rpc("my_permissions", { p_property: propertyId }),
+  ]);
+  const canCreatePr = (myPerms.data ?? []).includes("pr.create");
   if (!res.ok) return <ErrorState description={res.error} />;
   const plan = res.data;
   const short = plan.items.filter((i) => i.shortfall > 0);
@@ -72,6 +80,10 @@ export default async function MrpPage({
           ) : null}
         </div>
       </div>
+
+      {short.length > 0 && canCreatePr ? (
+        <MrpCreatePr propertyId={propertyId} days={days} safety={safety} shortCount={short.length} />
+      ) : null}
 
       {plan.tentative_banquets > 0 ? (
         <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
