@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { issueUniformAction } from "@/features/uniform/actions";
 import { vi } from "@/i18n/vi";
+import { earliestLogDate, isLogDateValid } from "@/lib/log-date";
 
 const inputCls = "h-10 w-full rounded-lg border border-border bg-background px-2.5 text-base";
 const MONEY_RE = /^\d{1,16}([.,]\d{1,2})?$/;
@@ -27,7 +28,8 @@ export function UniformForm({ propertyId, today }: { propertyId: string; today: 
 
   const qtyError = !/^\d{1,2}$/.test(qty.trim()) || Number(qty) < 1 || Number(qty) > 20 ? vi.uniform.invalidQty : null;
   const valueError = unitValue !== "" && !MONEY_RE.test(unitValue.trim()) ? vi.uniform.invalidMoney : null;
-  const canSubmit =
+  const dateError = date !== "" && !isLogDateValid(date, today) ? vi.logDate.range.replace("{min}", earliestLogDate(today)) : null;
+  const canSubmit = !dateError &&
     !pending && employeeCode.trim() !== "" && employeeName.trim() !== "" && itemName.trim() !== "" &&
     date !== "" && !qtyError && !valueError;
 
@@ -65,7 +67,7 @@ export function UniformForm({ propertyId, today }: { propertyId: string; today: 
         {field(vi.uniform.employeeCode, <input className={inputCls} maxLength={30} value={employeeCode} onChange={(e) => { setError(null); setEmployeeCode(e.target.value); }} />)}
         {field(vi.uniform.employeeName, <input className={inputCls} maxLength={120} value={employeeName} onChange={(e) => { setError(null); setEmployeeName(e.target.value); }} />)}
         {field(vi.uniform.department, <input className={inputCls} maxLength={80} value={department} onChange={(e) => setDepartment(e.target.value)} />)}
-        {field(vi.uniform.date, <input type="date" className={inputCls} value={date} max={today} onChange={(e) => { setError(null); setDate(e.target.value); }} />)}
+        {field(vi.uniform.date, <><input type="date" className={inputCls} value={date} min={earliestLogDate(today)} max={today} onChange={(e) => { setError(null); setDate(e.target.value); }} />{dateError ? <span className="block text-sm text-destructive">{dateError}</span> : null}</>)}
         {field(vi.uniform.itemName, <input className={inputCls} maxLength={80} value={itemName} onChange={(e) => { setError(null); setItemName(e.target.value); }} />)}
         {field(vi.uniform.size, <input className={inputCls} maxLength={20} value={size} onChange={(e) => setSize(e.target.value)} />)}
         <label className="space-y-1 text-sm">

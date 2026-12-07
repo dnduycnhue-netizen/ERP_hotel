@@ -5,6 +5,7 @@ import { formatMoney, formatNumber } from "@/components/common/money-text";
 import { getRecipe, listRecipes } from "@/features/restaurant/queries";
 import { listItems, listUoms } from "@/features/master/queries";
 import { vi } from "@/i18n/vi";
+import { resolveUomName } from "@/lib/uom/names";
 
 /** Chi tiết + sửa món ăn (M06). */
 export default async function DishDetailPage({
@@ -78,7 +79,7 @@ export default async function DishDetailPage({
                   <td className="px-3 py-2 text-right tabular-nums">
                     {formatNumber(l.qty)}
                   </td>
-                  <td className="px-3 py-2">{l.uom}</td>
+                  <td className="px-3 py-2">{resolveUomName(Object.fromEntries(uoms.map((u) => [u.code, u.name_vi])), l.uom)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">
                     {formatNumber(l.loss_pct)}%
                   </td>

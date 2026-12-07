@@ -21,11 +21,14 @@ export function UsaliAllocationEditor({
   source,
   departments,
   editable,
+  usedSources = [],
 }: {
   propertyId: string;
   source: UsaliAllocationSource | null;
   departments: string[];
   editable: boolean;
+  /** Bộ phận đã có quy tắc: không chọn lại ở form thêm mới (tránh ghi đè âm thầm). */
+  usedSources?: string[];
 }) {
   const router = useRouter();
   const [src, setSrc] = useState(source?.source_department ?? "");
@@ -84,7 +87,7 @@ export function UsaliAllocationEditor({
       ) : (
         <select className={inputCls} value={src} onChange={(e) => setSrc(e.target.value)} aria-label={vi.usali.allocSource}>
           <option value="">{vi.usali.allocChoose}</option>
-          {departments.map((d) => (
+          {departments.filter((d) => !usedSources.includes(d)).map((d) => (
             <option key={d} value={d}>{d}</option>
           ))}
         </select>

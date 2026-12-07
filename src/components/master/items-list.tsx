@@ -25,6 +25,7 @@ import { ItemFormDialog } from "./item-form-dialog";
 import { PurchaseUnitsDialog } from "./purchase-units-dialog";
 import { TempItemCreateDialog } from "./temp-item-create-dialog";
 import { ItemMergeDialog } from "./item-merge-dialog";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 /** Nhãn badge mã tạm: quá 72h thì báo hết hạn, còn lại hiện số giờ tuổi. */
 function tempBadgeText(row: ItemRow): string | null {
@@ -61,6 +62,7 @@ export function ItemsList({
   pageSize?: number;
 }) {
   const router = useRouter();
+  const uomNames: UomNames = Object.fromEntries(uoms.map((u) => [u.code, u.name_vi]));
   const canManage = useCan("item.manage");
   const canCreateTemp = useCan("item.temp.create");
   const canMerge = useCan("item.temp.normalize");
@@ -173,7 +175,7 @@ export function ItemsList({
       key: "stock_uom",
       header: vi.master.items.stockUom,
       cell: (row) => (
-        <span className="font-semibold text-xs">{row.stock_uom}</span>
+        <span className="font-semibold text-xs">{resolveUomName(uomNames, row.stock_uom)}</span>
       ),
     },
     {
@@ -182,7 +184,7 @@ export function ItemsList({
       cell: (row) =>
         row.recipe_uom ? (
           <span className="text-xs">
-            1 {row.stock_uom} = {row.stock_to_recipe ?? "—"} {row.recipe_uom}
+            1 {resolveUomName(uomNames, row.stock_uom)} = {row.stock_to_recipe ?? "—"} {resolveUomName(uomNames, row.recipe_uom)}
           </span>
         ) : (
           <span className="text-xs text-muted-foreground">—</span>
