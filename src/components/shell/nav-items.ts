@@ -2,6 +2,7 @@ import {
   BarChart3,
   ListChecks,
   Trash2,
+  ArrowRightLeft,
   WashingMachine,
   Scale,
   BedDouble,
@@ -447,6 +448,15 @@ export const NAV_ITEMS: NavItem[] = [
     matchPrefix: (propertyId) => `/${propertyId}/laundry`,
     icon: WashingMachine,
     visible: hasAny("laundry.record", "laundry.view"),
+  },
+  {
+    key: "interco",
+    group: "operations",
+    label: vi.interco.nav,
+    href: (propertyId) => `/${propertyId}/interco`,
+    matchPrefix: (propertyId) => `/${propertyId}/interco`,
+    icon: ArrowRightLeft,
+    visible: hasAny("interco.send", "interco.approve", "interco.receive", "interco.close", "interco.view"),
   },
   {
     key: "mrp",
