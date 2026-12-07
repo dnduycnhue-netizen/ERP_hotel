@@ -23,6 +23,7 @@ import type {
   PoLineRow,
   PoRow,
 } from "@/features/procurement/queries";
+import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 function priceSourceLabel(source: PoLineRow["price_source"]): string {
   switch (source) {
@@ -52,11 +53,13 @@ export function PoDetail({
   po,
   lines,
   steps,
+  uomNames = {},
 }: {
   propertyId: string;
   po: PoRow;
   lines: PoLineRow[];
   steps: ApprovalStepRow[];
+  uomNames?: UomNames;
 }) {
   const router = useRouter();
   const canPoCreate = useCan("po.create");
@@ -423,7 +426,7 @@ export function PoDetail({
                     <td className="py-3 pr-3 text-right tabular-nums align-middle">
                       {formatNumber(line.qty)}
                     </td>
-                    <td className="py-3 pr-3 align-middle">{line.uom}</td>
+                    <td className="py-3 pr-3 align-middle">{resolveUomName(uomNames, line.uom)}</td>
                     <td className="py-3 pr-3 text-right tabular-nums align-middle">
                       <MoneyText amount={line.unit_price} />
                     </td>

@@ -25,6 +25,7 @@ export const vi = {
     },
   },
   common: {
+    technicalDetail: "(Mã kỹ thuật: {detail})",
     loading: "Đang tải dữ liệu…",
     tryAgain: "Thử lại",
     cancel: "Hủy",
@@ -4803,6 +4804,9 @@ export const vi = {
     prLineReason: "Thiếu theo nhu cầu vật tư {from} → {to}",
     prCreated: "Đã tạo đề nghị mua nháp {doc} ({n} mặt hàng).",
     prOpen: "Mở đề nghị mua",
+  },
+  logDate: {
+    range: "Ngày không được ở tương lai và chỉ được lùi tối đa 7 ngày (từ {min}).",
   },
   uniform: {
     title: "Đồng phục",

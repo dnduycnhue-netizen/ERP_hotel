@@ -33,7 +33,13 @@ export default async function UsaliAllocationPage({ params }: { params: Promise<
       {editable && departments.length > 0 ? (
         <section className="space-y-2">
           <h2 className="text-base font-semibold">{vi.usali.allocNew}</h2>
-          <UsaliAllocationEditor propertyId={propertyId} source={null} departments={departments} editable />
+          <UsaliAllocationEditor
+            propertyId={propertyId}
+            source={null}
+            departments={departments}
+            editable
+            usedSources={sources.map((s) => s.source_department)}
+          />
         </section>
       ) : null}
     </div>

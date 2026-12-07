@@ -91,6 +91,9 @@ Trên `/mrp`, `/reports/usali`, `/chain-compare` bấm "Xuất Excel": tải đ�
 ## W11. Xuất Excel nhật ký + đơn vị còn lại (Q353) — sau khi đã deploy
 `/garbage`, `/laundry`, `/uniform` có nút "Xuất Excel": `uat.gm` nhận cả sheet báo cáo; người chỉ ghi/cấp chỉ nhận dòng của mình và không có sheet báo cáo. Tên đơn vị tiếng Việt nay phải hiện cả ở bảng xe đẩy, đếm kiểm kê mobile, xe đẩy mobile, minibar (mobile và lễ tân), định mức phòng (thay cho ghi chú "chưa sửa" ở W9).
 
+## W12. Kiểm lại ba trang từng lỗi tải (Q356) — sau khi Claude Code báo đã deploy migration 636
+`/restaurant/flash-cost` (gm, owner), `/chain-compare` (owner, gm, cost_controller, internal_audit), `/mrp` (gm, owner, purchaser, cost_controller): trang phải tải được. Nếu vẫn lỗi: **chép nguyên văn dòng "(Mã kỹ thuật: …)"** dưới thông báo lỗi vào báo cáo. Nếu tải được: đối chiếu số (Flash cost: doanh thu 01–05/12 = 4.400.000 đ như trang Bán hàng; So sánh khách sạn: công suất = Σ phòng bán ÷ Σ phòng khả dụng như PMS hằng ngày; MRP: 2 nguyên liệu tính tay từ công thức tiệc 0005 + tồn). Thử nút Xuất Excel và nút "Tạo đề nghị mua nháp" (ghi số đề nghị mua đã tạo).
+
 ## W9. Tên đơn vị tiếng Việt (Q345)
 Các trang sau phải hiện **tên** đơn vị trong danh mục (vd "Kilôgam", "Cái"), không còn mã thô `kg`/`cai`: Tồn kho (danh sách, theo kho, thẻ kho), Hạn dùng, chi tiết phiếu nhận / lĩnh / điều chuyển / xuất mục đích, báo cáo kiểm kê, chi tiết đợt đồ vải, minibar buồng phòng, màn Bếp (desktop và mobile). Bảng xe đẩy và biểu mẫu đếm mobile **chưa sửa** — nếu còn mã thô ở đó thì ghi vào "Quan sát". Ghi các trang khác còn mã thô. Tên đơn vị nhúng trong tên mặt hàng (vd "sữa đặc (1 kg)") không phải lỗi.
 

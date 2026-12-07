@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { ErrorState } from "@/components/common/error-state";
 import { PoDetail } from "@/components/procurement/po-detail";
 import { getPo, listApprovalSteps } from "@/features/procurement/queries";
+import { getUomNames } from "@/lib/uom/server";
 
 export default async function ProcurementPoDetailPage({
   params,
@@ -28,6 +29,7 @@ export default async function ProcurementPoDetailPage({
       po={poRes.data.po}
       lines={poRes.data.lines}
       steps={stepsRes.ok ? stepsRes.data : []}
+      uomNames={await getUomNames()}
     />
   );
 }

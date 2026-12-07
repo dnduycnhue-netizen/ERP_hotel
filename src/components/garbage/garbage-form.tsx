@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { recordGarbageAction } from "@/features/garbage/actions";
 import { GARBAGE_CATEGORIES, type GarbageCategory } from "@/features/garbage/types";
 import { vi } from "@/i18n/vi";
+import { earliestLogDate, isLogDateValid } from "@/lib/log-date";
 
 const inputCls = "h-10 w-full rounded-lg border border-border bg-background px-2.5 text-base";
 const WEIGHT_RE = /^\d{1,10}([.,]\d{1,4})?$/;
@@ -27,7 +28,8 @@ export function GarbageForm({ propertyId, today }: { propertyId: string; today: 
 
   const weightError = weightKg !== "" && !isPositive(weightKg) ? vi.garbage.invalidWeight : null;
   const feeError = fee !== "" && !MONEY_RE.test(fee.trim()) ? vi.garbage.invalidFee : null;
-  const canSubmit = !pending && date !== "" && isPositive(weightKg) && !weightError && !feeError;
+  const dateError = date !== "" && !isLogDateValid(date, today) ? vi.logDate.range.replace("{min}", earliestLogDate(today)) : null;
+  const canSubmit = !dateError && !pending && date !== "" && isPositive(weightKg) && !weightError && !feeError;
 
   async function submit() {
     setPending(true);
@@ -52,7 +54,8 @@ export function GarbageForm({ propertyId, today }: { propertyId: string; today: 
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
         <label className="space-y-1 text-sm">
           <span className="block font-medium">{vi.garbage.date}</span>
-          <input type="date" className={inputCls} value={date} max={today} onChange={(e) => { setError(null); setDate(e.target.value); }} />
+          <input type="date" className={inputCls} value={date} min={earliestLogDate(today)} max={today} onChange={(e) => { setError(null); setDate(e.target.value); }} />
+          {dateError ? <span className="block text-sm text-destructive">{dateError}</span> : null}
         </label>
         <label className="space-y-1 text-sm">
           <span className="block font-medium">{vi.garbage.category}</span>
