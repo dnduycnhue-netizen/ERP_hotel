@@ -3023,6 +3023,288 @@ export type Database = {
           },
         ]
       }
+      interco_ledger: {
+        Row: {
+          amount: number
+          counterparty_entity_id: string
+          created_at: string
+          direction: string
+          due_date: string
+          entry_date: string
+          id: number
+          legal_entity_id: string
+          org_id: string
+          transfer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          counterparty_entity_id: string
+          created_at?: string
+          direction: string
+          due_date: string
+          entry_date: string
+          id?: never
+          legal_entity_id: string
+          org_id: string
+          transfer_id: string
+        }
+        Update: {
+          amount?: number
+          counterparty_entity_id?: string
+          created_at?: string
+          direction?: string
+          due_date?: string
+          entry_date?: string
+          id?: never
+          legal_entity_id?: string
+          org_id?: string
+          transfer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interco_ledger_counterparty_entity_id_fkey"
+            columns: ["counterparty_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_ledger_legal_entity_id_fkey"
+            columns: ["legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_ledger_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_ledger_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "interco_transfers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interco_transfer_lines: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          lot_id: string | null
+          org_id: string
+          qty_stock: number
+          received_qty: number | null
+          sent_qty: number
+          transfer_id: string
+          unit_cost: number | null
+          unit_price: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          lot_id?: string | null
+          org_id: string
+          qty_stock: number
+          received_qty?: number | null
+          sent_qty?: number
+          transfer_id: string
+          unit_cost?: number | null
+          unit_price?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          lot_id?: string | null
+          org_id?: string
+          qty_stock?: number
+          received_qty?: number | null
+          sent_qty?: number
+          transfer_id?: string
+          unit_cost?: number | null
+          unit_price?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interco_transfer_lines_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_transfer_lines_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_transfer_lines_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_transfer_lines_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "interco_transfers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interco_transfers: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          business_date: string
+          cancel_reason: string | null
+          close_reason: string | null
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          created_by: string
+          doc_no: string
+          from_legal_entity_id: string
+          from_property_id: string
+          from_warehouse_id: string
+          id: string
+          markup_pct: number
+          note: string | null
+          org_id: string
+          received_at: string | null
+          received_by: string | null
+          reject_reason: string | null
+          sent_at: string | null
+          sent_by: string | null
+          status: string
+          to_legal_entity_id: string
+          to_property_id: string
+          to_warehouse_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          business_date: string
+          cancel_reason?: string | null
+          close_reason?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          created_by?: string
+          doc_no: string
+          from_legal_entity_id: string
+          from_property_id: string
+          from_warehouse_id: string
+          id?: string
+          markup_pct?: number
+          note?: string | null
+          org_id: string
+          received_at?: string | null
+          received_by?: string | null
+          reject_reason?: string | null
+          sent_at?: string | null
+          sent_by?: string | null
+          status?: string
+          to_legal_entity_id: string
+          to_property_id: string
+          to_warehouse_id: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          business_date?: string
+          cancel_reason?: string | null
+          close_reason?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          created_by?: string
+          doc_no?: string
+          from_legal_entity_id?: string
+          from_property_id?: string
+          from_warehouse_id?: string
+          id?: string
+          markup_pct?: number
+          note?: string | null
+          org_id?: string
+          received_at?: string | null
+          received_by?: string | null
+          reject_reason?: string | null
+          sent_at?: string | null
+          sent_by?: string | null
+          status?: string
+          to_legal_entity_id?: string
+          to_property_id?: string
+          to_warehouse_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interco_transfers_from_legal_entity_id_fkey"
+            columns: ["from_legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_transfers_from_property_id_fkey"
+            columns: ["from_property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_transfers_from_warehouse_id_fkey"
+            columns: ["from_warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_transfers_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_transfers_to_legal_entity_id_fkey"
+            columns: ["to_legal_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_transfers_to_property_id_fkey"
+            columns: ["to_property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_transfers_to_warehouse_id_fkey"
+            columns: ["to_warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       item_code_sequences: {
         Row: {
           code_prefix: string
@@ -10671,6 +10953,8 @@ export type Database = {
           qty: number
         }[]
       }
+      _interco_threshold: { Args: Record<PropertyKey, never>; Returns: number }
+      _interco_today: { Args: Record<PropertyKey, never>; Returns: string }
       _inventory_avg_cost: {
         Args: { p_entity: string; p_item_id: string }
         Returns: number
@@ -11744,6 +12028,34 @@ export type Database = {
       }
       import_validate_batch: { Args: { p_batch_id: string }; Returns: Json }
       in_todo: { Args: Record<PropertyKey, never>; Returns: boolean }
+      interco_approve: { Args: { p_id: string }; Returns: Json }
+      interco_cancel: {
+        Args: { p_id: string; p_reason: string }
+        Returns: Json
+      }
+      interco_close_short: {
+        Args: { p_id: string; p_reason: string }
+        Returns: Json
+      }
+      interco_destinations: { Args: { p_property: string }; Returns: Json }
+      interco_get: { Args: { p_id: string }; Returns: Json }
+      interco_ledger_report: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
+      interco_list: {
+        Args: { p_direction?: string; p_property: string }
+        Returns: Json
+      }
+      interco_receive: { Args: { p_id: string; p_lines: Json }; Returns: Json }
+      interco_reject: {
+        Args: { p_id: string; p_reason: string }
+        Returns: Json
+      }
+      interco_save_draft: { Args: { p_transfer: Json }; Returns: Json }
+      interco_send: { Args: { p_id: string }; Returns: Json }
+      interco_stock: { Args: { p_warehouse: string }; Returns: Json }
+      interco_submit: { Args: { p_id: string }; Returns: Json }
       invoice_approve: { Args: { p_invoice_id: string }; Returns: Json }
       invoice_cancel: {
         Args: { p_invoice_id: string; p_reason: string }
