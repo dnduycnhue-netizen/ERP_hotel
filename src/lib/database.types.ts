@@ -11810,6 +11810,16 @@ export type Database = {
         Args: { p_property_id: string; p_session: Json }
         Returns: Json
       }
+      central_pending: { Args: { p_property: string }; Returns: Json }
+      central_po_create: {
+        Args: {
+          p_anchor: string
+          p_channel: string
+          p_pr_line_ids: string[]
+          p_supplier: string
+        }
+        Returns: Json
+      }
       chain_compare: { Args: { p_from: string; p_to: string }; Returns: Json }
       col_is_null:
         | {
