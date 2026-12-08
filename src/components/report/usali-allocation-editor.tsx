@@ -74,6 +74,11 @@ export function UsaliAllocationEditor({
       return;
     }
     if (!remove) setDone(res.data.message);
+    if (!source) {
+      // Form "thêm quy tắc mới": xóa nhập liệu cũ để không mang sang lần thêm sau.
+      setSrc("");
+      setLines([{ target: "", pct: "" }]);
+    }
     router.refresh();
   }
 

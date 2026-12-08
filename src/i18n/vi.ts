@@ -25,6 +25,8 @@ export const vi = {
     },
   },
   common: {
+    rangeAdjusted: "Khoảng ngày trong đường dẫn không hợp lệ hoặc quá dài nên đã dùng khoảng mặc định. Chọn lại ngày nếu cần.",
+    monthAdjusted: "Tháng trong đường dẫn không hợp lệ nên đã dùng tháng hiện tại. Chọn lại tháng nếu cần.",
     technicalDetail: "(Mã kỹ thuật: {detail})",
     loading: "Đang tải dữ liệu…",
     tryAgain: "Thử lại",
@@ -4947,6 +4949,9 @@ export const vi = {
     prCreated: "Đã tạo đề nghị mua nháp {doc} ({n} mặt hàng).",
     prOpen: "Mở đề nghị mua",
   },
+  logForm: {
+    clear: "Xóa nhập liệu",
+  },
   logDate: {
     range: "Ngày không được ở tương lai và chỉ được lùi tối đa 7 ngày (từ {min}).",
   },
@@ -5052,6 +5057,7 @@ export const vi = {
     prevCostPerKg: "Kỳ trước cùng độ dài: {prev} / kg",
     kgPerRoom: "Kg / đêm phòng bán",
     costPerRoom: "{cost} / đêm phòng bán",
+    roomsSold: "{n} đêm phòng bán",
     savingPositive: "Giặt ngoài cùng khối lượng tốn {ext}. Giặt nội bộ tiết kiệm {amount} (chưa tính nhân công và khấu hao máy).",
     savingNegative: "Giặt ngoài cùng khối lượng chỉ tốn {ext}. Giặt nội bộ đang tốn hơn {amount} (chưa tính nhân công và khấu hao máy).",
     noteCost: "Chi phí chỉ gồm hóa chất và năng lượng, nước do người ghi nhập; chưa gồm nhân công, khấu hao máy và bảo trì.",

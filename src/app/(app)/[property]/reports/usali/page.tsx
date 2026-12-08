@@ -24,6 +24,7 @@ export default async function UsaliPage({
 }) {
   const { property: propertyId } = await params;
   const sp = await searchParams;
+  const monthAdjusted = Boolean(sp.month) && !validMonth(sp.month);
   const res = await getUsaliReport(propertyId, validMonth(sp.month) ? sp.month : null);
   if (!res.ok) return <ErrorState description={res.error} />;
   const { rows, totals, month, prev_month: prevMonth, rooms_sold: roomsSold, has_allocation: hasAlloc } = res.data;
@@ -34,6 +35,7 @@ export default async function UsaliPage({
   return (
     <div className="space-y-6">
       <PageHeader title={vi.usali.title} description={vi.usali.description} />
+      {monthAdjusted ? <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{vi.common.monthAdjusted}</p> : null}
 
       <form method="get" className="flex flex-wrap items-end gap-2">
         <label className="space-y-1 text-sm">
