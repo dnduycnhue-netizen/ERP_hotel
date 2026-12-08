@@ -104,7 +104,7 @@ export default async function LaundryPage({
               <p className="text-xs text-muted-foreground">{vi.laundry.kgPerRoom}</p>
               <p className="text-lg font-semibold tabular-nums">{formatNumber(report.totals.kg_per_room_sold)}</p>
               <p className="text-xs text-muted-foreground">
-                {vi.laundry.costPerRoom.replace("{cost}", formatMoney(report.totals.cost_per_room_sold))}
+                {vi.laundry.costPerRoom.replace("{cost}", formatMoney(report.totals.cost_per_room_sold))} · {vi.laundry.roomsSold.replace("{n}", formatNumber(report.totals.rooms_sold))}
               </p>
             </div>
           </div>

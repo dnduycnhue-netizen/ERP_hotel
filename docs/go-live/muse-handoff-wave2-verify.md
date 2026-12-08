@@ -100,6 +100,9 @@ Cần HAI khách sạn khác pháp nhân cùng tổ chức (nếu tài khoản `
 ## W14. Thu mua tập trung (Q361) — chỉ làm sau khi Claude Code báo đã deploy migration 640
 Cần ≥ 2 khách sạn khác pháp nhân và người có quyền ở cả hai (vai trò cấp chuỗi); nếu không có: "Không kiểm được" và ghi lý do. `uat.purchaser`/`uat.cost_controller` vào `/central-purchase`: thấy dòng đề nghị mua ĐÃ DUYỆT của các khách sạn mình có quyền (đề nghị chưa duyệt không hiện); chọn dòng của 2 khách sạn + 1 nhà cung cấp → "Tạo đơn mua nháp theo khách sạn" → mỗi khách sạn 1 đơn nháp, mở được từng đơn; đề nghị đã chuyển hết thì biến khỏi danh sách; tài khoản chỉ có `po.create` (không có quyền gom) gõ URL → 404; người chỉ có quyền ở 1 khách sạn chỉ thấy dòng của khách sạn đó. Ghi số đơn đã tạo để dọn.
 
+## W15. Các sửa nhỏ (Q362) — sau khi deploy
+Form `/garbage`, `/laundry`, `/uniform` có nút "Xóa nhập liệu" (xóa hết ô, đưa ngày về hôm nay). `/laundry` (gm) hiện "… đêm phòng bán" ở thẻ Kg/đêm. `/procurement/price-variance?from=2026-13-45` và `/reports/usali?month=2026-13` hiện dải vàng báo đã dùng khoảng/tháng mặc định. **Nút "Tìm kiếm" ở `/master/items` và `/procurement/po`: gõ từ khóa rồi bấm nút (không Enter, không sửa URL) phải lọc danh sách** — nếu vẫn không lọc, ghi chính xác thao tác. Form quy tắc phân bổ: sau khi lưu quy tắc mới, form trống.
+
 ## W9. Tên đơn vị tiếng Việt (Q345)
 Các trang sau phải hiện **tên** đơn vị trong danh mục (vd "Kilôgam", "Cái"), không còn mã thô `kg`/`cai`: Tồn kho (danh sách, theo kho, thẻ kho), Hạn dùng, chi tiết phiếu nhận / lĩnh / điều chuyển / xuất mục đích, báo cáo kiểm kê, chi tiết đợt đồ vải, minibar buồng phòng, màn Bếp (desktop và mobile). Bảng xe đẩy và biểu mẫu đếm mobile **chưa sửa** — nếu còn mã thô ở đó thì ghi vào "Quan sát". Ghi các trang khác còn mã thô. Tên đơn vị nhúng trong tên mặt hàng (vd "sữa đặc (1 kg)") không phải lỗi.
 

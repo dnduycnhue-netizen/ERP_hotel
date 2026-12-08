@@ -33,6 +33,20 @@ export function UniformForm({ propertyId, today }: { propertyId: string; today: 
     !pending && employeeCode.trim() !== "" && employeeName.trim() !== "" && itemName.trim() !== "" &&
     date !== "" && !qtyError && !valueError;
 
+  function reset() {
+    setEmployeeCode("");
+    setEmployeeName("");
+    setDepartment("");
+    setItemName("");
+    setSize("");
+    setQty("1");
+    setUnitValue("");
+    setDate(today);
+    setNote("");
+    setError(null);
+    setDone(null);
+  }
+
   async function submit() {
     setPending(true);
     setError(null);
@@ -82,7 +96,10 @@ export function UniformForm({ propertyId, today }: { propertyId: string; today: 
         </label>
         {field(vi.uniform.note, <input className={`${inputCls} md:col-span-2`} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />)}
       </div>
-      <Button type="button" disabled={!canSubmit} onClick={submit}>{vi.uniform.submit}</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" disabled={!canSubmit} onClick={submit}>{vi.uniform.submit}</Button>
+        <Button type="button" variant="outline" disabled={pending} onClick={reset}>{vi.logForm.clear}</Button>
+      </div>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {done ? <p className="text-sm text-green-700">{done}</p> : null}
     </div>

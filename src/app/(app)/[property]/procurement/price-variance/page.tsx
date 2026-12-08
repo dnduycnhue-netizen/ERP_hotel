@@ -29,6 +29,7 @@ export default async function PriceVariancePage({
   const sp = await searchParams;
   const today = vnDate(0);
   const { from, to } = resolvePriceVarianceRange(sp.from, sp.to, today);
+  const rangeAdjusted = Boolean(sp.from || sp.to) && (sp.from !== from || sp.to !== to);
   const [res, uomNames] = await Promise.all([
     getPriceVariance(propertyId, from, to),
     getUomNames(),
@@ -39,6 +40,7 @@ export default async function PriceVariancePage({
 
   return (
     <div className="space-y-6">
+      {rangeAdjusted ? <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{vi.common.rangeAdjusted}</p> : null}
       <PageHeader title={vi.priceVariance.title} description={vi.priceVariance.description} />
 
       <div className="flex flex-wrap items-end gap-3">

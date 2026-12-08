@@ -31,6 +31,17 @@ export function GarbageForm({ propertyId, today }: { propertyId: string; today: 
   const dateError = date !== "" && !isLogDateValid(date, today) ? vi.logDate.range.replace("{min}", earliestLogDate(today)) : null;
   const canSubmit = !dateError && !pending && date !== "" && isPositive(weightKg) && !weightError && !feeError;
 
+  function reset() {
+    setDate(today);
+    setCategory("general");
+    setWeightKg("");
+    setFee("");
+    setCollector("");
+    setNote("");
+    setError(null);
+    setDone(null);
+  }
+
   async function submit() {
     setPending(true);
     setError(null);
@@ -84,7 +95,10 @@ export function GarbageForm({ propertyId, today }: { propertyId: string; today: 
           <input className={inputCls} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
       </div>
-      <Button type="button" disabled={!canSubmit} onClick={submit}>{vi.garbage.submit}</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" disabled={!canSubmit} onClick={submit}>{vi.garbage.submit}</Button>
+        <Button type="button" variant="outline" disabled={pending} onClick={reset}>{vi.logForm.clear}</Button>
+      </div>
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {done ? <p className="text-sm text-green-700">{done}</p> : null}
     </div>

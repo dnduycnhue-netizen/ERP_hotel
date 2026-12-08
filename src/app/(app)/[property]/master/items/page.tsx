@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { listItems, listItemGroups, listUoms } from "@/features/master/queries";
 import { ItemsList } from "@/components/master/items-list";
 
@@ -13,6 +14,7 @@ export default async function MasterItemsPage({
     page?: string;
   }>;
 }) {
+  await connection();
   const { property: propertyId } = await params;
   const sp = await searchParams;
 

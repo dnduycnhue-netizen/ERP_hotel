@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { ErrorState } from "@/components/common/error-state";
 import { PoList } from "@/components/procurement/po-list";
 import { listPos } from "@/features/procurement/queries";
@@ -13,6 +14,7 @@ export default async function ProcurementPoPage({
     page?: string;
   }>;
 }) {
+  await connection();
   const { property: propertyId } = await params;
   const sp = await searchParams;
 
