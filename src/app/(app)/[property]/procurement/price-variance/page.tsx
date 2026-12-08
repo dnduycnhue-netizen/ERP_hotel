@@ -29,7 +29,7 @@ export default async function PriceVariancePage({
   const sp = await searchParams;
   const today = vnDate(0);
   const { from, to } = resolvePriceVarianceRange(sp.from, sp.to, today);
-  const rangeAdjusted = Boolean(sp.from || sp.to) && (sp.from !== from || sp.to !== to);
+  const rangeAdjusted = Boolean((sp.from && sp.from !== from) || (sp.to && sp.to !== to));
   const [res, uomNames] = await Promise.all([
     getPriceVariance(propertyId, from, to),
     getUomNames(),
