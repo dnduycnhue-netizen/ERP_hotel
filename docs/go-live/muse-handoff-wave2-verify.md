@@ -103,6 +103,9 @@ Cần ≥ 2 khách sạn khác pháp nhân và người có quyền ở cả hai
 ## W15. Các sửa nhỏ (Q362) — sau khi deploy
 Form `/garbage`, `/laundry`, `/uniform` có nút "Xóa nhập liệu" (xóa hết ô, đưa ngày về hôm nay). `/laundry` (gm) hiện "… đêm phòng bán" ở thẻ Kg/đêm. `/procurement/price-variance?from=2026-13-45` và `/reports/usali?month=2026-13` hiện dải vàng báo đã dùng khoảng/tháng mặc định. **Nút "Tìm kiếm" ở `/master/items` và `/procurement/po`: gõ từ khóa rồi bấm nút (không Enter, không sửa URL) phải lọc danh sách** — nếu vẫn không lọc, ghi chính xác thao tác. Form quy tắc phân bổ: sau khi lưu quy tắc mới, form trống.
 
+## W16. Nhận hàng liên khách sạn trên điện thoại (Q363) — làm cùng W13, cần khách sạn thứ hai
+Với phiếu đang đi đường tới khách sạn của bạn: mở `/m/<KS nhận>/interco` bằng `uat.receiver` (cửa sổ hẹp nếu được): thấy phiếu đang đi đường ở đầu danh sách; mở phiếu: KHÔNG thấy số gửi và giá, nhập số nhận cho mọi dòng rồi xác nhận; nhập quá số gửi → thông báo tiếng Việt không lộ số gửi; người không có quyền nhận gõ URL → 404.
+
 ## W9. Tên đơn vị tiếng Việt (Q345)
 Các trang sau phải hiện **tên** đơn vị trong danh mục (vd "Kilôgam", "Cái"), không còn mã thô `kg`/`cai`: Tồn kho (danh sách, theo kho, thẻ kho), Hạn dùng, chi tiết phiếu nhận / lĩnh / điều chuyển / xuất mục đích, báo cáo kiểm kê, chi tiết đợt đồ vải, minibar buồng phòng, màn Bếp (desktop và mobile). Bảng xe đẩy và biểu mẫu đếm mobile **chưa sửa** — nếu còn mã thô ở đó thì ghi vào "Quan sát". Ghi các trang khác còn mã thô. Tên đơn vị nhúng trong tên mặt hàng (vd "sữa đặc (1 kg)") không phải lỗi.
 

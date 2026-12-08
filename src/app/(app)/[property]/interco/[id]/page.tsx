@@ -45,6 +45,7 @@ export default async function IntercoDetailPage({ params }: { params: Promise<{ 
       </dl>
       {d.blind && t.status === "in_transit" ? <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{vi.interco.blindNote}</p> : null}
 
+      {showReceive ? <Link className="text-sm underline" href={`/m/${propertyId}/interco/${id}`}>{vi.interco.openMobile}</Link> : null}
       <IntercoActions propertyId={propertyId} detail={d} />
       {showReceive ? <IntercoReceiveForm propertyId={propertyId} id={id} lines={d.lines} uomNames={uomNames} /> : null}
 
