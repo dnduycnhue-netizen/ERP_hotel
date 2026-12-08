@@ -3,6 +3,7 @@ import {
   ListChecks,
   Trash2,
   ArrowRightLeft,
+  ShoppingCart,
   WashingMachine,
   Scale,
   BedDouble,
@@ -448,6 +449,15 @@ export const NAV_ITEMS: NavItem[] = [
     matchPrefix: (propertyId) => `/${propertyId}/laundry`,
     icon: WashingMachine,
     visible: hasAny("laundry.record", "laundry.view"),
+  },
+  {
+    key: "central-purchase",
+    group: "operations",
+    label: vi.central.nav,
+    href: (propertyId) => `/${propertyId}/central-purchase`,
+    matchPrefix: (propertyId) => `/${propertyId}/central-purchase`,
+    icon: ShoppingCart,
+    visible: hasAny("central.purchase"),
   },
   {
     key: "interco",
