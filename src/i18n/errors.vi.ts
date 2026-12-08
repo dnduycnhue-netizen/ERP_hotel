@@ -199,6 +199,8 @@ export const rpcErrorMessages: Record<string, string> = {
   ERR_INTERCO_OTHER_ORG: "Khách sạn nhận không thuộc cùng tổ chức nên không chuyển hàng được.",
   ERR_INTERCO_OVER_RECEIVED: "Số nhận một dòng vượt số đã gửi. Hãy đếm lại.",
   ERR_SOD_INTERCO_SEND: "Bạn không được duyệt phiếu chuyển hàng do chính mình lập. Nhờ người khác duyệt.",
+  ERR_INTERCO_SETTLE_OVER: "Số tiền vượt số còn phải trả cho pháp nhân đối tác.",
+  ERR_SOD_INTERCO_SETTLE: "Bạn không được xác nhận khoản thanh toán do chính mình ghi nhận. Nhờ người của pháp nhân nhận tiền xác nhận.",
   ERR_UNIFORM_NOT_FOUND: "Không tìm thấy phiếu cấp đồng phục.",
   ERR_UNIFORM_DEDUCTION_OVER: "Khoản trừ không được vượt giá trị đền bù của phiếu (số lượng nhân giá trị mỗi cái).",
   ERR_LAUNDRY_NOT_FOUND: "Không tìm thấy mẻ giặt nội bộ.",

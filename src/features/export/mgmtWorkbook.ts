@@ -1,6 +1,7 @@
 import { utils, write, type WorkSheet } from "xlsx";
 import type { ChainCompareReport } from "@/features/chain-compare/types";
 import type { GarbageList, GarbageReport } from "@/features/garbage/types";
+import type { IntercoLedgerReport } from "@/features/interco/types";
 import type { LaundryList, LaundryReport } from "@/features/laundry-runs/types";
 import type { MrpPlan } from "@/features/mrp/types";
 import type { UniformList, UniformReport } from "@/features/uniform/types";
@@ -271,4 +272,31 @@ export function buildUniformWorkbook(list: UniformList, report: UniformReport | 
     ], report.holding.map((h) => [h.employee_code, h.employee_name, h.department ?? "", num(h.qty), num(h.value), h.oldest_issued, num(h.days_held)]))]);
   }
   return toBuffer(sheets);
+}
+
+/** Công nợ nội bộ giữa các pháp nhân (Q360): theo đối tác + chi tiết chứng từ. Số lấy nguyên từ Postgres. */
+export function buildIntercoWorkbook(report: IntercoLedgerReport, exportedAt: string): Buffer {
+  const t = vi.interco;
+  const meta = [`${t.from}: ${report.from} · ${t.to}: ${report.to}`, `${vi.mgmtExport.exportedAt}: ${exportedAt}`];
+  const dir = { receivable: t.receivable, payable: t.payable, collected: t.dirCollected, paid: t.dirPaid };
+  return toBuffer([
+    [t.counterparty, buildSheet(t.reportTitle, [...meta, t.reportNote], [
+      { label: t.counterparty, format: "text" },
+      { label: t.receivable, format: "money" },
+      { label: t.collected, format: "money" },
+      { label: t.outstandingReceivable, format: "money" },
+      { label: t.payable, format: "money" },
+      { label: t.paid, format: "money" },
+      { label: t.outstandingPayable, format: "money" },
+      { label: t.net, format: "money" },
+    ], report.pairs.map((p) => [p.counterparty, num(p.receivable), num(p.collected), num(p.outstanding_receivable), num(p.payable), num(p.paid), num(p.outstanding_payable), num(p.net)]))],
+    [t.colDoc, buildSheet(t.reportTitle, meta, [
+      { label: t.colDoc, format: "text" },
+      { label: t.counterparty, format: "text" },
+      { label: t.direction, format: "text" },
+      { label: t.amount, format: "money" },
+      { label: t.entryDate, format: "text" },
+      { label: t.dueDate, format: "text" },
+    ], report.docs.map((g) => [g.doc_no, g.counterparty, dir[g.direction], num(g.amount), g.entry_date, g.due_date]))],
+  ]);
 }

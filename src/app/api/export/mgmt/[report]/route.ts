@@ -4,6 +4,7 @@ import type { ChainCompareReport } from "@/features/chain-compare/types";
 import {
   buildChainWorkbook,
   buildGarbageWorkbook,
+  buildIntercoWorkbook,
   buildLaundryWorkbook,
   buildMrpWorkbook,
   buildUniformWorkbook,
@@ -11,6 +12,7 @@ import {
 } from "@/features/export/mgmtWorkbook";
 import { callJsonRpc } from "@/features/export/rpc";
 import type { GarbageList, GarbageReport } from "@/features/garbage/types";
+import type { IntercoLedgerReport } from "@/features/interco/types";
 import type { LaundryList, LaundryReport } from "@/features/laundry-runs/types";
 import type { MrpPlan } from "@/features/mrp/types";
 import type { UniformList, UniformReport } from "@/features/uniform/types";
@@ -42,6 +44,7 @@ const schemas = {
   usali: z.object({ property: z.string().uuid(), month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/) }),
   chain: z.object({ from: date, to: date }),
   garbage: z.object({ property: z.string().uuid(), from: date, to: date }),
+  interco: z.object({ property: z.string().uuid(), from: date, to: date }),
   laundry: z.object({ property: z.string().uuid(), from: date, to: date }),
   uniform: z.object({
     property: z.string().uuid(),
@@ -80,6 +83,7 @@ export async function GET(
     usali: { fn: "usali_report", args: { p_property: q.property, p_month: q.month } },
     chain: { fn: "chain_compare", args: { p_from: q.from, p_to: q.to } },
     garbage: { fn: "garbage_list", args: range },
+    interco: { fn: "interco_ledger_report", args: range },
     laundry: { fn: "laundry_list", args: range },
     uniform: { fn: "uniform_list", args: { p_property: q.property, p_status: q.status ?? null, p_search: q.q || null } },
   };
@@ -118,6 +122,9 @@ export async function GET(
       const data = result.data as UsaliReport;
       buffer = buildUsaliWorkbook(data, exportedAt);
       name = `chi-phi-bo-phan-${data.month}.xlsx`;
+    } else if (report === "interco") {
+      buffer = buildIntercoWorkbook(result.data as IntercoLedgerReport, exportedAt);
+      name = `cong-no-noi-bo-${q.from}-${q.to}.xlsx`;
     } else if (report === "garbage") {
       buffer = buildGarbageWorkbook(result.data as GarbageList, extra as GarbageReport | null, `${q.from} → ${q.to}`, exportedAt);
       name = `rac-thai-${q.from}-${q.to}.xlsx`;

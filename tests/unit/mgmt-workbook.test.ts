@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { read, utils } from "xlsx";
-import { buildChainWorkbook, buildGarbageWorkbook, buildMrpWorkbook, buildUsaliWorkbook } from "@/features/export/mgmtWorkbook";
+import { buildChainWorkbook, buildGarbageWorkbook, buildIntercoWorkbook, buildMrpWorkbook, buildUsaliWorkbook } from "@/features/export/mgmtWorkbook";
 import type { GarbageList } from "@/features/garbage/types";
+import type { IntercoLedgerReport } from "@/features/interco/types";
 import type { ChainCompareReport } from "@/features/chain-compare/types";
 import type { MrpPlan } from "@/features/mrp/types";
 import type { UsaliReport } from "@/features/usali/types";
@@ -78,5 +79,24 @@ describe("buildGarbageWorkbook (Q353)", () => {
     const row = rows(buffer).find((r) => r[0] === "2026-12-06");
     expect(row?.[2]).toBe(12.5);
     expect(row?.[6]).toBe("Đã hủy: Ghi nhầm");
+  });
+});
+
+describe("buildIntercoWorkbook (Q360)", () => {
+  const report: IntercoLedgerReport = {
+    from: "2026-12-01", to: "2026-12-07",
+    pairs: [{ counterparty_entity_id: "e2", counterparty: "Pháp nhân B", receivable: 1000000, payable: 0, collected: 400000, paid: 0, outstanding_receivable: 600000, outstanding_payable: 0, net: 600000 }],
+    docs: [
+      { transfer_id: "t1", doc_no: "ICT-1", direction: "receivable", amount: 1000000, entry_date: "2026-12-03", due_date: "2027-01-02", counterparty: "Pháp nhân B" },
+      { transfer_id: "", doc_no: "CK-001", direction: "collected", amount: 400000, entry_date: "2026-12-05", due_date: "2026-12-05", counterparty: "Pháp nhân B" },
+    ],
+  };
+  it("có dòng theo đối tác với số còn phải thu và chi tiết phân biệt chứng từ với thanh toán", () => {
+    const buffer = buildIntercoWorkbook(report, "x");
+    const pair = rows(buffer, 0).find((r) => r[0] === "Pháp nhân B");
+    expect(pair?.[3]).toBe(600000);
+    const docs = rows(buffer, 1);
+    expect(docs.some((r) => r[0] === "ICT-1" && r[2] === "Phải thu")).toBe(true);
+    expect(docs.some((r) => r[0] === "CK-001" && r[2] === "Đã thu" && r[3] === 400000)).toBe(true);
   });
 });

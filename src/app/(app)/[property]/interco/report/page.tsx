@@ -2,7 +2,8 @@ import { EmptyState } from "@/components/common/empty-state";
 import { ErrorState } from "@/components/common/error-state";
 import { formatMoney } from "@/components/common/money-text";
 import { PageHeader } from "@/components/shell/page-header";
-import { getIntercoLedger } from "@/features/interco/queries";
+import { IntercoSettlePanel } from "@/components/interco/interco-settle-panel";
+import { getIntercoLedger, getIntercoSettleList } from "@/features/interco/queries";
 import { vi } from "@/i18n/vi";
 
 function vnDate(offsetDays: number): string {
@@ -27,7 +28,7 @@ export default async function IntercoReportPage({
   const to = validDate(sp.to) ? sp.to : vnDate(0);
   const from = validDate(sp.from) ? sp.from : `${to.slice(0, 7)}-01`;
   if (from > to) return <ErrorState description={vi.interco.rangeInvalid} />;
-  const res = await getIntercoLedger(propertyId, from, to);
+  const [res, settle] = await Promise.all([getIntercoLedger(propertyId, from, to), getIntercoSettleList(propertyId)]);
   const th = "px-3 py-2 text-left font-medium";
   const thr = "px-3 py-2 text-right font-medium";
 
@@ -38,6 +39,7 @@ export default async function IntercoReportPage({
         <label className="space-y-1 text-sm"><span className="block font-medium">{vi.interco.from}</span><input type="date" name="from" defaultValue={from} className="h-9 rounded-lg border border-border bg-background px-2.5" /></label>
         <label className="space-y-1 text-sm"><span className="block font-medium">{vi.interco.to}</span><input type="date" name="to" defaultValue={to} className="h-9 rounded-lg border border-border bg-background px-2.5" /></label>
         <button type="submit" className="h-9 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">{vi.interco.view}</button>
+        <a className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted" href={`/api/export/mgmt/interco?property=${propertyId}&from=${from}&to=${to}`}>{vi.interco.exportExcel}</a>
       </form>
       {!res.ok ? (
         <ErrorState description={res.error} />
@@ -47,10 +49,10 @@ export default async function IntercoReportPage({
         <>
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50"><tr><th className={th}>{vi.interco.counterparty}</th><th className={thr}>{vi.interco.receivable}</th><th className={thr}>{vi.interco.payable}</th><th className={thr}>{vi.interco.net}</th></tr></thead>
+              <thead className="bg-muted/50"><tr><th className={th}>{vi.interco.counterparty}</th><th className={thr}>{vi.interco.receivable}</th><th className={thr}>{vi.interco.collected}</th><th className={thr}>{vi.interco.outstandingReceivable}</th><th className={thr}>{vi.interco.payable}</th><th className={thr}>{vi.interco.paid}</th><th className={thr}>{vi.interco.outstandingPayable}</th><th className={thr}>{vi.interco.net}</th></tr></thead>
               <tbody>
                 {res.data.pairs.map((p) => (
-                  <tr key={p.counterparty_entity_id} className="border-t"><td className="px-3 py-2">{p.counterparty}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(p.receivable)}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(p.payable)}</td><td className="px-3 py-2 text-right font-medium tabular-nums">{formatMoney(p.net)}</td></tr>
+                  <tr key={p.counterparty_entity_id} className="border-t"><td className="px-3 py-2">{p.counterparty}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(p.receivable)}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(p.collected)}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(p.outstanding_receivable)}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(p.payable)}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(p.paid)}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(p.outstanding_payable)}</td><td className="px-3 py-2 text-right font-medium tabular-nums">{formatMoney(p.net)}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -60,7 +62,7 @@ export default async function IntercoReportPage({
               <thead className="bg-muted/50"><tr><th className={th}>{vi.interco.colDoc}</th><th className={th}>{vi.interco.counterparty}</th><th className={th}>{vi.interco.direction}</th><th className={thr}>{vi.interco.amount}</th><th className={th}>{vi.interco.entryDate}</th><th className={th}>{vi.interco.dueDate}</th></tr></thead>
               <tbody>
                 {res.data.docs.map((g, i) => (
-                  <tr key={`${g.transfer_id}-${i}`} className="border-t"><td className="px-3 py-2">{g.doc_no}</td><td className="px-3 py-2">{g.counterparty}</td><td className="px-3 py-2">{g.direction === "receivable" ? vi.interco.receivable : vi.interco.payable}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(g.amount)}</td><td className="px-3 py-2">{g.entry_date}</td><td className="px-3 py-2">{g.due_date}</td></tr>
+                  <tr key={`${g.transfer_id}-${i}`} className="border-t"><td className="px-3 py-2">{g.doc_no}</td><td className="px-3 py-2">{g.counterparty}</td><td className="px-3 py-2">{{ receivable: vi.interco.receivable, payable: vi.interco.payable, collected: vi.interco.dirCollected, paid: vi.interco.dirPaid }[g.direction]}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(g.amount)}</td><td className="px-3 py-2">{g.entry_date}</td><td className="px-3 py-2">{g.due_date}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -68,6 +70,7 @@ export default async function IntercoReportPage({
           <p className="text-xs text-muted-foreground">{vi.interco.reportNote}</p>
         </>
       )}
+      {settle.ok ? <IntercoSettlePanel propertyId={propertyId} data={settle.data} today={vnDate(0)} /> : null}
     </div>
   );
 }

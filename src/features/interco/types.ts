@@ -86,15 +86,44 @@ export type IntercoStockItem = {
 export type IntercoLedgerReport = {
   from: string;
   to: string;
-  pairs: Array<{ counterparty_entity_id: string; counterparty: string; receivable: number; payable: number; net: number }>;
+  pairs: Array<{
+    counterparty_entity_id: string;
+    counterparty: string;
+    receivable: number;
+    payable: number;
+    collected: number;
+    paid: number;
+    outstanding_receivable: number;
+    outstanding_payable: number;
+    net: number;
+  }>;
   docs: Array<{
     transfer_id: string;
     doc_no: string;
-    direction: "receivable" | "payable";
+    direction: "receivable" | "payable" | "paid" | "collected";
     amount: number;
     entry_date: string;
     due_date: string;
     counterparty: string;
+  }>;
+};
+
+export type IntercoSettleList = {
+  can_settle: boolean;
+  me: string | null;
+  outstanding_payable: Array<{ counterparty_entity_id: string; counterparty: string; amount: number }>;
+  rows: Array<{
+    id: string;
+    amount: number;
+    paid_date: string;
+    reference: string;
+    note: string | null;
+    status: "pending" | "confirmed" | "rejected";
+    reject_reason: string | null;
+    role: "payer" | "payee";
+    counterparty: string;
+    created_by: string;
+    created_by_name: string | null;
   }>;
 };
 

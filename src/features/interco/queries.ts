@@ -9,6 +9,7 @@ import type {
   IntercoList,
   IntercoLedgerReport,
   IntercoResult,
+  IntercoSettleList,
   IntercoStockItem,
 } from "./types";
 
@@ -31,6 +32,9 @@ export const getIntercoDestinations = (propertyId: string) =>
 
 export const getIntercoStock = (warehouseId: string) =>
   call<{ items: IntercoStockItem[] }>("interco_stock", { p_warehouse: warehouseId });
+
+export const getIntercoSettleList = (propertyId: string) =>
+  call<IntercoSettleList>("interco_settle_list", { p_property: propertyId });
 
 export const getIntercoLedger = (propertyId: string, from: string, to: string) =>
   call<IntercoLedgerReport>("interco_ledger_report", { p_property: propertyId, p_from: from, p_to: to });
