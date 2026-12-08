@@ -108,3 +108,52 @@ export async function loadIntercoStockAction(
   if (!uuid.safeParse(warehouseId).success) return { ok: false, error: vi.interco.invalidInput };
   return getIntercoStock(warehouseId);
 }
+
+const settleCreateSchema = z.object({
+  propertyId: uuid,
+  counterpartyId: uuid,
+  amount: z.string().trim().regex(/^\d{1,16}([.,]\d{1,2})?$/),
+  paidDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  reference: z.string().trim().min(1).max(120),
+  note: z.string().trim().max(300),
+});
+
+/** Bên trả ghi nhận đã chuyển khoản (chờ bên thu xác nhận). Hệ thống không chuyển tiền. */
+export async function createIntercoSettlementAction(
+  input: z.infer<typeof settleCreateSchema>,
+): Promise<IntercoResult<{ id: string }>> {
+  const p = settleCreateSchema.safeParse(input);
+  if (!p.success) return { ok: false, error: vi.interco.invalidInput };
+  const d = p.data;
+  const res = await rpc("interco_settle_create", {
+    p_property: d.propertyId,
+    p_counterparty: d.counterpartyId,
+    p_amount: num(d.amount),
+    p_paid_date: d.paidDate,
+    p_reference: d.reference,
+    p_note: d.note || null,
+  });
+  if (!res.ok) return res;
+  revalidatePath(`/${d.propertyId}/interco/report`);
+  return { ok: true, data: { id: String(res.data.id) } };
+}
+
+const settleStepSchema = z.object({ propertyId: uuid, id: uuid, reason: z.string().trim().max(300).optional() });
+
+export async function confirmIntercoSettlementAction(i: z.infer<typeof settleStepSchema>): Promise<IntercoResult<{ status: string }>> {
+  const p = settleStepSchema.safeParse(i);
+  if (!p.success) return { ok: false, error: vi.interco.invalidInput };
+  const res = await rpc("interco_settle_confirm", { p_property: p.data.propertyId, p_id: p.data.id });
+  if (!res.ok) return res;
+  revalidatePath(`/${p.data.propertyId}/interco/report`);
+  return { ok: true, data: { status: String(res.data.status ?? "") } };
+}
+
+export async function rejectIntercoSettlementAction(i: z.infer<typeof settleStepSchema>): Promise<IntercoResult<{ status: string }>> {
+  const p = settleStepSchema.safeParse(i);
+  if (!p.success) return { ok: false, error: vi.interco.invalidInput };
+  const res = await rpc("interco_settle_reject", { p_property: p.data.propertyId, p_id: p.data.id, p_reason: p.data.reason ?? "" });
+  if (!res.ok) return res;
+  revalidatePath(`/${p.data.propertyId}/interco/report`);
+  return { ok: true, data: { status: String(res.data.status ?? "") } };
+}
