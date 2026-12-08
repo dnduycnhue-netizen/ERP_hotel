@@ -3034,7 +3034,8 @@ export type Database = {
           id: number
           legal_entity_id: string
           org_id: string
-          transfer_id: string
+          settlement_id: string | null
+          transfer_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -3047,7 +3048,8 @@ export type Database = {
           id?: never
           legal_entity_id: string
           org_id: string
-          transfer_id: string
+          settlement_id?: string | null
+          transfer_id?: string | null
         }
         Update: {
           amount?: number
@@ -3059,7 +3061,8 @@ export type Database = {
           id?: never
           legal_entity_id?: string
           org_id?: string
-          transfer_id?: string
+          settlement_id?: string | null
+          transfer_id?: string | null
         }
         Relationships: [
           {
@@ -3084,10 +3087,94 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "interco_ledger_settlement_id_fkey"
+            columns: ["settlement_id"]
+            isOneToOne: false
+            referencedRelation: "interco_settlements"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "interco_ledger_transfer_id_fkey"
             columns: ["transfer_id"]
             isOneToOne: false
             referencedRelation: "interco_transfers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interco_settlements: {
+        Row: {
+          amount: number
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          created_by: string
+          id: string
+          note: string | null
+          org_id: string
+          paid_date: string
+          payee_entity_id: string
+          payer_entity_id: string
+          reference: string
+          reject_reason: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          note?: string | null
+          org_id: string
+          paid_date: string
+          payee_entity_id: string
+          payer_entity_id: string
+          reference: string
+          reject_reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          note?: string | null
+          org_id?: string
+          paid_date?: string
+          payee_entity_id?: string
+          payer_entity_id?: string
+          reference?: string
+          reject_reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interco_settlements_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_settlements_payee_entity_id_fkey"
+            columns: ["payee_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interco_settlements_payer_entity_id_fkey"
+            columns: ["payer_entity_id"]
+            isOneToOne: false
+            referencedRelation: "legal_entities"
             referencedColumns: ["id"]
           },
         ]
@@ -10953,6 +11040,10 @@ export type Database = {
           qty: number
         }[]
       }
+      _interco_outstanding: {
+        Args: { p_payee: string; p_payer: string }
+        Returns: number
+      }
       _interco_threshold: { Args: Record<PropertyKey, never>; Returns: number }
       _interco_today: { Args: Record<PropertyKey, never>; Returns: string }
       _inventory_avg_cost: {
@@ -12054,6 +12145,26 @@ export type Database = {
       }
       interco_save_draft: { Args: { p_transfer: Json }; Returns: Json }
       interco_send: { Args: { p_id: string }; Returns: Json }
+      interco_settle_confirm: {
+        Args: { p_id: string; p_property: string }
+        Returns: Json
+      }
+      interco_settle_create: {
+        Args: {
+          p_amount: number
+          p_counterparty: string
+          p_note?: string
+          p_paid_date: string
+          p_property: string
+          p_reference: string
+        }
+        Returns: Json
+      }
+      interco_settle_list: { Args: { p_property: string }; Returns: Json }
+      interco_settle_reject: {
+        Args: { p_id: string; p_property: string; p_reason: string }
+        Returns: Json
+      }
       interco_stock: { Args: { p_warehouse: string }; Returns: Json }
       interco_submit: { Args: { p_id: string }; Returns: Json }
       invoice_approve: { Args: { p_invoice_id: string }; Returns: Json }
@@ -12381,6 +12492,10 @@ export type Database = {
       }
       ops_alerts_scan_all: { Args: Record<PropertyKey, never>; Returns: Json }
       ops_avt_alert_scan: {
+        Args: { p_date?: string; p_property: string }
+        Returns: Json
+      }
+      ops_interco_alert_scan: {
         Args: { p_date?: string; p_property: string }
         Returns: Json
       }
