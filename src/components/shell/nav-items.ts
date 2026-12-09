@@ -188,9 +188,9 @@ export const NAV_ITEMS: NavItem[] = [
   {
     key: "help",
     group: "overview",
-    label: vi.help.nav,
-    href: (propertyId) => `/${propertyId}/help`,
-    matchPrefix: (propertyId) => `/${propertyId}/help`,
+    label: vi.guide.nav,
+    href: (propertyId) => `/${propertyId}/guide`,
+    matchPrefix: (propertyId) => `/${propertyId}/guide`,
     icon: LifeBuoy,
     visible: () => true,
   },

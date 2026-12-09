@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     files: ["src/**/*.{ts,tsx}"],
     ignores: [
       "src/i18n/**",
+      // Nội dung tài liệu Trung tâm Hướng dẫn (Q364): dữ liệu tĩnh, được Vitest đối chiếu với vi.ts/src/app.
+      "src/features/guide/data/**",
       // Trang trình diễn thành phần dùng nội bộ, không phải màn hình người dùng.
       "src/app/dev/**",
     ],
