@@ -24,6 +24,7 @@ const SECTION_TITLES: Record<string, string> = {
   trolley: vi.mobile.navTrolley,
   minibar: vi.mobile.navMinibar,
   help: vi.help.nav,
+  interco: vi.interco.mobileTitle,
   // W1-B: trang đếm tồn đồ vải là trang đơn (không có trang con) nên header hiện đúng tên màn.
   "linen-count": vi.linenStock.countTitle,
 };
