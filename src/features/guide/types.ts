@@ -45,6 +45,8 @@ export type WorkflowNode = {
 
 export type WorkflowDiagram = {
   id: string;
+  /** Mã quyền liên quan: có ÍT NHẤT MỘT quyền thì quy trình "Dành cho bạn". */
+  perms: string[];
   /** Mã SOP, ví dụ SOP-PO-01. */
   code: string;
   title: string;
@@ -76,6 +78,8 @@ export type ModuleFeature = {
 
 export type ModuleGuide = {
   id: string;
+  /** Mã quyền liên quan (xem WorkflowDiagram.perms). */
+  perms: string[];
   title: string;
   route: string;
   iconName: GuideIconName;

@@ -20,6 +20,25 @@ export type GuideStats = {
   rules: number;
 };
 
+/** Có ít nhất một mã quyền liên quan trong tập quyền người dùng (kiểm quyền, không kiểm tên vai trò). */
+export function isForYou(
+  perms: readonly string[],
+  granted: ReadonlySet<string>,
+): boolean {
+  return perms.some((p) => granted.has(p));
+}
+
+/** Xếp mục "Dành cho bạn" lên đầu, giữ nguyên thứ tự còn lại. */
+export function sortForYou<T extends { perms: string[] }>(
+  items: readonly T[],
+  granted: ReadonlySet<string>,
+): T[] {
+  return [
+    ...items.filter((i) => isForYou(i.perms, granted)),
+    ...items.filter((i) => !isForYou(i.perms, granted)),
+  ];
+}
+
 export function computeStats(): GuideStats {
   return {
     workflows: WORKFLOWS.length,

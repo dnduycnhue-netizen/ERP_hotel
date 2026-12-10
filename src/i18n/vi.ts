@@ -5575,6 +5575,7 @@ export const vi = {
       rule: "Quy tắc",
       role: "Vai trò",
     },
+    forYou: "Dành cho bạn",
     primaryRole: "Bộ phận chủ trì",
     performedBy: "Thực hiện",
     openScreen: "Mở màn hình này",

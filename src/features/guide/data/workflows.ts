@@ -7,6 +7,7 @@ import type { WorkflowDiagram } from "../types";
 export const WORKFLOWS: WorkflowDiagram[] = [
   {
     id: "mua-hang-theo-don",
+    perms: ["pr.create", "pr.approve", "po.create", "po.approve"],
     code: "SOP-PO-01",
     title: "Mua hàng theo đơn: từ yêu cầu đến gửi nhà cung cấp",
     description:
@@ -84,6 +85,7 @@ export const WORKFLOWS: WorkflowDiagram[] = [
   },
   {
     id: "nhan-hang-mu",
+    perms: ["receiving.perform", "receiving.post"],
     code: "SOP-RCV-01",
     title: "Nhận hàng mù tại cửa kho",
     description:
@@ -152,6 +154,7 @@ export const WORKFLOWS: WorkflowDiagram[] = [
   },
   {
     id: "mua-cho-tam-ung",
+    perms: ["market.order.create", "advance.request", "advance.settle"],
     code: "SOP-MKT-01",
     title: "Mua chợ có tạm ứng",
     description:
@@ -204,6 +207,7 @@ export const WORKFLOWS: WorkflowDiagram[] = [
   },
   {
     id: "thanh-toan-ncc",
+    perms: ["invoice.manage", "payment.request", "payment.approve"],
     code: "SOP-FIN-01",
     title: "Hóa đơn và thanh toán nhà cung cấp",
     description:
@@ -268,6 +272,7 @@ export const WORKFLOWS: WorkflowDiagram[] = [
   },
   {
     id: "linh-kho-dieu-chuyen-huy",
+    perms: ["requisition.create", "transfer.send", "waste.propose"],
     code: "SOP-INV-01",
     title: "Lĩnh hàng, điều chuyển và hủy hàng",
     description:
@@ -326,6 +331,7 @@ export const WORKFLOWS: WorkflowDiagram[] = [
   },
   {
     id: "kiem-ke-thang",
+    perms: ["count.open", "count.perform"],
     code: "SOP-CNT-01",
     title: "Kiểm kê kho cuối tháng",
     description:
@@ -384,6 +390,7 @@ export const WORKFLOWS: WorkflowDiagram[] = [
   },
   {
     id: "minibar-tra-phong",
+    perms: ["minibar.request_check", "minibar.check", "minibar.charge.confirm"],
     code: "SOP-MNB-01",
     title: "Kiểm minibar khi khách trả phòng",
     description:
@@ -433,6 +440,7 @@ export const WORKFLOWS: WorkflowDiagram[] = [
   },
   {
     id: "ca-xe-day",
+    perms: ["hk.trolley.operate"],
     code: "SOP-HK-01",
     title: "Ca xe đẩy buồng phòng",
     description:
@@ -471,6 +479,7 @@ export const WORKFLOWS: WorkflowDiagram[] = [
   },
   {
     id: "khoa-ngay-ky",
+    perms: ["day.lock", "period.close"],
     code: "SOP-LCK-01",
     title: "Khóa ngày và khóa kỳ",
     description:
@@ -518,6 +527,7 @@ export const WORKFLOWS: WorkflowDiagram[] = [
   },
   {
     id: "chuyen-hang-lien-ks",
+    perms: ["interco.send", "interco.receive"],
     code: "SOP-ICT-01",
     title: "Chuyển hàng giữa các khách sạn (liên pháp nhân)",
     description:
@@ -557,6 +567,7 @@ export const WORKFLOWS: WorkflowDiagram[] = [
   },
   {
     id: "san-xuat-lo",
+    perms: ["production.record", "breakdown.record"],
     code: "SOP-PRD-01",
     title: "Sản xuất lô và pha lóc",
     description:
@@ -603,6 +614,7 @@ export const WORKFLOWS: WorkflowDiagram[] = [
   },
   {
     id: "nhu-cau-vat-tu",
+    perms: ["mrp.view", "central.purchase"],
     code: "SOP-MRP-01",
     title: "Nhu cầu vật tư và thu mua tập trung",
     description:
@@ -643,6 +655,7 @@ export const WORKFLOWS: WorkflowDiagram[] = [
   },
   {
     id: "ghi-so-van-hanh",
+    perms: ["garbage.record", "laundry.record", "uniform.issue"],
     code: "SOP-OPS-01",
     title: "Ghi sổ rác thải, giặt nội bộ và đồng phục",
     description:
