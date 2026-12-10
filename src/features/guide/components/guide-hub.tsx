@@ -33,7 +33,15 @@ const SOURCE_TAB: Record<GuideSource, TabId> = {
 const SOURCE_ORDER: GuideSource[] = ["workflow", "module", "rule", "role"];
 
 /** Trung tâm Hướng dẫn & SOP: hero, tìm kiếm toàn cục, 4 tab nội dung. */
-export function GuideHub({ propertyId }: { propertyId: string }) {
+export function GuideHub({
+  propertyId,
+  permissions = [],
+}: {
+  propertyId: string;
+  /** Mã quyền của người dùng tại khách sạn này (để đánh dấu "Dành cho bạn"). */
+  permissions?: string[];
+}) {
+  const granted = useMemo(() => new Set(permissions), [permissions]);
   const [tab, setTab] = useState<TabId>("workflows");
   const [query, setQuery] = useState("");
   const [focus, setFocus] = useState<{ source: GuideSource; id: string } | null>(null);
@@ -155,6 +163,7 @@ export function GuideHub({ propertyId }: { propertyId: string }) {
               <WorkflowVisualizer
                 key={focus?.source === "workflow" ? focus.id : "w"}
                 propertyId={propertyId}
+                permissions={granted}
                 initialId={focus?.source === "workflow" ? focus.id : undefined}
               />
             ) : null}
@@ -169,6 +178,7 @@ export function GuideHub({ propertyId }: { propertyId: string }) {
               <ModuleGuideView
                 key={focus?.source === "module" ? focus.id : "m"}
                 propertyId={propertyId}
+                permissions={granted}
                 initialId={focus?.source === "module" ? focus.id : undefined}
               />
             ) : null}

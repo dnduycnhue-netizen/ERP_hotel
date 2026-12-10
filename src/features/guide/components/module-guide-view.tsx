@@ -5,17 +5,20 @@ import { useState } from "react";
 import { ChevronDown, Lightbulb } from "lucide-react";
 import { vi } from "@/i18n/vi";
 import { cn } from "@/lib/utils";
-import { MODULES, resolveGuideHref } from "../data/guide-data";
+import { MODULES, isForYou, resolveGuideHref, sortForYou } from "../data/guide-data";
 import { GuideIcon } from "./guide-icon";
 
 export function ModuleGuideView({
   propertyId,
   initialId,
+  permissions,
 }: {
   propertyId: string;
   initialId?: string;
+  permissions: ReadonlySet<string>;
 }) {
-  const [id, setId] = useState(initialId ?? MODULES[0]?.id ?? "");
+  const ordered = sortForYou(MODULES, permissions);
+  const [id, setId] = useState(initialId ?? ordered[0]?.id ?? "");
   const [openFaq, setOpenFaq] = useState<string | null>(null);
   const mod = MODULES.find((m) => m.id === id) ?? MODULES[0];
   if (!mod) return null;
@@ -23,7 +26,7 @@ export function ModuleGuideView({
   return (
     <div className="flex flex-col gap-4">
       <div role="group" aria-label={vi.guide.pickModule} className="flex flex-wrap gap-2 print:hidden">
-        {MODULES.map((m) => (
+        {ordered.map((m) => (
           <button
             key={m.id}
             type="button"
@@ -41,6 +44,11 @@ export function ModuleGuideView({
           >
             <GuideIcon name={m.iconName} className="size-4" />
             {m.title}
+            {isForYou(m.perms, permissions) ? (
+              <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                {vi.guide.forYou}
+              </span>
+            ) : null}
           </button>
         ))}
       </div>

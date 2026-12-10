@@ -4,6 +4,7 @@ import type { ModuleGuide } from "../types";
 export const MODULES: ModuleGuide[] = [
   {
     id: "procurement",
+    perms: ["pr.create", "po.create", "po.view"],
     title: "Thu mua",
     route: "/procurement/pr",
     iconName: "shopping-cart",
@@ -40,6 +41,7 @@ export const MODULES: ModuleGuide[] = [
   },
   {
     id: "receiving",
+    perms: ["receiving.view", "receiving.perform"],
     title: "Nhận hàng",
     route: "/receiving",
     iconName: "package-check",
@@ -70,6 +72,7 @@ export const MODULES: ModuleGuide[] = [
   },
   {
     id: "inventory",
+    perms: ["requisition.create", "transfer.send", "stock.view_qty"],
     title: "Kho",
     route: "/inventory/requisitions",
     iconName: "boxes",
@@ -109,6 +112,7 @@ export const MODULES: ModuleGuide[] = [
   },
   {
     id: "finance",
+    perms: ["invoice.manage", "payment.request", "ap.view"],
     title: "Tài chính",
     route: "/finance",
     iconName: "wallet",
@@ -143,6 +147,7 @@ export const MODULES: ModuleGuide[] = [
   },
   {
     id: "restaurant",
+    perms: ["restaurant.view", "restaurant.dish.manage"],
     title: "Nhà hàng",
     route: "/restaurant/kitchen",
     iconName: "utensils",
@@ -170,6 +175,7 @@ export const MODULES: ModuleGuide[] = [
   },
   {
     id: "housekeeping",
+    perms: ["minibar.check", "hk.trolley.operate", "minibar.request_check"],
     title: "Buồng phòng và Lễ tân",
     route: "/housekeeping/minibar",
     iconName: "bed",
@@ -196,6 +202,7 @@ export const MODULES: ModuleGuide[] = [
   },
   {
     id: "engineering",
+    perms: ["meter.read", "maintenance.report"],
     title: "Kỹ thuật",
     route: "/engineering/meters",
     iconName: "wrench",
@@ -217,6 +224,7 @@ export const MODULES: ModuleGuide[] = [
   },
   {
     id: "interco",
+    perms: ["interco.view", "interco.send"],
     title: "Chuyển hàng giữa khách sạn",
     route: "/interco",
     iconName: "arrow-right-left",
@@ -238,6 +246,7 @@ export const MODULES: ModuleGuide[] = [
   },
   {
     id: "reports",
+    perms: [],
     title: "Báo cáo và Cảnh báo",
     route: "/reports",
     iconName: "chart",
@@ -259,6 +268,7 @@ export const MODULES: ModuleGuide[] = [
   },
   {
     id: "master",
+    perms: [],
     title: "Danh mục",
     route: "/master",
     iconName: "clipboard",
@@ -281,6 +291,7 @@ export const MODULES: ModuleGuide[] = [
   },
   {
     id: "admin",
+    perms: [],
     title: "Quản trị hệ thống",
     route: "/admin/users",
     iconName: "settings",

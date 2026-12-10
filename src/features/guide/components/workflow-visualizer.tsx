@@ -5,18 +5,21 @@ import { useState } from "react";
 import { AlertTriangle, ArrowRight, Printer } from "lucide-react";
 import { vi } from "@/i18n/vi";
 import { cn } from "@/lib/utils";
-import { WORKFLOWS, resolveGuideHref } from "../data/guide-data";
+import { WORKFLOWS, isForYou, resolveGuideHref, sortForYou } from "../data/guide-data";
 
 /** Bản vẽ quy trình: chọn SOP, xem chuỗi bước, bấm bước để xem chi tiết. */
 export function WorkflowVisualizer({
   propertyId,
   initialId,
+  permissions,
 }: {
   propertyId: string;
   initialId?: string;
+  permissions: ReadonlySet<string>;
 }) {
+  const ordered = sortForYou(WORKFLOWS, permissions);
   const [workflowId, setWorkflowId] = useState(
-    initialId ?? WORKFLOWS[0]?.id ?? "",
+    initialId ?? ordered[0]?.id ?? "",
   );
   const [nodeId, setNodeId] = useState<string | null>(null);
   const workflow = WORKFLOWS.find((w) => w.id === workflowId) ?? WORKFLOWS[0];
@@ -27,7 +30,7 @@ export function WorkflowVisualizer({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2 print:hidden">
-        {WORKFLOWS.map((w) => (
+        {ordered.map((w) => (
           <button
             key={w.id}
             type="button"
@@ -45,6 +48,11 @@ export function WorkflowVisualizer({
           >
             <span className="font-mono text-xs opacity-80">{w.code}</span>{" "}
             {w.title}
+            {isForYou(w.perms, permissions) ? (
+              <span className="ml-1.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                {vi.guide.forYou}
+              </span>
+            ) : null}
           </button>
         ))}
         <button

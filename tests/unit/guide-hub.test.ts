@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { vi } from "@/i18n/vi";
@@ -8,6 +8,8 @@ import {
   RULE_GROUPS,
   WORKFLOWS,
   computeStats,
+  isForYou,
+  sortForYou,
   resolveGuideHref,
   searchGuide,
 } from "@/features/guide/data/guide-data";
@@ -116,6 +118,31 @@ describe("Trung tâm Hướng dẫn (Q364)", () => {
     }
     expect(new Set(ROLES.map((r) => r.key)).size).toBe(ROLES.length);
     expect(new Set(MODULES.map((m) => m.id)).size).toBe(MODULES.length);
+  });
+
+  it("mọi mã quyền gắn vào quy trình/phân hệ có trong seed permissions", () => {
+    const dir = join(process.cwd(), "supabase", "migrations");
+    const sql = readdirSync(dir)
+      .filter((f) => f.endsWith(".sql"))
+      .map((f) => readFileSync(join(dir, f), "utf-8"))
+      .join("\n");
+    const codes = new Set([
+      ...WORKFLOWS.flatMap((w) => w.perms),
+      ...MODULES.flatMap((m) => m.perms),
+    ]);
+    const missing = [...codes].filter((c) => !sql.includes(`'${c}'`));
+    expect(missing).toEqual([]);
+  });
+
+  it('đánh dấu "Dành cho bạn" theo quyền và xếp lên đầu', () => {
+    const granted = new Set(["count.open"]);
+    const sorted = sortForYou(WORKFLOWS, granted);
+    expect(sorted[0]?.id).toBe("kiem-ke-thang");
+    expect(sorted).toHaveLength(WORKFLOWS.length);
+    expect(isForYou(["count.open"], new Set())).toBe(false);
+    expect(sortForYou(WORKFLOWS, new Set()).map((w) => w.id)).toEqual(
+      WORKFLOWS.map((w) => w.id),
+    );
   });
 
   it("thống kê tính từ dữ liệu", () => {
