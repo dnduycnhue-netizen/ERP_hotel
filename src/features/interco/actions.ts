@@ -6,7 +6,7 @@ import { z } from "zod";
 import { vi } from "@/i18n/vi";
 import { describeRpcError } from "@/lib/rpc-error";
 import { createClient } from "@/lib/supabase/server";
-import { getIntercoDetail, getIntercoStock } from "./queries";
+import { getIntercoStock } from "./queries";
 import type { IntercoResult, IntercoStockItem } from "./types";
 
 /** Ghi điều chuyển liên khách sạn (Q359) qua RPC; trạng thái, SoD, nhận mù, ghi sổ nằm trong Postgres. */
@@ -55,6 +55,7 @@ export async function saveIntercoDraftAction(
 const stepSchema = z.object({ propertyId: uuid, id: uuid });
 const reasonSchema = stepSchema.extend({ reason: z.string().trim().max(300) });
 const receiveSchema = stepSchema.extend({
+  clientUuid: uuid.nullish(),
   lines: z.array(z.object({ lineId: uuid, qty })).min(1).max(100),
 });
 
@@ -99,15 +100,8 @@ export async function receiveIntercoAction(i: z.infer<typeof receiveSchema>) {
   if (!p.success) return { ok: false, error: vi.interco.invalidInput } as const;
   return step("interco_receive", p.data, {
     p_lines: p.data.lines.map((l) => ({ line_id: l.lineId, qty_received: num(l.qty) })),
+    p_client_uuid: p.data.clientUuid ?? null,
   });
-}
-
-/** Trạng thái phiếu (đồng bộ offline dùng để biết phiếu đã được nhận chưa). */
-export async function getIntercoStatusAction(id: string): Promise<IntercoResult<{ status: string }>> {
-  if (!uuid.safeParse(id).success) return { ok: false, error: vi.interco.invalidInput };
-  const res = await getIntercoDetail(id);
-  if (!res.ok) return res;
-  return { ok: true, data: { status: res.data.transfer.status } };
 }
 
 export async function loadIntercoStockAction(

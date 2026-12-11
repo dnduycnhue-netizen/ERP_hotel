@@ -40,7 +40,9 @@ export function IntercoReceiveForm({
   async function submit() {
     setPending(true);
     setError(null);
-    const input = { propertyId, id, lines: lines.map((l) => ({ lineId: l.id, qty: (qty[l.id] ?? "").trim() })) };
+    // Cùng một khóa cho lần gửi trực tiếp và lần xếp hàng nếu gửi bị đứt (Q371).
+    const clientUuid = crypto.randomUUID();
+    const input = { propertyId, id, clientUuid, lines: lines.map((l) => ({ lineId: l.id, qty: (qty[l.id] ?? "").trim() })) };
     // Q368: mất mạng (hoặc gửi bị đứt) thì xếp hàng; gửi lại được nhờ kiểm trạng thái phiếu.
     let res: Awaited<ReturnType<typeof receiveIntercoAction>> | null = null;
     if (online) {
@@ -57,7 +59,7 @@ export function IntercoReceiveForm({
           grId: null,
           countId: null,
           kind: "interco_receive",
-          clientUuid: null,
+          clientUuid,
           payload: { kind: "interco_receive", input },
           createdAt: Date.now(),
         });

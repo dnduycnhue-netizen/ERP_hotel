@@ -1,10 +1,7 @@
 "use client";
 
 import { uploadCapturedPhoto } from "@/features/attachments/upload-client";
-import {
-  getIntercoStatusAction,
-  receiveIntercoAction,
-} from "@/features/interco/actions";
+import { receiveIntercoAction } from "@/features/interco/actions";
 import { submitCheckAction } from "@/features/minibar/actions";
 import { recordCountLineAction } from "@/features/count/actions";
 import {
@@ -374,36 +371,27 @@ async function processMinibarSubmitJob(job: OfflineJob): Promise<JobResult> {
 }
 
 /**
- * Nhận hàng liên khách sạn xếp hàng (Q368). RPC `interco_receive` không
- * có clientUuid: gửi lại sau khi mất phản hồi sẽ gặp ERR_INVALID_STATUS.
- * Khi đó tra trạng thái phiếu — đã nhận (received / short_pending /
- * closed_short) thì coi như xong, không gửi lại (mẫu của job `post`).
- * Nếu người khác đã nhận phiếu trước thì số đếm của máy này không được
- * ghi; kết quả cuối vẫn là số đã ghi sổ trên máy chủ.
+ * Nhận hàng liên khách sạn xếp hàng (Q368, Q371): gửi kèm clientUuid cố
+ * định từ lúc bấm xác nhận; RPC `interco_receive` trả kết quả cũ
+ * (`duplicate`) khi cùng khóa, còn phiếu đã nhận bởi lần khác thì báo
+ * ERR_INVALID_STATUS — job hiện lỗi cho người dùng, không bỏ số đếm ngầm.
  */
 async function processIntercoReceiveJob(job: OfflineJob): Promise<JobResult> {
   if (job.payload.kind !== "interco_receive") {
     return { ok: false, error: vi.offline.invalidJobKind };
   }
   const { input } = job.payload;
-  const res = await receiveIntercoAction(input);
-  if (res.ok) {
-    for (const listener of syncListeners) {
-      listener.onIntercoReceiveSynced?.({ transferId: input.id });
-    }
-    return { ok: true };
+  const res = await receiveIntercoAction({
+    ...input,
+    clientUuid: input.clientUuid ?? job.clientUuid,
+  });
+  if (!res.ok) {
+    return { ok: false, error: res.error };
   }
-  const statusRes = await getIntercoStatusAction(input.id);
-  if (
-    statusRes.ok &&
-    ["received", "short_pending", "closed_short"].includes(statusRes.data.status)
-  ) {
-    for (const listener of syncListeners) {
-      listener.onIntercoReceiveSynced?.({ transferId: input.id });
-    }
-    return { ok: true };
+  for (const listener of syncListeners) {
+    listener.onIntercoReceiveSynced?.({ transferId: input.id });
   }
-  return { ok: false, error: res.error };
+  return { ok: true };
 }
 
 async function processRecordJob(job: OfflineJob): Promise<JobResult> {
