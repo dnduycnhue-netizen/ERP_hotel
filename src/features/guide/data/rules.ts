@@ -98,7 +98,7 @@ export const RULE_GROUPS: RuleGroup[] = [
       },
       {
         rule: "Đếm lại đúng một lần",
-        detail: "Vượt ngưỡng lệch thì đếm lại một lần, không lộ số sổ hay chiều lệch. Ngưỡng mặc định 3%, chỉnh ở Cài đặt.",
+        detail: "Vượt ngưỡng lệch thì đếm lại một lần, không lộ số sổ hay chiều lệch. Kiểm kê kho: ngưỡng mặc định 5%, chỉnh ở Cài đặt (có thể đặt riêng theo nhóm hàng). Kiểm kê ca nhà hàng có ngưỡng riêng, mặc định 3%.",
         where: "/admin/settings",
       },
       {
