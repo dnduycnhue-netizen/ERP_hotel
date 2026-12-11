@@ -43,7 +43,8 @@ export function MobileBottomNav({ propertyId }: { propertyId: string }) {
 
   // Mỗi useCan phải gọi vô điều kiện (không OR trực tiếp trên lời gọi
   // hook — ESLint react-hooks/rules-of-hooks bắt lỗi này).
-  const canReceive = useCan("receiving.view");
+  const canReceiveView = useCan("receiving.view");
+  const canReceivePerform = useCan("receiving.perform");
   const canCountOpen = useCan("count.open");
   const canCountPerform = useCan("count.perform");
   const canCountViewVariance = useCan("count.view_variance");
@@ -57,6 +58,9 @@ export function MobileBottomNav({ propertyId }: { propertyId: string }) {
   const canMaintReport = useCan("maintenance.report");
   const canMaintWork = useCan("maintenance.work");
 
+  // Người nhận hàng chỉ có receiving.perform/post (không có receiving.view)
+  // nhưng vẫn phải thấy mục Nhận hàng (Q369, báo cáo UAT L-01).
+  const canReceive = canReceiveView || canReceivePerform;
   const canCount =
     canCountOpen ||
     canCountPerform ||

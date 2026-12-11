@@ -224,7 +224,7 @@ export const MODULES: ModuleGuide[] = [
   },
   {
     id: "interco",
-    perms: ["interco.view", "interco.send"],
+    perms: ["interco.view", "interco.send", "interco.receive"],
     title: "Chuyển hàng giữa khách sạn",
     route: "/interco",
     iconName: "arrow-right-left",
