@@ -1,6 +1,10 @@
 "use client";
 
 import { uploadCapturedPhoto } from "@/features/attachments/upload-client";
+import {
+  getIntercoStatusAction,
+  receiveIntercoAction,
+} from "@/features/interco/actions";
 import { submitCheckAction } from "@/features/minibar/actions";
 import { recordCountLineAction } from "@/features/count/actions";
 import {
@@ -55,6 +59,7 @@ export type SyncListener = {
   onTrolleyOpenSynced?: (info: { shiftId: string }) => void;
   onTrolleyCloseSynced?: (info: { shiftId: string }) => void;
   onMinibarSubmitSynced?: (info: { checkId: string }) => void;
+  onIntercoReceiveSynced?: (info: { transferId: string }) => void;
 };
 
 let state: OfflineSyncState = initialSyncState;
@@ -185,7 +190,8 @@ async function processJob(job: OfflineJob): Promise<JobResult> {
   const trolleyKind =
     job.payload.kind === "trolley_open" ||
     job.payload.kind === "trolley_close" ||
-    job.payload.kind === "minibar_submit";
+    job.payload.kind === "minibar_submit" ||
+    job.payload.kind === "interco_receive";
   if (!trolleyKind && job.payload.kind !== "count_record" && !job.grId) {
     return { ok: false, error: vi.offline.missingReceivingId };
   }
@@ -203,6 +209,8 @@ async function processJob(job: OfflineJob): Promise<JobResult> {
       return processTrolleyCloseJob(job);
     case "minibar_submit":
       return processMinibarSubmitJob(job);
+    case "interco_receive":
+      return processIntercoReceiveJob(job);
     case "override": {
       const grId = job.grId;
       if (!grId) {
@@ -363,6 +371,39 @@ async function processMinibarSubmitJob(job: OfflineJob): Promise<JobResult> {
     listener.onMinibarSubmitSynced?.({ checkId: input.checkId });
   }
   return { ok: true };
+}
+
+/**
+ * Nhận hàng liên khách sạn xếp hàng (Q368). RPC `interco_receive` không
+ * có clientUuid: gửi lại sau khi mất phản hồi sẽ gặp ERR_INVALID_STATUS.
+ * Khi đó tra trạng thái phiếu — đã nhận (received / short_pending /
+ * closed_short) thì coi như xong, không gửi lại (mẫu của job `post`).
+ * Nếu người khác đã nhận phiếu trước thì số đếm của máy này không được
+ * ghi; kết quả cuối vẫn là số đã ghi sổ trên máy chủ.
+ */
+async function processIntercoReceiveJob(job: OfflineJob): Promise<JobResult> {
+  if (job.payload.kind !== "interco_receive") {
+    return { ok: false, error: vi.offline.invalidJobKind };
+  }
+  const { input } = job.payload;
+  const res = await receiveIntercoAction(input);
+  if (res.ok) {
+    for (const listener of syncListeners) {
+      listener.onIntercoReceiveSynced?.({ transferId: input.id });
+    }
+    return { ok: true };
+  }
+  const statusRes = await getIntercoStatusAction(input.id);
+  if (
+    statusRes.ok &&
+    ["received", "short_pending", "closed_short"].includes(statusRes.data.status)
+  ) {
+    for (const listener of syncListeners) {
+      listener.onIntercoReceiveSynced?.({ transferId: input.id });
+    }
+    return { ok: true };
+  }
+  return { ok: false, error: res.error };
 }
 
 async function processRecordJob(job: OfflineJob): Promise<JobResult> {
