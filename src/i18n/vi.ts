@@ -5580,6 +5580,7 @@ export const vi = {
     },
     forYou: "Dành cho bạn",
     primaryRole: "Bộ phận chủ trì",
+    roleSops: "Quy trình (SOP) bạn tham gia",
     performedBy: "Thực hiện",
     openScreen: "Mở màn hình này",
     step: "Bước",

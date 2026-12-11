@@ -171,4 +171,16 @@ describe("Trung tâm Hướng dẫn (Q364)", () => {
     expect(searchGuide("   ").workflow).toEqual([]);
     expect(searchGuide("zzzzkhongco").module).toEqual([]);
   });
+
+  it("sopIds của vai trò trỏ tới quy trình có thật và mỗi quy trình có ít nhất một vai trò", () => {
+    const ids = new Set(WORKFLOWS.map((w) => w.id));
+    const used = new Set<string>();
+    for (const r of ROLES) {
+      for (const id of r.sopIds) {
+        expect(ids.has(id), `${r.key} -> ${id}`).toBe(true);
+        used.add(id);
+      }
+    }
+    for (const id of ids) expect(used.has(id), id).toBe(true);
+  });
 });

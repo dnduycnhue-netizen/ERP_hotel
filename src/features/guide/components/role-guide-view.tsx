@@ -5,7 +5,7 @@ import { useState } from "react";
 import { AlertTriangle, Check, ShieldAlert } from "lucide-react";
 import { vi } from "@/i18n/vi";
 import { cn } from "@/lib/utils";
-import { ROLES, resolveGuideHref } from "../data/guide-data";
+import { ROLES, WORKFLOWS, resolveGuideHref } from "../data/guide-data";
 import { GuideIcon } from "./guide-icon";
 
 const BADGE: Record<string, string> = {
@@ -29,6 +29,7 @@ export function RoleGuideView({
   const [done, setDone] = useState<Record<string, boolean>>({});
   const role = ROLES.find((r) => r.key === key) ?? ROLES[0];
   if (!role) return null;
+  const sops = role.sopIds.flatMap((id) => WORKFLOWS.filter((w) => w.id === id));
 
   return (
     <div className="flex flex-col gap-4">
@@ -100,6 +101,20 @@ export function RoleGuideView({
           </ul>
         </section>
       </div>
+
+      {sops.length > 0 ? (
+        <section className="rounded-xl border bg-card p-4">
+          <h3 className="mb-2 text-sm font-semibold">{vi.guide.roleSops}</h3>
+          <ul className="flex flex-col gap-1.5">
+            {sops.map((w) => (
+              <li key={w.id} className="flex flex-wrap items-baseline gap-2 text-sm">
+                <code className="font-mono text-xs text-muted-foreground">{w.code}</code>
+                <span className="font-medium">{w.title}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section>
         <h3 className="mb-2 text-sm font-semibold">{vi.guide.allowedScreens}</h3>

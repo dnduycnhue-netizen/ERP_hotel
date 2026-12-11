@@ -57,6 +57,8 @@ export type WorkflowDiagram = {
 
 export type RoleGuide = {
   key: string;
+  /** Mã quy trình (id trong workflows.ts) mà vai trò này tham gia. */
+  sopIds: string[];
   title: string;
   badge: string;
   badgeColor: "blue" | "emerald" | "amber" | "violet" | "rose" | "slate" | "cyan";
