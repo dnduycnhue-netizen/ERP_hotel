@@ -8,6 +8,7 @@ import type { RoleGuide } from "../types";
 export const ROLES: RoleGuide[] = [
   {
     key: "owner",
+    sopIds: ["mua-hang-theo-don", "thanh-toan-ncc"],
     title: "Chủ đầu tư",
     badge: "Xem và duyệt bậc cao",
     badgeColor: "violet",
@@ -37,6 +38,7 @@ export const ROLES: RoleGuide[] = [
   },
   {
     key: "gm",
+    sopIds: ["mua-hang-theo-don", "linh-kho-dieu-chuyen-huy", "kiem-ke-thang", "chuyen-hang-lien-ks"],
     title: "Tổng quản lý",
     badge: "Duyệt và kiểm soát khách sạn",
     badgeColor: "blue",
@@ -66,6 +68,7 @@ export const ROLES: RoleGuide[] = [
   },
   {
     key: "purchasing",
+    sopIds: ["mua-hang-theo-don", "mua-cho-tam-ung", "nhu-cau-vat-tu"],
     title: "Thu mua",
     badge: "Mua hàng",
     badgeColor: "emerald",
@@ -97,6 +100,7 @@ export const ROLES: RoleGuide[] = [
   },
   {
     key: "storekeeper",
+    sopIds: ["nhan-hang-mu", "linh-kho-dieu-chuyen-huy", "kiem-ke-thang", "chuyen-hang-lien-ks"],
     title: "Thủ kho",
     badge: "Kho",
     badgeColor: "cyan",
@@ -129,6 +133,7 @@ export const ROLES: RoleGuide[] = [
   },
   {
     key: "receiver",
+    sopIds: ["nhan-hang-mu", "chuyen-hang-lien-ks"],
     title: "Người nhận hàng",
     badge: "Nhận hàng mù",
     badgeColor: "amber",
@@ -153,6 +158,7 @@ export const ROLES: RoleGuide[] = [
   },
   {
     key: "accountant",
+    sopIds: ["thanh-toan-ncc", "mua-cho-tam-ung", "khoa-ngay-ky"],
     title: "Kế toán",
     badge: "Tài chính",
     badgeColor: "rose",
@@ -179,6 +185,7 @@ export const ROLES: RoleGuide[] = [
   },
   {
     key: "kitchen",
+    sopIds: ["san-xuat-lo", "linh-kho-dieu-chuyen-huy"],
     title: "Bếp và Nhà hàng",
     badge: "F&B",
     badgeColor: "amber",
@@ -205,6 +212,7 @@ export const ROLES: RoleGuide[] = [
   },
   {
     key: "housekeeping",
+    sopIds: ["ca-xe-day", "ghi-so-van-hanh", "minibar-tra-phong"],
     title: "Buồng phòng",
     badge: "Buồng phòng",
     badgeColor: "cyan",
@@ -230,6 +238,7 @@ export const ROLES: RoleGuide[] = [
   },
   {
     key: "frontdesk",
+    sopIds: ["minibar-tra-phong"],
     title: "Lễ tân",
     badge: "Lễ tân",
     badgeColor: "blue",
@@ -250,6 +259,7 @@ export const ROLES: RoleGuide[] = [
   },
   {
     key: "engineer",
+    sopIds: [],
     title: "Kỹ thuật",
     badge: "Kỹ thuật",
     badgeColor: "slate",
@@ -267,6 +277,7 @@ export const ROLES: RoleGuide[] = [
   },
   {
     key: "admin",
+    sopIds: [],
     title: "Quản trị hệ thống",
     badge: "Quản trị",
     badgeColor: "slate",
