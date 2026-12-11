@@ -6,6 +6,7 @@ import {
   Wrench,
   ClipboardList,
   PackageCheck,
+  Truck,
   Refrigerator,
   UtensilsCrossed,
   type LucideIcon,
@@ -30,7 +31,8 @@ type BottomNavItem = {
  * một tay, mục đang chọn tím #7B68EE (`text-brand`) kèm `aria-current`.
  * Chỉ hiện mục mà user có quyền dùng (cùng mã quyền như `MobileNav`):
  * nhận hàng `receiving.view`, kiểm kê 1 trong 5 quyền `count.*`,
- * minibar `minibar.check`, xe đẩy `hk.trolley.operate`.
+ * minibar `minibar.check`, xe đẩy `hk.trolley.operate`, nhận hàng từ
+ * khách sạn khác `interco.receive` (Q367).
  *
  * Đáy tab chừa `env(safe-area-inset-bottom)` cho iPhone có notch/home
  * indicator; layout `/m/[p]` phải chừa padding đáy tương ứng cho nội
@@ -50,6 +52,7 @@ export function MobileBottomNav({ propertyId }: { propertyId: string }) {
   const canMinibarCheck = useCan("minibar.check");
   const canTrolleyOperate = useCan("hk.trolley.operate");
   const canRestaurantView = useCan("restaurant.view");
+  const canIntercoReceive = useCan("interco.receive");
   const canMeterRead = useCan("meter.read");
   const canMaintReport = useCan("maintenance.report");
   const canMaintWork = useCan("maintenance.work");
@@ -67,6 +70,13 @@ export function MobileBottomNav({ propertyId }: { propertyId: string }) {
       href: `/m/${propertyId}/receive`,
       label: vi.mobile.navReceive,
       Icon: PackageCheck,
+    });
+  }
+  if (canIntercoReceive) {
+    items.push({
+      href: `/m/${propertyId}/interco`,
+      label: vi.interco.mobileNav,
+      Icon: Truck,
     });
   }
   if (canCount) {
