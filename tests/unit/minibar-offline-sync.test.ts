@@ -23,11 +23,22 @@ function setOnline(value: boolean): void {
   });
 }
 
-const { submitCheckMock, recordCountLineMock } = vi.hoisted(() => ({
+const {
+  submitCheckMock,
+  recordCountLineMock,
+  receiveIntercoMock,
+  intercoStatusMock,
+} = vi.hoisted(() => ({
   submitCheckMock: vi.fn(),
   recordCountLineMock: vi.fn(),
+  receiveIntercoMock: vi.fn(),
+  intercoStatusMock: vi.fn(),
 }));
 
+vi.mock("@/features/interco/actions", () => ({
+  receiveIntercoAction: (...args: unknown[]) => receiveIntercoMock(...args),
+  getIntercoStatusAction: (...args: unknown[]) => intercoStatusMock(...args),
+}));
 vi.mock("@/features/minibar/actions", () => ({
   submitCheckAction: (...args: unknown[]) => submitCheckMock(...args),
 }));
@@ -246,5 +257,60 @@ describe("dong bo offline kiem minibar (Q152)", () => {
       recordCountLineMock.mock.invocationCallOrder[0] ?? 0,
     ).toBeLessThan(submitCheckMock.mock.invocationCallOrder[0] ?? 0);
     expect(await listPendingJobs()).toHaveLength(0);
+  });
+});
+
+describe("dong bo offline nhan hang lien khach san (Q368)", () => {
+  const TRANSFER_ID = "66666666-6666-4666-8666-666666666666";
+  const LINE_ID = "77777777-7777-4777-8777-777777777777";
+  const intercoJob = (): Omit<
+    OfflineJob,
+    "id" | "status" | "attempts" | "lastError"
+  > => ({
+    propertyId: PROPERTY_ID,
+    grId: null,
+    countId: null,
+    kind: "interco_receive",
+    clientUuid: null,
+    payload: {
+      kind: "interco_receive",
+      input: {
+        propertyId: PROPERTY_ID,
+        id: TRANSFER_ID,
+        lines: [{ lineId: LINE_ID, qty: "3" }],
+      },
+    },
+    createdAt: 1000,
+  });
+
+  it("gui thanh cong: xoa job va bao listener", async () => {
+    receiveIntercoMock.mockResolvedValue({ ok: true, data: { status: "received" } });
+    const synced = vi.fn();
+    const off = addSyncListener({ onIntercoReceiveSynced: synced });
+    await enqueueOfflineJob(intercoJob());
+    await pumpQueue();
+    off();
+    expect(receiveIntercoMock).toHaveBeenCalledTimes(1);
+    expect(synced).toHaveBeenCalledWith({ transferId: TRANSFER_ID });
+    expect(await countOfflineJobsByStatus("pending")).toBe(0);
+  });
+
+  it("loi trang thai nhung phieu da nhan: coi nhu xong, khong danh loi", async () => {
+    receiveIntercoMock.mockResolvedValue({ ok: false, error: "ERR_INVALID_STATUS" });
+    intercoStatusMock.mockResolvedValue({ ok: true, data: { status: "received" } });
+    await enqueueOfflineJob(intercoJob());
+    await pumpQueue();
+    expect(await countOfflineJobsByStatus("failed")).toBe(0);
+    expect(await listPendingJobs()).toHaveLength(0);
+  });
+
+  it("loi that (phieu van in_transit): job failed kem lastError", async () => {
+    receiveIntercoMock.mockResolvedValue({ ok: false, error: "Vuot so gui" });
+    intercoStatusMock.mockResolvedValue({ ok: true, data: { status: "in_transit" } });
+    await enqueueOfflineJob(intercoJob());
+    await pumpQueue();
+    expect(await countOfflineJobsByStatus("failed")).toBe(1);
+    const failed = await getOfflineDb()?.jobs.where("status").equals("failed").first();
+    expect(failed?.lastError).toBe("Vuot so gui");
   });
 });

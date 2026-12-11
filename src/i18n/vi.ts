@@ -5477,6 +5477,8 @@ export const vi = {
     queuedPost: "Đã xếp hàng ghi sổ — sẽ tự gửi khi có mạng.",
     queuedMinibar:
       "Mất mạng — đã lưu phiếu kiểm minibar trên máy, sẽ tự gửi khi có mạng.",
+    queuedInterco:
+      "Mất mạng — đã lưu số nhận trên máy, sẽ tự gửi khi có mạng. Đừng nhập lại.",
     queuedOverride: "Đã xếp hàng duyệt vượt — sẽ tự gửi khi có mạng.",
     photoPending: "Ảnh chờ tải lên",
     startNeedsOnline:

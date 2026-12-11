@@ -6,7 +6,7 @@ import { z } from "zod";
 import { vi } from "@/i18n/vi";
 import { describeRpcError } from "@/lib/rpc-error";
 import { createClient } from "@/lib/supabase/server";
-import { getIntercoStock } from "./queries";
+import { getIntercoDetail, getIntercoStock } from "./queries";
 import type { IntercoResult, IntercoStockItem } from "./types";
 
 /** Ghi điều chuyển liên khách sạn (Q359) qua RPC; trạng thái, SoD, nhận mù, ghi sổ nằm trong Postgres. */
@@ -100,6 +100,14 @@ export async function receiveIntercoAction(i: z.infer<typeof receiveSchema>) {
   return step("interco_receive", p.data, {
     p_lines: p.data.lines.map((l) => ({ line_id: l.lineId, qty_received: num(l.qty) })),
   });
+}
+
+/** Trạng thái phiếu (đồng bộ offline dùng để biết phiếu đã được nhận chưa). */
+export async function getIntercoStatusAction(id: string): Promise<IntercoResult<{ status: string }>> {
+  if (!uuid.safeParse(id).success) return { ok: false, error: vi.interco.invalidInput };
+  const res = await getIntercoDetail(id);
+  if (!res.ok) return res;
+  return { ok: true, data: { status: res.data.transfer.status } };
 }
 
 export async function loadIntercoStockAction(

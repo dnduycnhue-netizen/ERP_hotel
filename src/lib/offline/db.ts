@@ -11,6 +11,13 @@ import type {
   TrolleyShiftOpenInput,
 } from "@/features/trolley/schemas";
 
+/** Số thực nhận từng dòng phiếu chuyển hàng liên khách sạn (Q368). Số lượng giữ dạng chuỗi như trên form. */
+export type IntercoReceiveJobInput = {
+  propertyId: string;
+  id: string;
+  lines: Array<{ lineId: string; qty: string }>;
+};
+
 /**
  * Ảnh chụp khi offline, nằm trong payload của job record (T-025).
  * Ảnh đã tải lên server trước khi xếp hàng thì `blob` null — chỉ còn
@@ -33,7 +40,8 @@ export type OfflineJobKind =
   | "count_record"
   | "trolley_open"
   | "trolley_close"
-  | "minibar_submit";
+  | "minibar_submit"
+  | "interco_receive";
 export type OfflineJobStatus = "pending" | "syncing" | "failed";
 
 export type OfflineJobPayload =
@@ -47,7 +55,8 @@ export type OfflineJobPayload =
   | { kind: "count_record"; input: CountRecordLineInput }
   | { kind: "trolley_open"; input: TrolleyShiftOpenInput }
   | { kind: "trolley_close"; input: TrolleyShiftCloseInput }
-  | { kind: "minibar_submit"; input: MinibarSubmitCheckInput };
+  | { kind: "minibar_submit"; input: MinibarSubmitCheckInput }
+  | { kind: "interco_receive"; input: IntercoReceiveJobInput };
 
 /**
  * Nháp số đếm xe đẩy đang nhập dở (mở ca / đóng ca). Số đếm lưu dạng

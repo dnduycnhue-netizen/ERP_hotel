@@ -3,6 +3,7 @@
 Ghi theo task. Mỗi dòng: ngày — mã task — agent — tóm tắt.
 
 ## [Chưa phát hành]
+- 2026-12-12 — Q368 — Claude Code — Nhận hàng liên khách sạn trên điện thoại chạy được **offline**: mất mạng thì số nhận được lưu vào hàng chờ trên máy (job `interco_receive`) và tự gửi khi có mạng. RPC `interco_receive` không có khóa chống trùng, nên khi gửi lại gặp lỗi trạng thái thì tra trạng thái phiếu — đã nhận thì coi như xong. Không migration.
 - 2026-12-11 — Q367 — Claude Code — Thanh điều hướng dưới màn hình hiện trường: thêm mục **"Hàng từ KS"** (`/m/<KS>/interco`) cho người có quyền `interco.receive` (người nhận hàng, thủ kho). Không migration. Hàng chờ offline cho màn này vẫn chưa làm (Q363).
 - 2026-12-10 — Q366 — Claude Code — Hướng dẫn & SOP: nhãn **"Dành cho bạn"** (không migration). Mỗi quy trình và phân hệ có danh sách mã quyền liên quan; người dùng có ít nhất một quyền (lấy từ `getModuleAwarePermissions`, kể cả theo module bật/tắt) thì mục được gắn nhãn và xếp lên đầu. Kiểm bằng quyền, không so tên vai trò. Vitest thêm 2 test (mã quyền có trong migration; thứ tự và nhãn). Phần Theo vai trò vẫn là nhóm công việc điển hình, chưa lọc theo quyền (Q364).
 - 2026-12-10 — Q365 — Claude Code — Hướng dẫn & SOP bổ sung 3 quy trình còn thiếu (không migration): SOP-PRD-01 sản xuất lô và pha lóc, SOP-MRP-01 nhu cầu vật tư và thu mua tập trung, SOP-OPS-01 sổ rác thải/giặt nội bộ/đồng phục (nay 13 quy trình). Vitest đối chiếu route và nhãn vẫn xanh. Còn thiếu: lọc "Dành cho bạn" theo quyền, bản tiếng Anh (Q364).

@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { receiveIntercoAction } from "@/features/interco/actions";
 import type { IntercoLine } from "@/features/interco/types";
 import { vi } from "@/i18n/vi";
+import { enqueueOfflineJob } from "@/lib/offline/db";
+import { useOfflineSync } from "@/lib/offline/use-offline-sync";
 import { resolveUomName, type UomNames } from "@/lib/uom/names";
 
 const inputCls = "h-10 w-full rounded-lg border border-border bg-background px-2.5 text-base";
@@ -24,6 +26,12 @@ export function IntercoReceiveForm({
   uomNames: UomNames;
 }) {
   const router = useRouter();
+  const { online } = useOfflineSync({
+    onIntercoReceiveSynced: ({ transferId }) => {
+      if (transferId === id) router.refresh();
+    },
+  });
+  const [queued, setQueued] = useState(false);
   const [qty, setQty] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +40,34 @@ export function IntercoReceiveForm({
   async function submit() {
     setPending(true);
     setError(null);
-    const res = await receiveIntercoAction({ propertyId, id, lines: lines.map((l) => ({ lineId: l.id, qty: (qty[l.id] ?? "").trim() })) });
+    const input = { propertyId, id, lines: lines.map((l) => ({ lineId: l.id, qty: (qty[l.id] ?? "").trim() })) };
+    // Q368: mất mạng (hoặc gửi bị đứt) thì xếp hàng; gửi lại được nhờ kiểm trạng thái phiếu.
+    let res: Awaited<ReturnType<typeof receiveIntercoAction>> | null = null;
+    if (online) {
+      try {
+        res = await receiveIntercoAction(input);
+      } catch {
+        res = null;
+      }
+    }
+    if (res === null) {
+      try {
+        await enqueueOfflineJob({
+          propertyId,
+          grId: null,
+          countId: null,
+          kind: "interco_receive",
+          clientUuid: null,
+          payload: { kind: "interco_receive", input },
+          createdAt: Date.now(),
+        });
+        setQueued(true);
+      } catch {
+        setError(vi.offline.queueUnavailable);
+      }
+      setPending(false);
+      return;
+    }
     setPending(false);
     if (!res.ok) return setError(res.error);
     router.refresh();
@@ -50,7 +85,8 @@ export function IntercoReceiveForm({
           <input className={inputCls} inputMode="decimal" placeholder="0" value={qty[l.id] ?? ""} onChange={(e) => { setError(null); setQty((c) => ({ ...c, [l.id]: e.target.value })); }} aria-label={l.name} />
         </label>
       ))}
-      <Button type="button" disabled={pending || !ok} onClick={submit}>{vi.interco.receiveSubmit}</Button>
+      <Button type="button" disabled={pending || queued || !ok} onClick={submit}>{vi.interco.receiveSubmit}</Button>
+      {queued ? <p className="text-sm text-amber-700">{vi.offline.queuedInterco}</p> : null}
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
     </div>
   );

@@ -41,6 +41,8 @@ export function useOfflineSync(listener?: SyncListener): OfflineSyncState {
         listenerRef.current?.onTrolleyCloseSynced?.(info),
       onMinibarSubmitSynced: (info) =>
         listenerRef.current?.onMinibarSubmitSynced?.(info),
+      onIntercoReceiveSynced: (info) =>
+        listenerRef.current?.onIntercoReceiveSynced?.(info),
     });
   }, []);
 
