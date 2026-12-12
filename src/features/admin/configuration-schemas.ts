@@ -20,6 +20,7 @@ const settingKey = z.enum([
   "rule.SELF_PR.enabled",
   "rule.SELF_REQ.enabled",
   "rule.SELF_WASTE.enabled",
+  "interco_markup_pct",
 ]);
 
 const decimalString = z

@@ -38,6 +38,7 @@ export default async function IntercoDetailPage({ params }: { params: Promise<{ 
         <div><dt className="text-muted-foreground">{vi.interco.toWarehouse}</dt><dd>{t.to_property} — {t.to_warehouse}</dd></div>
         <div><dt className="text-muted-foreground">{vi.interco.colDate}</dt><dd>{t.business_date}</dd></div>
         <div><dt className="text-muted-foreground">{vi.interco.colBy}</dt><dd>{t.created_by_name ?? vi.common.noData}</dd></div>
+        {t.markup_pct != null ? <div><dt className="text-muted-foreground">{vi.interco.markup}</dt><dd>{formatNumber(t.markup_pct)}%</dd></div> : null}
         {t.note ? <div className="sm:col-span-2"><dt className="text-muted-foreground">{vi.interco.note}</dt><dd>{t.note}</dd></div> : null}
         {t.reject_reason ? <div className="sm:col-span-2 text-destructive"><dt>{vi.interco.rejectReason}</dt><dd>{t.reject_reason}</dd></div> : null}
         {t.cancel_reason ? <div className="sm:col-span-2"><dt className="text-muted-foreground">{vi.interco.cancelReason}</dt><dd>{t.cancel_reason}</dd></div> : null}
