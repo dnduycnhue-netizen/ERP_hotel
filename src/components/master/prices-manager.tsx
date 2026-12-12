@@ -10,6 +10,7 @@ import {
 import { useCan } from "@/lib/permissions/permissions-provider";
 import { vi } from "@/i18n/vi";
 import { PageHeader } from "@/components/shell/page-header";
+import { PriceTiersDialog } from "@/components/master/price-tiers-dialog";
 import { BulkImportDialog } from "@/components/master/bulk-import-dialog";
 import type { BulkRow } from "@/lib/master/bulk-import";
 import type {
@@ -90,6 +91,7 @@ export function PricesManager({
   const [lines, setLines] = useState<PriceAgreementLineRow[]>([]);
   const [linesLoading, setLinesLoading] = useState(false);
   const [lineOpen, setLineOpen] = useState(false);
+  const [tiersLine, setTiersLine] = useState<PriceAgreementLineRow | null>(null);
   const [editingLine, setEditingLine] = useState<PriceAgreementLineRow | null>(
     null,
   );
@@ -521,6 +523,14 @@ export function PricesManager({
                               variant="outline"
                               size="sm"
                               className="text-xs h-7 px-2"
+                              onClick={() => setTiersLine(l)}
+                            >
+                              {vi.priceTiers.button}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="text-xs h-7 px-2"
                               onClick={() => startEditLine(l)}
                             >
                               {vi.master.prices.editLine}
@@ -721,6 +731,16 @@ export function PricesManager({
             </form>
           </div>
         </div>
+      ) : null}
+
+      {tiersLine ? (
+        <PriceTiersDialog
+          propertyId={propertyId}
+          lineId={tiersLine.id}
+          title={`${tiersLine.item_code ? `${tiersLine.item_code} · ` : ""}${tiersLine.item_name ?? tiersLine.item_id} (${tiersLine.uom})`}
+          basePrice={tiersLine.unit_price}
+          onClose={() => setTiersLine(null)}
+        />
       ) : null}
 
       {lineOpen && openAgreement ? (

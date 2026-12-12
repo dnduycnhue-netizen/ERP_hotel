@@ -15,6 +15,6 @@ export type CentralLine = {
   reason: string | null;
 };
 
-export type CentralOrder = { property_id: string; property_name: string; id: string; doc_no: string; lines: number };
+export type CentralOrder = { property_id: string; property_name: string; id: string; doc_no: string; lines: number; tier_lines?: number };
 
 export type CentralResult<T> = { ok: true; data: T } | { ok: false; error: string };
