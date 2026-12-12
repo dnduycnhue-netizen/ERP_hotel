@@ -3,7 +3,7 @@ import { ErrorState } from "@/components/common/error-state";
 import { formatMoney } from "@/components/common/money-text";
 import { PageHeader } from "@/components/shell/page-header";
 import { IntercoSettlePanel } from "@/components/interco/interco-settle-panel";
-import { getIntercoLedger, getIntercoSettleList } from "@/features/interco/queries";
+import { getIntercoLedger, getIntercoMargin, getIntercoSettleList } from "@/features/interco/queries";
 import { vi } from "@/i18n/vi";
 
 function vnDate(offsetDays: number): string {
@@ -28,7 +28,7 @@ export default async function IntercoReportPage({
   const to = validDate(sp.to) ? sp.to : vnDate(0);
   const from = validDate(sp.from) ? sp.from : `${to.slice(0, 7)}-01`;
   if (from > to) return <ErrorState description={vi.interco.rangeInvalid} />;
-  const [res, settle] = await Promise.all([getIntercoLedger(propertyId, from, to), getIntercoSettleList(propertyId)]);
+  const [res, settle, margin] = await Promise.all([getIntercoLedger(propertyId, from, to), getIntercoSettleList(propertyId), getIntercoMargin(propertyId, from, to)]);
   const th = "px-3 py-2 text-left font-medium";
   const thr = "px-3 py-2 text-right font-medium";
 
@@ -70,6 +70,38 @@ export default async function IntercoReportPage({
           <p className="text-xs text-muted-foreground">{vi.interco.reportNote}</p>
         </>
       )}
+      <section className="space-y-2">
+        <h2 className="text-base font-semibold">{vi.interco.marginTitle}</h2>
+        {!margin.ok ? (
+          <ErrorState description={margin.error} />
+        ) : margin.data.pairs.length === 0 ? (
+          <EmptyState description={vi.interco.marginEmpty} />
+        ) : (
+          <>
+            <div className="overflow-x-auto rounded-lg border">
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50"><tr><th className={th}>{vi.interco.counterparty}</th><th className={thr}>{vi.interco.marginRevenue}</th><th className={thr}>{vi.interco.marginCost}</th><th className={thr}>{vi.interco.marginProfit}</th><th className={thr}>{vi.interco.marginPct}</th></tr></thead>
+                <tbody>
+                  {margin.data.pairs.map((p) => (
+                    <tr key={p.counterparty_entity_id} className="border-t"><td className="px-3 py-2">{p.counterparty}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(p.revenue)}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(p.cost)}</td><td className="px-3 py-2 text-right font-medium tabular-nums">{formatMoney(p.margin)}</td><td className="px-3 py-2 text-right tabular-nums">{p.margin_pct === null ? vi.common.noData : `${p.margin_pct}%`}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="overflow-x-auto rounded-lg border">
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50"><tr><th className={th}>{vi.interco.colDoc}</th><th className={th}>{vi.interco.counterparty}</th><th className={th}>{vi.interco.marginReceivedDate}</th><th className={thr}>{vi.interco.marginMarkup}</th><th className={thr}>{vi.interco.marginRevenue}</th><th className={thr}>{vi.interco.marginCost}</th><th className={thr}>{vi.interco.marginProfit}</th></tr></thead>
+                <tbody>
+                  {margin.data.docs.map((d) => (
+                    <tr key={d.transfer_id} className="border-t"><td className="px-3 py-2">{d.doc_no}</td><td className="px-3 py-2">{d.counterparty}</td><td className="px-3 py-2">{d.received_date}</td><td className="px-3 py-2 text-right tabular-nums">{d.markup_pct}%</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(d.revenue)}</td><td className="px-3 py-2 text-right tabular-nums">{formatMoney(d.cost)}</td><td className="px-3 py-2 text-right font-medium tabular-nums">{formatMoney(d.margin)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-muted-foreground">{vi.interco.marginNote}</p>
+          </>
+        )}
+      </section>
       {settle.ok ? <IntercoSettlePanel propertyId={propertyId} data={settle.data} today={vnDate(0)} /> : null}
     </div>
   );

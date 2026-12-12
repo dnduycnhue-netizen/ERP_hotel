@@ -85,6 +85,29 @@ export type IntercoStockItem = {
   lots: Array<{ lot_id: string; lot_no: string; expiry_date: string | null; qty: number }>;
 };
 
+export type IntercoMarginReport = {
+  from: string;
+  to: string;
+  pairs: Array<{
+    counterparty_entity_id: string;
+    counterparty: string;
+    revenue: number;
+    cost: number;
+    margin: number;
+    margin_pct: number | null;
+  }>;
+  docs: Array<{
+    transfer_id: string;
+    doc_no: string;
+    received_date: string;
+    counterparty: string;
+    markup_pct: number;
+    revenue: number;
+    cost: number;
+    margin: number;
+  }>;
+};
+
 export type IntercoLedgerReport = {
   from: string;
   to: string;
