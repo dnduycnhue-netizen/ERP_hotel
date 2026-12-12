@@ -16,6 +16,8 @@ export type IntercoReceiveJobInput = {
   propertyId: string;
   id: string;
   lines: Array<{ lineId: string; qty: string }>;
+  /** Khóa chống trùng gửi kèm `interco_receive` (Q371); cố định từ lúc bấm xác nhận. */
+  clientUuid?: string;
 };
 
 /**

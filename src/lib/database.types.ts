@@ -3270,6 +3270,7 @@ export type Database = {
           markup_pct: number
           note: string | null
           org_id: string
+          receive_client_uuid: string | null
           received_at: string | null
           received_by: string | null
           reject_reason: string | null
@@ -3300,6 +3301,7 @@ export type Database = {
           markup_pct?: number
           note?: string | null
           org_id: string
+          receive_client_uuid?: string | null
           received_at?: string | null
           received_by?: string | null
           reject_reason?: string | null
@@ -3329,6 +3331,7 @@ export type Database = {
           markup_pct?: number
           note?: string | null
           org_id?: string
+          receive_client_uuid?: string | null
           received_at?: string | null
           received_by?: string | null
           reject_reason?: string | null
@@ -12148,7 +12151,10 @@ export type Database = {
         Args: { p_direction?: string; p_property: string }
         Returns: Json
       }
-      interco_receive: { Args: { p_id: string; p_lines: Json }; Returns: Json }
+      interco_receive: {
+        Args: { p_client_uuid?: string; p_id: string; p_lines: Json }
+        Returns: Json
+      }
       interco_reject: {
         Args: { p_id: string; p_reason: string }
         Returns: Json

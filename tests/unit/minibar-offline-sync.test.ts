@@ -27,17 +27,14 @@ const {
   submitCheckMock,
   recordCountLineMock,
   receiveIntercoMock,
-  intercoStatusMock,
 } = vi.hoisted(() => ({
   submitCheckMock: vi.fn(),
   recordCountLineMock: vi.fn(),
   receiveIntercoMock: vi.fn(),
-  intercoStatusMock: vi.fn(),
 }));
 
 vi.mock("@/features/interco/actions", () => ({
   receiveIntercoAction: (...args: unknown[]) => receiveIntercoMock(...args),
-  getIntercoStatusAction: (...args: unknown[]) => intercoStatusMock(...args),
 }));
 vi.mock("@/features/minibar/actions", () => ({
   submitCheckAction: (...args: unknown[]) => submitCheckMock(...args),
@@ -295,18 +292,18 @@ describe("dong bo offline nhan hang lien khach san (Q368)", () => {
     expect(await countOfflineJobsByStatus("pending")).toBe(0);
   });
 
-  it("loi trang thai nhung phieu da nhan: coi nhu xong, khong danh loi", async () => {
-    receiveIntercoMock.mockResolvedValue({ ok: false, error: "ERR_INVALID_STATUS" });
-    intercoStatusMock.mockResolvedValue({ ok: true, data: { status: "received" } });
-    await enqueueOfflineJob(intercoJob());
+  it("gui kem clientUuid cua job cho RPC", async () => {
+    receiveIntercoMock.mockResolvedValue({ ok: true, data: { status: "received" } });
+    const job = intercoJob();
+    await enqueueOfflineJob({ ...job, clientUuid: CLIENT_UUID });
     await pumpQueue();
-    expect(await countOfflineJobsByStatus("failed")).toBe(0);
-    expect(await listPendingJobs()).toHaveLength(0);
+    expect(receiveIntercoMock).toHaveBeenCalledWith(
+      expect.objectContaining({ id: TRANSFER_ID, clientUuid: CLIENT_UUID }),
+    );
   });
 
-  it("loi that (phieu van in_transit): job failed kem lastError", async () => {
+  it("loi tu server (vd phieu da nhan boi lan khac): job failed kem lastError, khong bo ngam", async () => {
     receiveIntercoMock.mockResolvedValue({ ok: false, error: "Vuot so gui" });
-    intercoStatusMock.mockResolvedValue({ ok: true, data: { status: "in_transit" } });
     await enqueueOfflineJob(intercoJob());
     await pumpQueue();
     expect(await countOfflineJobsByStatus("failed")).toBe(1);
