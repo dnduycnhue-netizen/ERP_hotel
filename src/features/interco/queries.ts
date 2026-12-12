@@ -8,6 +8,7 @@ import type {
   IntercoDetail,
   IntercoList,
   IntercoLedgerReport,
+  IntercoMarginReport,
   IntercoResult,
   IntercoSettleList,
   IntercoStockItem,
@@ -38,3 +39,6 @@ export const getIntercoSettleList = (propertyId: string) =>
 
 export const getIntercoLedger = (propertyId: string, from: string, to: string) =>
   call<IntercoLedgerReport>("interco_ledger_report", { p_property: propertyId, p_from: from, p_to: to });
+
+export const getIntercoMargin = (propertyId: string, from: string, to: string) =>
+  call<IntercoMarginReport>("interco_margin_report", { p_property: propertyId, p_from: from, p_to: to });
