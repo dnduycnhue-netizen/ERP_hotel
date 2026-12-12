@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { EmptyState } from "@/components/common/empty-state";
 import { ErrorState } from "@/components/common/error-state";
 import { formatMoney, formatNumber, formatNumberSigned } from "@/components/common/money-text";
@@ -29,11 +30,13 @@ function worst(rows: ChainCompareRow[], pick: (r: ChainCompareRow) => number | n
 
 /** So sánh chéo các khách sạn (Q342): chỉ đọc qua RPC; chỉ hiện khách sạn người dùng có quyền. */
 export default async function ChainComparePage({
+  params,
   searchParams,
 }: {
   params: Promise<{ property: string }>;
   searchParams: Promise<{ from?: string; to?: string }>;
 }) {
+  const { property: propertyId } = await params;
   const sp = await searchParams;
   const from = validDate(sp.from) ? sp.from : `${vnDate(0).slice(0, 7)}-01`;
   const to = validDate(sp.to) ? sp.to : vnDate(-1);
@@ -71,6 +74,8 @@ export default async function ChainComparePage({
           {vi.mgmtExport.button}
         </a>
       </form>
+
+      <Link className="inline-block text-sm underline" href={`/${propertyId}/chain-compare/prices?from=${from}&to=${to}`}>{vi.priceCompare.link}</Link>
 
       {rows.length === 0 ? (
         <EmptyState description={vi.chainCompare.empty} />
