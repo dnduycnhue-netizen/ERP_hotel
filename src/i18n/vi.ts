@@ -474,6 +474,7 @@ export const vi = {
       "rule.SELF_PR.enabled": "Chặn tự duyệt đề xuất mua (người tạo không được tự duyệt)",
       "rule.SELF_REQ.enabled": "Chặn tự duyệt phiếu lĩnh kho",
       "rule.SELF_WASTE.enabled": "Chặn tự duyệt phiếu hủy hàng",
+      interco_markup_pct: "Phụ trội giá chuyển hàng liên khách sạn",
     },
     configSettingUnits: {
       price_spike_pct: "%",
@@ -491,6 +492,7 @@ export const vi = {
       "rule.SELF_PR.enabled": "",
       "rule.SELF_REQ.enabled": "",
       "rule.SELF_WASTE.enabled": "",
+      interco_markup_pct: "%",
     },
     configSettingSaved: "Đã lưu cấu hình.",
     configApprovalTitle: "Quy tắc duyệt",
@@ -4802,6 +4804,7 @@ export const vi = {
     note2: "Giá và giá trần được lấy theo từng khách sạn; dòng chọn mua cả số lượng còn lại của đề nghị. Cần quyền Thu mua tập trung và Tạo đơn mua ở mỗi khách sạn có dòng được chọn.",
   },
   interco: {
+    markup: "Phụ trội giá chuyển",
     title: "Chuyển hàng liên khách sạn",
     nav: "Chuyển hàng liên KS",
     description:

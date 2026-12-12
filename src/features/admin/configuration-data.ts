@@ -24,7 +24,8 @@ export type SettingEntry = {
     | "rule.R32.enabled"
     | "rule.SELF_PR.enabled"
     | "rule.SELF_REQ.enabled"
-    | "rule.SELF_WASTE.enabled";
+    | "rule.SELF_WASTE.enabled"
+    | "interco_markup_pct";
   value: string;
   source: "property" | "organization" | "default";
 };

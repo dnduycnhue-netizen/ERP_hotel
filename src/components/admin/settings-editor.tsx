@@ -30,6 +30,7 @@ const settingRanges: Record<
   "rule.SELF_PR.enabled": { min: "0", max: "1", step: "1" },
   "rule.SELF_REQ.enabled": { min: "0", max: "1", step: "1" },
   "rule.SELF_WASTE.enabled": { min: "0", max: "1", step: "1" },
+  interco_markup_pct: { min: "0", max: "100", step: "0.01" },
 };
 
 const ruleToggleKeys = new Set<SettingEntry["key"]>([

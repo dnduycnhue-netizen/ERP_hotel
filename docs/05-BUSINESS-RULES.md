@@ -15,6 +15,7 @@ Các khóa cấu hình được quản trị qua `/admin/settings`:
 | `count_recount_threshold_pct` | 5 | Ngưỡng lệch % cho phép khi đếm lại (vượt ngưỡng → đếm lại vòng 1 / đỏ vòng 2) |
 | `count_without_cc_factor` | 0,7 | Hệ số khi khách sạn không có Cost Controller |
 | `invoice_price_tolerance_pct` | 1 | Dung sai đơn giá hóa đơn |
+| `interco_markup_pct` | 0 | Phụ trội giá chuyển hàng liên khách sạn (giá chuyển = giá vốn × (1 + %/100)); chốt vào phiếu lúc gửi duyệt, đặt toàn chuỗi hoặc theo khách sạn gửi |
 
 Giá trị ở phạm vi khách sạn ghi đè giá trị toàn chuỗi; giá trị mặc định được dùng nếu chưa lưu cấu hình. Các quy tắc cảnh báo hiển thị trong `08-REPORTS-ALERTS.md` vẫn cần chủ đầu tư chốt trước khi được tạo hoặc kích hoạt trong `/admin/alert-rules`.
 

@@ -50,6 +50,8 @@ export type IntercoDetail = {
     to_property: string;
     from_warehouse: string;
     to_warehouse: string;
+    /** Phụ trội (%) đã chốt lúc gửi duyệt; null với phía nhận chưa nhận xong. */
+    markup_pct?: number | null;
     note: string | null;
     reject_reason: string | null;
     cancel_reason: string | null;
