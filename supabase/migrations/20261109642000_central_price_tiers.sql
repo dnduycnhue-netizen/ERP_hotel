@@ -55,7 +55,7 @@ begin
   perform public.require_perm(p_property, 'price.agreement.manage');
   select org_id into v_org from public.properties where id = p_property;
   select * into v_line from public.price_agreement_lines where id = p_line_id and org_id = v_org;
-  if not found then raise exception 'ERR_NOT_FOUND'; end if;
+  if not found then raise exception 'ERR_PRICE_LINE_NOT_FOUND'; end if;
   if jsonb_typeof(coalesce(p_tiers, '[]'::jsonb)) <> 'array' or jsonb_array_length(coalesce(p_tiers, '[]'::jsonb)) > 10 then
     raise exception 'ERR_INVALID_VALUE';
   end if;
