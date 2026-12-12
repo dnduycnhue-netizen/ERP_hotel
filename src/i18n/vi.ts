@@ -5212,6 +5212,20 @@ export const vi = {
     allocNoDepartments: "Chưa có bộ phận USALI nào. Hãy gán bộ phận USALI cho trung tâm chi phí trong Danh mục trước.",
     noteNoRevenue: "Chưa có doanh thu theo bộ phận nên chưa tính được lợi nhuận bộ phận. Trung tâm chi phí chưa gán bộ phận USALI hiện ở nhóm riêng; hãy gán ở Danh mục để báo cáo chính xác.",
   },
+  priceCompare: {
+    title: "Đối chiếu giá nhập giữa các khách sạn",
+    link: "Đối chiếu giá nhập",
+    back: "Quay lại so sánh khách sạn",
+    description:
+      "Giá nhập bình quân gia quyền của từng mặt hàng ở mỗi khách sạn trong kỳ (theo đơn vị kho), xếp mặt hàng chênh lệch nhiều nhất lên đầu. Dùng để thương lượng giá khi thu mua tập trung. Chỉ hiện khách sạn bạn có quyền xem giá trị tồn.",
+    empty: "Chưa có phiếu nhập kho nào trong khoảng này.",
+    colItem: "Mặt hàng",
+    colMin: "Thấp nhất",
+    colMax: "Cao nhất",
+    colSpread: "Chênh lệch",
+    noteRange: (from: string, to: string) => `Kỳ ${from} → ${to}. Ô trống là khách sạn không nhập mặt hàng đó trong kỳ.`,
+    noteCheapest: "Ô nền xanh là khách sạn mua rẻ nhất; chênh lệch chỉ tính khi có từ 2 khách sạn cùng nhập.",
+  },
   chainCompare: {
     title: "So sánh các khách sạn",
     nav: "So sánh khách sạn",

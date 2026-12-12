@@ -33,3 +33,22 @@ export type ChainCompareReport = {
 };
 
 export type ChainCompareResult<T> = { ok: true; data: T } | { ok: false; error: string };
+
+/** Đối chiếu giá nhập giữa các khách sạn (Q375): hợp đồng với RPC `price_compare`. */
+export type PriceCompareReport = {
+  from: string;
+  to: string;
+  properties: Array<{ id: string; code: string; name: string }>;
+  rows: Array<{
+    item_id: string;
+    code: string;
+    name: string;
+    uom: string;
+    n_properties: number;
+    min_price: number;
+    max_price: number;
+    spread_pct: number | null;
+    cheapest_property_id: string;
+    cells: Array<{ property_id: string; avg_price: number; qty_total: number; receipts: number }>;
+  }>;
+};
