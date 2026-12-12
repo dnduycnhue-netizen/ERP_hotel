@@ -12200,6 +12200,10 @@ export type Database = {
         Args: { p_direction?: string; p_property: string }
         Returns: Json
       }
+      interco_margin_report: {
+        Args: { p_from: string; p_property: string; p_to: string }
+        Returns: Json
+      }
       interco_receive: {
         Args: { p_client_uuid?: string; p_id: string; p_lines: Json }
         Returns: Json
