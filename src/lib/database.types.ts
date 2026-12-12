@@ -5847,6 +5847,55 @@ export type Database = {
           },
         ]
       }
+      price_agreement_tiers: {
+        Row: {
+          created_at: string
+          id: string
+          line_id: string
+          min_qty: number
+          org_id: string
+          unit_price: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          line_id: string
+          min_qty: number
+          org_id: string
+          unit_price: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          line_id?: string
+          min_qty?: number
+          org_id?: string
+          unit_price?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_agreement_tiers_line_id_fkey"
+            columns: ["line_id"]
+            isOneToOne: false
+            referencedRelation: "price_agreement_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_agreement_tiers_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       price_agreements: {
         Row: {
           created_at: string
@@ -12658,6 +12707,10 @@ export type Database = {
       }
       pr_submit: {
         Args: { p_pr_id: string; p_property_id: string }
+        Returns: Json
+      }
+      price_tiers_set: {
+        Args: { p_line_id: string; p_property: string; p_tiers: Json }
         Returns: Json
       }
       price_variance: {
