@@ -67,6 +67,7 @@ export const rpcErrorMessages: Record<string, string> = {
     "Sảnh này đã có tiệc khác trong khung giờ đã chọn. Hãy đổi sảnh hoặc đổi giờ.",
   ERR_CHANNEL_NOT_ALLOWED: "Mặt hàng này không được mua theo kênh đã chọn.",
   ERR_ITEM_NOT_FOUND: "Không tìm thấy mặt hàng.",
+  ERR_PRICE_LINE_NOT_FOUND: "Không tìm thấy dòng hợp đồng khung.",
   ERR_SUPPLIER_NOT_FOUND: "Không tìm thấy nhà cung cấp.",
   ERR_QUOTE_NOT_FOUND: "Không tìm thấy báo giá.",
   ERR_QUOTE_LOCKED: "Báo giá đã được chọn hoặc đã rút nên không sửa được.",

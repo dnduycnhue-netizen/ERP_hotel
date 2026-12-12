@@ -31,6 +31,7 @@ export function CentralPurchaseForm({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [orders, setOrders] = useState<CentralOrder[] | null>(null);
+  const [tierLines, setTierLines] = useState(0);
 
   // Gom theo mặt hàng (chỉ để HIỂN THỊ tổng nhu cầu; số lượng đơn do Postgres lấy từ từng dòng đề nghị).
   const groups = useMemo(() => {
@@ -64,6 +65,7 @@ export function CentralPurchaseForm({
     setPending(false);
     if (!res.ok) return setError(res.error);
     setOrders(res.data.orders);
+    setTierLines(res.data.tierLines);
     setSelected(new Set());
     router.refresh();
   }
@@ -72,6 +74,7 @@ export function CentralPurchaseForm({
     return (
       <div className="space-y-3 rounded-xl border border-green-300 bg-green-50 p-4">
         <p className="text-sm font-medium text-green-800">{vi.central.created.replace("{n}", String(orders.length))}</p>
+        {tierLines > 0 ? <p className="text-sm text-green-800">{vi.central.tierApplied.replace("{n}", String(tierLines))}</p> : null}
         <ul className="space-y-1 text-sm">
           {orders.map((o) => (
             <li key={o.id}>

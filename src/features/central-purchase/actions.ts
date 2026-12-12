@@ -21,7 +21,7 @@ const schema = z.object({
  */
 export async function createCentralOrdersAction(
   input: z.infer<typeof schema>,
-): Promise<CentralResult<{ orders: CentralOrder[] }>> {
+): Promise<CentralResult<{ orders: CentralOrder[]; tierLines: number }>> {
   const p = schema.safeParse(input);
   if (!p.success) return { ok: false, error: vi.central.invalidInput };
   const d = p.data;
@@ -35,5 +35,6 @@ export async function createCentralOrdersAction(
   if (error) return { ok: false, error: describeRpcError(error) };
   revalidatePath(`/${d.propertyId}/central-purchase`);
   revalidatePath(`/${d.propertyId}/procurement`);
-  return { ok: true, data: { orders: (data as { orders: CentralOrder[] }).orders } };
+  const r = data as { orders: CentralOrder[]; tier_lines?: number };
+  return { ok: true, data: { orders: r.orders, tierLines: Number(r.tier_lines ?? 0) } };
 }
