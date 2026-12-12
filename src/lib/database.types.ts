@@ -12713,6 +12713,7 @@ export type Database = {
         Args: { p_pr_id: string; p_property_id: string }
         Returns: Json
       }
+      price_compare: { Args: { p_from: string; p_to: string }; Returns: Json }
       price_tiers_set: {
         Args: { p_line_id: string; p_property: string; p_tiers: Json }
         Returns: Json
