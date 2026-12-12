@@ -3270,6 +3270,7 @@ export type Database = {
           markup_pct: number
           note: string | null
           org_id: string
+          receive_client_uuid: string | null
           received_at: string | null
           received_by: string | null
           reject_reason: string | null
@@ -3300,6 +3301,7 @@ export type Database = {
           markup_pct?: number
           note?: string | null
           org_id: string
+          receive_client_uuid?: string | null
           received_at?: string | null
           received_by?: string | null
           reject_reason?: string | null
@@ -3329,6 +3331,7 @@ export type Database = {
           markup_pct?: number
           note?: string | null
           org_id?: string
+          receive_client_uuid?: string | null
           received_at?: string | null
           received_by?: string | null
           reject_reason?: string | null
