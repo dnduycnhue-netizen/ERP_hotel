@@ -589,7 +589,8 @@ select ok(
   'chan qua han chi ap dung cho dung nguoi giu tien'
 );
 
--- Cron: danh dau overdue + alert (dedupe khi chay lai).
+-- Cron: danh dau overdue + alert (dedupe khi chay lai). Ham cron chi chay bang postgres (SEC-03).
+set local role postgres;
 select is(
   (public.advance_overdue_maintenance() ->> 'marked_overdue')::int,
   1,
@@ -601,6 +602,7 @@ select is(
   0,
   'maintenance chay lai: khong tao alert trung (dedupe)'
 );
+set local role authenticated;
 
 select is(
   (select status from public.advances where purpose = 'Mua gạo + muối chợ sớm'),

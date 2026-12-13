@@ -130,12 +130,14 @@ select is(
 );
 
 -- 2. Kiểm tra quyền theo người dùng cụ thể.
+set local role postgres;
 select ok(
   public.user_has_perm(
     '00000000-0000-4000-8000-000000000a11', null, 'admin.users.manage'
   ),
   'user_has_perm grants chain admin permission to the first admin'
 );
+set local role authenticated;
 
 -- 3. Gán vai trò cho người khác.
 select ok(
