@@ -1,7 +1,7 @@
 import { utils, write, type WorkSheet } from "xlsx";
 import type { ChainCompareReport } from "@/features/chain-compare/types";
 import type { GarbageList, GarbageReport } from "@/features/garbage/types";
-import type { IntercoLedgerReport } from "@/features/interco/types";
+import type { IntercoLedgerReport, IntercoMarginReport } from "@/features/interco/types";
 import type { LaundryList, LaundryReport } from "@/features/laundry-runs/types";
 import type { MrpPlan } from "@/features/mrp/types";
 import type { UniformList, UniformReport } from "@/features/uniform/types";
@@ -298,5 +298,29 @@ export function buildIntercoWorkbook(report: IntercoLedgerReport, exportedAt: st
       { label: t.entryDate, format: "text" },
       { label: t.dueDate, format: "text" },
     ], report.docs.map((g) => [g.doc_no, g.counterparty, dir[g.direction], num(g.amount), g.entry_date, g.due_date]))],
+  ]);
+}
+
+/** Lãi/lỗ chuyển nội bộ phía pháp nhân gửi (Q376): theo đối tác + chi tiết chứng từ. Số lấy nguyên từ Postgres. */
+export function buildIntercoMarginWorkbook(report: IntercoMarginReport, exportedAt: string): Buffer {
+  const t = vi.interco;
+  const meta = [`${t.from}: ${report.from} · ${t.to}: ${report.to}`, `${vi.mgmtExport.exportedAt}: ${exportedAt}`];
+  return toBuffer([
+    [t.counterparty, buildSheet(t.marginTitle, [...meta, t.marginNote], [
+      { label: t.counterparty, format: "text" },
+      { label: t.marginRevenue, format: "money" },
+      { label: t.marginCost, format: "money" },
+      { label: t.marginProfit, format: "money" },
+      { label: t.marginPct, format: "pct" },
+    ], report.pairs.map((p) => [p.counterparty, num(p.revenue), num(p.cost), num(p.margin), num(p.margin_pct)]))],
+    [t.colDoc, buildSheet(t.marginTitle, meta, [
+      { label: t.colDoc, format: "text" },
+      { label: t.counterparty, format: "text" },
+      { label: t.marginReceivedDate, format: "text" },
+      { label: t.marginMarkup, format: "pct" },
+      { label: t.marginRevenue, format: "money" },
+      { label: t.marginCost, format: "money" },
+      { label: t.marginProfit, format: "money" },
+    ], report.docs.map((d) => [d.doc_no, d.counterparty, d.received_date, num(d.markup_pct), num(d.revenue), num(d.cost), num(d.margin)]))],
   ]);
 }

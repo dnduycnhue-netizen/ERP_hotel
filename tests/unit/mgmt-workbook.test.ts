@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { read, utils } from "xlsx";
-import { buildChainWorkbook, buildGarbageWorkbook, buildIntercoWorkbook, buildMrpWorkbook, buildUsaliWorkbook } from "@/features/export/mgmtWorkbook";
+import { buildChainWorkbook, buildGarbageWorkbook, buildIntercoMarginWorkbook, buildIntercoWorkbook, buildMrpWorkbook, buildUsaliWorkbook } from "@/features/export/mgmtWorkbook";
 import type { GarbageList } from "@/features/garbage/types";
-import type { IntercoLedgerReport } from "@/features/interco/types";
+import type { IntercoLedgerReport, IntercoMarginReport } from "@/features/interco/types";
 import type { ChainCompareReport } from "@/features/chain-compare/types";
 import type { MrpPlan } from "@/features/mrp/types";
 import type { UsaliReport } from "@/features/usali/types";
@@ -98,5 +98,28 @@ describe("buildIntercoWorkbook (Q360)", () => {
     const docs = rows(buffer, 1);
     expect(docs.some((r) => r[0] === "ICT-1" && r[2] === "Phải thu")).toBe(true);
     expect(docs.some((r) => r[0] === "CK-001" && r[2] === "Đã thu" && r[3] === 400000)).toBe(true);
+  });
+});
+
+describe("buildIntercoMarginWorkbook (Q376)", () => {
+  const report: IntercoMarginReport = {
+    from: "2026-12-01", to: "2026-12-07",
+    pairs: [{ counterparty_entity_id: "e2", counterparty: "=Pháp nhân B", revenue: 1100000, cost: 1000000, margin: 100000, margin_pct: 9.1 }],
+    docs: [{ transfer_id: "t1", doc_no: "ICT-1", received_date: "2026-12-03", counterparty: "Pháp nhân B", markup_pct: 10, revenue: 1100000, cost: 1000000, margin: 100000 }],
+  };
+  it("ghi doanh thu, giá vốn, lãi thành số thật; chuỗi không thành công thức; có sheet chi tiết", () => {
+    const buffer = buildIntercoMarginWorkbook(report, "x");
+    const pair = rows(buffer, 0).find((r) => r[0] === "=Pháp nhân B");
+    expect(pair?.[1]).toBe(1100000);
+    expect(pair?.[3]).toBe(100000);
+    expect(pair?.[4]).toBe(9.1);
+    const doc = rows(buffer, 1).find((r) => r[0] === "ICT-1");
+    expect(doc?.[3]).toBe(10);
+    expect(doc?.[6]).toBe(100000);
+  });
+  it("tỷ lệ lãi null thì để trống", () => {
+    const buffer = buildIntercoMarginWorkbook({ ...report, pairs: [{ ...report.pairs[0], margin_pct: null }] }, "x");
+    const pair = rows(buffer, 0).find((r) => r[0] === "=Pháp nhân B");
+    expect(pair?.[4]).toBeUndefined();
   });
 });

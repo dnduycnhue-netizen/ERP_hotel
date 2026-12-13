@@ -4,6 +4,7 @@ import type { ChainCompareReport } from "@/features/chain-compare/types";
 import {
   buildChainWorkbook,
   buildGarbageWorkbook,
+  buildIntercoMarginWorkbook,
   buildIntercoWorkbook,
   buildLaundryWorkbook,
   buildMrpWorkbook,
@@ -12,7 +13,7 @@ import {
 } from "@/features/export/mgmtWorkbook";
 import { callJsonRpc } from "@/features/export/rpc";
 import type { GarbageList, GarbageReport } from "@/features/garbage/types";
-import type { IntercoLedgerReport } from "@/features/interco/types";
+import type { IntercoLedgerReport, IntercoMarginReport } from "@/features/interco/types";
 import type { LaundryList, LaundryReport } from "@/features/laundry-runs/types";
 import type { MrpPlan } from "@/features/mrp/types";
 import type { UniformList, UniformReport } from "@/features/uniform/types";
@@ -27,6 +28,7 @@ import { getUomNames } from "@/lib/uom/server";
  *   mrp   ?property=<uuid>&days=1..30&safety=0..100   (quyền mrp.view)
  *   usali ?property=<uuid>&month=yyyy-mm              (quyền report.view.rpt_opex)
  *   chain ?from=yyyy-mm-dd&to=yyyy-mm-dd              (quyền chain.compare.view, từng khách sạn)
+ *   interco | interco-margin ?property=<uuid>&from&to  (interco.view)
  *   garbage | laundry ?property=<uuid>&from&to        (xem hoặc ghi; người ghi chỉ nhận dòng của mình)
  *   uniform ?property=<uuid>&status&q                 (uniform.view hoặc uniform.issue)
  * Quyền và phạm vi dữ liệu do chính RPC của trang kiểm trong Postgres (phiên người dùng, không service role).
@@ -45,6 +47,7 @@ const schemas = {
   chain: z.object({ from: date, to: date }),
   garbage: z.object({ property: z.string().uuid(), from: date, to: date }),
   interco: z.object({ property: z.string().uuid(), from: date, to: date }),
+  "interco-margin": z.object({ property: z.string().uuid(), from: date, to: date }),
   laundry: z.object({ property: z.string().uuid(), from: date, to: date }),
   uniform: z.object({
     property: z.string().uuid(),
@@ -84,6 +87,7 @@ export async function GET(
     chain: { fn: "chain_compare", args: { p_from: q.from, p_to: q.to } },
     garbage: { fn: "garbage_list", args: range },
     interco: { fn: "interco_ledger_report", args: range },
+    "interco-margin": { fn: "interco_margin_report", args: range },
     laundry: { fn: "laundry_list", args: range },
     uniform: { fn: "uniform_list", args: { p_property: q.property, p_status: q.status ?? null, p_search: q.q || null } },
   };
@@ -125,6 +129,9 @@ export async function GET(
     } else if (report === "interco") {
       buffer = buildIntercoWorkbook(result.data as IntercoLedgerReport, exportedAt);
       name = `cong-no-noi-bo-${q.from}-${q.to}.xlsx`;
+    } else if (report === "interco-margin") {
+      buffer = buildIntercoMarginWorkbook(result.data as IntercoMarginReport, exportedAt);
+      name = `lai-lo-chuyen-noi-bo-${q.from}-${q.to}.xlsx`;
     } else if (report === "garbage") {
       buffer = buildGarbageWorkbook(result.data as GarbageList, extra as GarbageReport | null, `${q.from} → ${q.to}`, exportedAt);
       name = `rac-thai-${q.from}-${q.to}.xlsx`;
