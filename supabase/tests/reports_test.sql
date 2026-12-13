@@ -484,6 +484,8 @@ select is(
 -- ---------------------------------------------------------------------------
 -- L. report_build_daily + snapshot (owner).
 -- ---------------------------------------------------------------------------
+-- report_build_daily chi chay bang postgres/cron (SEC-01).
+set local role postgres;
 insert into t044_resp (key, resp)
 select 'built', public.report_build_daily('d0440000-0000-4000-8000-000000000201', '2026-11-10'::date);
 select ok(
@@ -509,6 +511,7 @@ select is(
      and report_code = 'RPT_DAILY_BRIEF' and business_date = '2026-11-10'),
   1::bigint, 'report_build_daily is idempotent (upsert, still 1 row)'
 );
+set local role authenticated;
 
 -- ---------------------------------------------------------------------------
 -- M. Tu choi quyen + tham so sai.

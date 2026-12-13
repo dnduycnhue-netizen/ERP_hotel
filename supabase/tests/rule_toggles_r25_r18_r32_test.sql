@@ -141,7 +141,8 @@ as $$
   on conflict (org_id, property_id, key) do update
     set value = excluded.value;
 $$;
-set local role authenticated;
+-- _rule_enabled la ham noi bo: §0 chay bang postgres (SEC-02).
+set local role postgres;
 
 -- ---------------------------------------------------------------------------
 -- §0. _rule_enabled: mac dinh + fallback property -> org.
@@ -185,6 +186,7 @@ select is(
 -- ---------------------------------------------------------------------------
 -- §1. R25 — PIN nop phieu kiem ke.
 -- ---------------------------------------------------------------------------
+set local role authenticated;
 select public._rt_set_flag('rule.R25.enabled', 1, 'd9e50000-0000-4000-8000-000000000201');
 select public._rt_as('d9e50000-0000-4000-8000-000000000a01');
 insert into rt_resp values ('openOn', public.count_open(

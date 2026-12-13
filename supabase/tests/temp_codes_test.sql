@@ -156,11 +156,13 @@ select is(
 
 -- 8. Cron: ma tam 25h va 73h deu >24h nen tao 2 alert TEMP_ITEM_STALE
 -- (info); chay lai khong tao them.
+set local role postgres;
 select is(
   (select public.temp_code_maintenance() ->> 'alerts_created'),
   '2',
   'cron tao 2 alert cho ma tam 25h va 73h'
 );
+set local role authenticated;
 -- Doc severity bang u2: u1 khong co alert.receive.temp_item_stale (RLS alerts).
 select set_config('request.jwt.claim.sub', 'd0150000-1500-4000-8000-000000000a02', true);
 select set_config('request.jwt.claims', '{"sub":"d0150000-1500-4000-8000-000000000a02","role":"authenticated"}', true);
@@ -169,6 +171,7 @@ select is(
   'info',
   'alert TEMP_ITEM_STALE muc info'
 );
+set local role postgres;
 select is(
   (select public.temp_code_maintenance() ->> 'alerts_created'),
   '0',

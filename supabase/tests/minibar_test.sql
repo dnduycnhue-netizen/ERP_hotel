@@ -226,7 +226,8 @@ select throws_ok(
   'Direct minibar_check_lines insert is blocked by write guard'
 );
 
-set local role authenticated;
+-- _minibar_price_at la ham noi bo: chi postgres goi (SEC-02).
+set local role postgres;
 
 -- C. Gia theo thoi gian + minibar_price_set (10).
 select is(
@@ -247,6 +248,7 @@ select is(
     'd0350000-0000-4000-8000-000000000503', '2026-11-10'),
   null::numeric, 'Coca has no price yet'
 );
+set local role authenticated;
 
 select public._t035_as('d0350000-0000-4000-8000-000000000a10');
 select throws_ok(

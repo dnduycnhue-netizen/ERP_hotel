@@ -444,7 +444,8 @@ insert into t042_resp values ('ct_far', public.service_contract_save(
 ));
 insert into t042_ctx values ('ct_far', (select (resp ->> 'id')::uuid from t042_resp where key = 'ct_far'));
 
-select public._t042_as('d0420000-0000-4000-8000-000000000a01');
+-- service_maintenance la ham cron: chi postgres goi (SEC-03).
+set local role postgres;
 insert into t042_resp values ('maint1', public.service_maintenance());
 select is((select status from public.service_contracts where id = (select id from t042_ctx where key = 'ct_exp')), 'expired', 'past-end contract is expired by maintenance');
 select is((select count(*) from public.alerts where code = 'SERVICE_CONTRACT_RENEWAL' and (payload ->> 'contract_id') = (select id::text from t042_ctx where key = 'ct_ren')), 1::bigint, 'renewal alert created for contract ending in 10 days');
@@ -452,6 +453,8 @@ select is((select count(*) from public.alerts where code = 'SERVICE_CONTRACT_REN
 
 -- Chay lai: khong tao alert trung.
 insert into t042_resp values ('maint2', public.service_maintenance());
+set local role authenticated;
+select public._t042_as('d0420000-0000-4000-8000-000000000a01');
 select is((select count(*) from public.alerts where code = 'SERVICE_CONTRACT_RENEWAL' and (payload ->> 'contract_id') = (select id::text from t042_ctx where key = 'ct_ren')), 1::bigint, 'renewal alert is deduped on second run');
 
 -- 8. RLS doc: thu kho khong thay gi; ky su thay du.

@@ -10749,47 +10749,6 @@ export type Database = {
           },
         ]
       }
-      pg_all_foreign_keys: {
-        Row: {
-          fk_columns: unknown[] | null
-          fk_constraint_name: unknown
-          fk_schema_name: unknown
-          fk_table_name: unknown
-          fk_table_oid: unknown
-          is_deferrable: boolean | null
-          is_deferred: boolean | null
-          match_type: string | null
-          on_delete: string | null
-          on_update: string | null
-          pk_columns: unknown[] | null
-          pk_constraint_name: unknown
-          pk_index_name: unknown
-          pk_schema_name: unknown
-          pk_table_name: unknown
-          pk_table_oid: unknown
-        }
-        ComputedFields: never
-        Relationships: []
-      }
-      tap_funky: {
-        Row: {
-          args: string | null
-          is_definer: boolean | null
-          is_strict: boolean | null
-          is_visible: boolean | null
-          kind: unknown
-          langoid: unknown
-          name: unknown
-          oid: unknown
-          owner: unknown
-          returns: string | null
-          returns_set: boolean | null
-          schema: unknown
-          volatility: string | null
-        }
-        ComputedFields: never
-        Relationships: []
-      }
       v_count_result: {
         Row: {
           book_qty: number | null
@@ -10964,9 +10923,7 @@ export type Database = {
         }
         Returns: undefined
       }
-      _cleanup: { Args: Record<PropertyKey, never>; Returns: boolean }
       _compact_roles_overlay: { Args: { p_org_id: string }; Returns: undefined }
-      _contract_on: { Args: { "": string }; Returns: unknown }
       _count_book_for_submit: {
         Args: {
           p_book_open: number
@@ -11023,8 +10980,6 @@ export type Database = {
         }
         Returns: string
       }
-      _currtest: { Args: Record<PropertyKey, never>; Returns: number }
-      _db_privs: { Args: Record<PropertyKey, never>; Returns: unknown[] }
       _decide_approval: {
         Args: {
           p_comment: string
@@ -11059,7 +11014,6 @@ export type Database = {
         }
         Returns: string[]
       }
-      _extensions: { Args: Record<PropertyKey, never>; Returns: unknown[] }
       _fnb_flash_range: {
         Args: { p_from: string; p_property: string; p_to: string }
         Returns: Json
@@ -11074,9 +11028,6 @@ export type Database = {
         }
         Returns: number
       }
-      _get: { Args: { "": string }; Returns: number }
-      _get_latest: { Args: { "": string }; Returns: number[] }
-      _get_note: { Args: { "": string }; Returns: string }
       _hk_assignable_users: {
         Args: { p_property: string }
         Returns: {
@@ -11106,7 +11057,6 @@ export type Database = {
         Args: { p_property_id: string }
         Returns: string
       }
-      _is_verbose: { Args: Record<PropertyKey, never>; Returns: boolean }
       _linen_can_see: { Args: { p_property: string }; Returns: boolean }
       _linen_can_see_qty: { Args: { p_property: string }; Returns: boolean }
       _linen_can_see_stock: { Args: { p_property: string }; Returns: boolean }
@@ -11338,8 +11288,6 @@ export type Database = {
           tolerance: number
         }[]
       }
-      _prokind: { Args: { p_oid: unknown }; Returns: unknown }
-      _query: { Args: { "": string }; Returns: string }
       _receiving_photo_required: {
         Args: { p_item_id: string; p_org_id: string }
         Returns: boolean
@@ -11373,7 +11321,6 @@ export type Database = {
         Args: { p_po_id: string }
         Returns: undefined
       }
-      _refine_vol: { Args: { "": string }; Returns: string }
       _report_advances: {
         Args: { p_params: Json; p_property_id: string }
         Returns: Json
@@ -11452,7 +11399,6 @@ export type Database = {
           recipe_id: string
         }[]
       }
-      _retval: { Args: { "": string }; Returns: string }
       _room_status_allowed: {
         Args: { p_from: string; p_property: string; p_to: string }
         Returns: boolean
@@ -11515,9 +11461,6 @@ export type Database = {
           supplier_name: string
         }[]
       }
-      _table_privs: { Args: Record<PropertyKey, never>; Returns: unknown[] }
-      _temptypes: { Args: { "": string }; Returns: string }
-      _todo: { Args: Record<PropertyKey, never>; Returns: string }
       _verify_pin: { Args: { p_pin: string }; Returns: undefined }
       _waste_post_moves: { Args: { p_waste_id: string }; Returns: undefined }
       admin_alert_rule_delete: { Args: { p_rule_id: string }; Returns: Json }
@@ -11873,42 +11816,6 @@ export type Database = {
         Returns: Json
       }
       chain_compare: { Args: { p_from: string; p_to: string }; Returns: Json }
-      col_is_null:
-        | {
-            Args: {
-              column_name: unknown
-              description?: string
-              schema_name: unknown
-              table_name: unknown
-            }
-            Returns: string
-          }
-        | {
-            Args: {
-              column_name: unknown
-              description?: string
-              table_name: unknown
-            }
-            Returns: string
-          }
-      col_not_null:
-        | {
-            Args: {
-              column_name: unknown
-              description?: string
-              schema_name: unknown
-              table_name: unknown
-            }
-            Returns: string
-          }
-        | {
-            Args: {
-              column_name: unknown
-              description?: string
-              table_name: unknown
-            }
-            Returns: string
-          }
       comp_cancel: { Args: { p_comp: string }; Returns: Json }
       comp_decide: {
         Args: { p_approve: boolean; p_comp: string; p_note?: string }
@@ -12010,20 +11917,6 @@ export type Database = {
         Args: { p_lock_id: string; p_reason: string }
         Returns: Json
       }
-      diag:
-        | {
-            Args: { msg: unknown }
-            Returns: {
-              error: true
-            } & "Could not choose the best candidate function between: public.diag(msg => text), public.diag(msg => anyelement). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
-          }
-        | {
-            Args: { msg: string }
-            Returns: {
-              error: true
-            } & "Could not choose the best candidate function between: public.diag(msg => text), public.diag(msg => anyelement). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
-          }
-      diag_test_name: { Args: { "": string }; Returns: string }
       dish_sale_record: {
         Args: {
           p_business_date: string
@@ -12038,9 +11931,6 @@ export type Database = {
         Args: { p_property_id: string; p_sale_id: string }
         Returns: Json
       }
-      do_tap:
-        | { Args: Record<PropertyKey, never>; Returns: string[] }
-        | { Args: { "": string }; Returns: string[] }
       export_advances: {
         Args: { p_from: string; p_legal_entity_id: string; p_to: string }
         Returns: Json
@@ -12076,16 +11966,10 @@ export type Database = {
         Args: { p_from: string; p_legal_entity_id: string; p_to: string }
         Returns: Json
       }
-      fail:
-        | { Args: Record<PropertyKey, never>; Returns: string }
-        | { Args: { "": string }; Returns: string }
-      findfuncs: { Args: { "": string }; Returns: string[] }
-      finish: { Args: { exception_on_failure?: boolean }; Returns: string[] }
       fnb_flash: {
         Args: { p_date?: string; p_property: string }
         Returns: Json
       }
-      format_type_string: { Args: { "": string }; Returns: string }
       garbage_list: {
         Args: { p_from: string; p_property: string; p_to: string }
         Returns: Json
@@ -12114,7 +11998,6 @@ export type Database = {
         Args: { p_perm: string; p_property: string; p_warehouse?: string }
         Returns: boolean
       }
-      has_unique: { Args: { "": string }; Returns: string }
       hk_assign_board: {
         Args: { p_date: string; p_property: string }
         Returns: Json
@@ -12180,7 +12063,6 @@ export type Database = {
         Returns: Json
       }
       import_validate_batch: { Args: { p_batch_id: string }; Returns: Json }
-      in_todo: { Args: Record<PropertyKey, never>; Returns: boolean }
       interco_approve: { Args: { p_id: string }; Returns: Json }
       interco_cancel: {
         Args: { p_id: string; p_reason: string }
@@ -12251,8 +12133,6 @@ export type Database = {
         }
         Returns: Json
       }
-      is_empty: { Args: { "": string }; Returns: string }
-      isnt_empty: { Args: { "": string }; Returns: string }
       item_create_temp: {
         Args: {
           p_group_id: string
@@ -12366,7 +12246,6 @@ export type Database = {
         Args: { p_from?: string; p_property: string; p_to?: string }
         Returns: Json
       }
-      lives_ok: { Args: { "": string }; Returns: string }
       maintenance_assign: {
         Args: { p_ticket: string; p_user: string }
         Returns: Json
@@ -12530,7 +12409,6 @@ export type Database = {
         Args: { p_lines: Json; p_listing: Json; p_property_id: string }
         Returns: Json
       }
-      no_plan: { Args: Record<PropertyKey, never>; Returns: boolean[] }
       norm_text: { Args: { p_text: string }; Returns: string }
       notification_build_daily_all: {
         Args: Record<PropertyKey, never>
@@ -12554,7 +12432,6 @@ export type Database = {
         Returns: Json
       }
       notification_worker: { Args: Record<PropertyKey, never>; Returns: Json }
-      num_failed: { Args: Record<PropertyKey, never>; Returns: number }
       ops_alerts_scan: {
         Args: { p_date?: string; p_property: string }
         Returns: Json
@@ -12568,10 +12445,6 @@ export type Database = {
         Args: { p_date?: string; p_property: string }
         Returns: Json
       }
-      os_name: { Args: Record<PropertyKey, never>; Returns: string }
-      pass:
-        | { Args: Record<PropertyKey, never>; Returns: string }
-        | { Args: { "": string }; Returns: string }
       payment_mark_paid: {
         Args: { p_bank_ref: string; p_id: string }
         Returns: Json
@@ -12610,9 +12483,6 @@ export type Database = {
         Args: { p_period_id: string; p_reason: string }
         Returns: Json
       }
-      pg_version: { Args: Record<PropertyKey, never>; Returns: string }
-      pg_version_num: { Args: Record<PropertyKey, never>; Returns: number }
-      pgtap_version: { Args: Record<PropertyKey, never>; Returns: number }
       pms_daily_history: {
         Args: { p_date: string; p_property_id: string }
         Returns: Json
@@ -13017,9 +12887,6 @@ export type Database = {
         Args: { p_reason?: string; p_room: string; p_status: string }
         Returns: Json
       }
-      runtests:
-        | { Args: Record<PropertyKey, never>; Returns: string[] }
-        | { Args: { "": string }; Returns: string[] }
       seed_compact_roles: { Args: { p_org_id: string }; Returns: number }
       seed_standard_warehouses: {
         Args: { p_property_id: string }
@@ -13049,9 +12916,6 @@ export type Database = {
       }
       service_maintenance: { Args: Record<PropertyKey, never>; Returns: Json }
       service_schedule_generate: { Args: { p_month: string }; Returns: Json }
-      skip:
-        | { Args: { "": string }; Returns: string }
-        | { Args: { how_many: number; why: string }; Returns: string }
       spirit_weigh_open: {
         Args: { p_property: string; p_warehouse: string }
         Returns: Json
@@ -13183,16 +13047,6 @@ export type Database = {
       }
       temp_code_maintenance: { Args: Record<PropertyKey, never>; Returns: Json }
       temp_item_is_expired: { Args: { p_item_id: string }; Returns: boolean }
-      throws_ok: { Args: { "": string }; Returns: string }
-      todo:
-        | { Args: { how_many: number }; Returns: boolean[] }
-        | { Args: { how_many: number; why: string }; Returns: boolean[] }
-        | { Args: { why: string }; Returns: boolean[] }
-        | { Args: { how_many: number; why: string }; Returns: boolean[] }
-      todo_end: { Args: Record<PropertyKey, never>; Returns: boolean[] }
-      todo_start:
-        | { Args: Record<PropertyKey, never>; Returns: boolean[] }
-        | { Args: { "": string }; Returns: boolean[] }
       transfer_cancel: {
         Args: { p_property_id: string; p_reason: string; p_transfer_id: string }
         Returns: Json
@@ -13341,9 +13195,7 @@ export type Database = {
       [_ in never]: never
     }
     CompositeTypes: {
-      _time_trial_type: {
-        a_time: number | null
-      }
+      [_ in never]: never
     }
   }
 }
