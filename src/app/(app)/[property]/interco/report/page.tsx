@@ -71,7 +71,10 @@ export default async function IntercoReportPage({
         </>
       )}
       <section className="space-y-2">
-        <h2 className="text-base font-semibold">{vi.interco.marginTitle}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold">{vi.interco.marginTitle}</h2>
+          <a className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted" href={`/api/export/mgmt/interco-margin?property=${propertyId}&from=${from}&to=${to}`}>{vi.interco.exportExcel}</a>
+        </div>
         {!margin.ok ? (
           <ErrorState description={margin.error} />
         ) : margin.data.pairs.length === 0 ? (
